@@ -290,6 +290,7 @@ div.tocify {
 
 
 
+<link rel="stylesheet" href="atlas-theme.css" type="text/css" />
 </head>
 
 <body>
@@ -318,12 +319,15 @@ div.tocify {
         <span class="icon-bar"></span>
         <span class="icon-bar"></span>
       </button>
-      <a class="navbar-brand" href="index.html">Clinical Trial Landscape</a>
+      <a class="navbar-brand" href="index.html">Global Clinical Trial Landscape</a>
     </div>
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
         <li>
   <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="explorer/index.html">Explore the map</a>
 </li>
 <li>
   <a href="project_proposal.html">Proposal</a>
@@ -437,9 +441,12 @@ year. We aggregate to 20 broad GBD analysis categories and pool years
 <h3>MeSH–GBD Crosswalk</h3>
 <p>To link AACT trials to GBD disease categories, we developed a manual
 crosswalk mapping ClinicalTrials.gov MeSH condition terms to GBD
-analysis categories. Each MeSH term was reviewed and assigned to at most
-one GBD analysis category. Trials without any mapped MeSH terms are
-excluded from burden-alignment analyses.</p>
+analysis categories. Each approved term links to one GBD analysis
+category. Some terms still await review. The country-profile and
+within-country analyses also use eligible proposed mappings, while the
+primary cross-country analysis uses approved mappings only. Trials
+without any mapped MeSH terms are excluded from burden-alignment
+analyses.</p>
 </div>
 <div id="world-bank" class="section level3">
 <h3>World Bank</h3>
@@ -451,6 +458,13 @@ Alexa.]</em></p>
 <div id="exploratory-analysis" class="section level2">
 <h2>Exploratory Analysis</h2>
 <p><em>[Summary of key exploratory findings — to be completed.]</em></p>
+<p>The <a href="explorer/index.html">interactive map</a> connects these
+analyses through a country profile. For example, readers can compare <a
+href="explorer/activity.html?country=KEN">Kenya’s registered study
+activity</a>, <a href="explorer/priorities.html?country=KEN">its local
+disease priorities</a>, and <a
+href="explorer/index.html?country=KEN">its share of global research for
+a selected disease</a>.</p>
 <p>See individual analysis pages for full results:</p>
 <ul>
 <li><a href="global_overview.html">Global Research Overview</a> —

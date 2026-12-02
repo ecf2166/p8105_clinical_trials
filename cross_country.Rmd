@@ -39,11 +39,13 @@ focus_causes <- c(
 
 **Research question:** For a given disease category, does clinical trial activity reflect the global distribution of that disease's burden?
 
-Emma's analysis (`mismatch.Rmd`) compares diseases **within each country**: do countries run trials in the diseases that make up most of their burden?
+Emma's analysis ([within-country mismatch](mismatch.html)) compares diseases **within each country**: do countries run trials in the diseases that make up most of their burden?
 
 This analysis compares countries **within each disease category**: do countries carrying more of that disease's burden also account for more trial activity?
 
 ---
+
+[Explore all 20 categories on the map](explorer/index.html). The maps and scatterplots below focus on nine categories and locations meeting the trial minimum. The map also includes locations with zero recorded participations.
 
 ## Data and Classification
 

@@ -17,7 +17,7 @@ library(DT)
 
 **Research question:** How do income group and development indicators relate to trial activity and research–burden alignment?
 
-*This analysis is in progress.*
+[Compare disease burden and trial participation by income group](explorer/index.html#income). Select a disease to compare the four groups. This pooled view uses World Bank FY2024 membership for both measures and includes locations with a known classification.
 
 ---
 
@@ -36,18 +36,8 @@ Planned analyses include:
 
 ## Data Sources
 
-- **World Bank income classifications** — `data/IHME-GBD_world-bank-income-groups.csv`
+- **Income groups for the map** — [World Bank historical classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country), using the FY2024 column. The project also collected IHME income-group DALY aggregates.
 - **World Bank development indicators** — *(to be incorporated)*
 - **Trial and burden data** — consistent with other analyses (AACT + IHME GBD)
 
 ---
-
-## Analyses
-
-*Analysis code and visualizations will be added here.*
-
-```{r placeholder}
-# Load World Bank income group data when ready
-# wb_income <- read_csv("data/IHME-GBD_world-bank-income-groups.csv")
-message("World Bank analysis coming soon.")
-```

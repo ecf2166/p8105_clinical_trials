@@ -50,7 +50,7 @@ Disease burden is measured using disability-adjusted life years (DALYs) from the
 
 ### MeSH–GBD Crosswalk
 
-To link AACT trials to GBD disease categories, we developed a manual crosswalk mapping ClinicalTrials.gov MeSH condition terms to GBD analysis categories. Each MeSH term was reviewed and assigned to at most one GBD analysis category. Trials without any mapped MeSH terms are excluded from burden-alignment analyses.
+To link AACT trials to GBD disease categories, we developed a manual crosswalk mapping ClinicalTrials.gov MeSH condition terms to GBD analysis categories. Each approved term links to one GBD analysis category. Some terms still await review. The country-profile and within-country analyses also use eligible proposed mappings, while the primary cross-country analysis uses approved mappings only. Trials without any mapped MeSH terms are excluded from burden-alignment analyses.
 
 ### World Bank
 
@@ -61,6 +61,8 @@ To link AACT trials to GBD disease categories, we developed a manual crosswalk m
 ## Exploratory Analysis
 
 *[Summary of key exploratory findings — to be completed.]*
+
+The [interactive map](explorer/index.html) connects these analyses through a country profile. For example, readers can compare [Kenya’s registered study activity](explorer/activity.html?country=KEN), [its local disease priorities](explorer/priorities.html?country=KEN), and [its share of global research for a selected disease](explorer/index.html?country=KEN).
 
 See individual analysis pages for full results:
 

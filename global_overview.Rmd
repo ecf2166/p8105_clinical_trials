@@ -43,6 +43,8 @@ This page examines how registered clinical research is distributed across countr
 
 ---
 
+[Browse country counts and disease profiles for 2019–2023](explorer/activity.html). The interactive map below also lets you follow individual study records for selected locations.
+
 ## Countries with the Most Registered Trials
 
 ```{r top-countries}
@@ -257,6 +259,11 @@ function(el, x) {
     if (!iso3 || !window._diseaseByCountry) return;
 
     window._selectedIso3 = iso3;
+    var countryQuery = '?country=' + encodeURIComponent(iso3);
+    document.getElementById('local-priorities').href = 'explorer/priorities.html' + countryQuery;
+    var atlasLink = document.getElementById('global-burden');
+    atlasLink.href = 'explorer/index.html' + countryQuery;
+    atlasLink.textContent = 'Compare global disease shares';
 
     // Extract country name from hover text '<b>Name</b><br>...'
     var rawText = Array.isArray(pt.text) ? pt.text[0] : (pt.text || '');
@@ -311,6 +318,8 @@ function(el, x) {
       var disease = d2.points[0].customdata[0];
       if (!disease) return;
 
+      atlasLink.href = 'explorer/index.html' + countryQuery + '&cause=' + encodeURIComponent(disease);
+      atlasLink.textContent = 'Compare global shares for ' + disease;
       var key     = iso3 + '___' + disease;
       var studies = window._studiesByKey[key] || [];
 
@@ -318,7 +327,7 @@ function(el, x) {
         studies.length > 0
           ? studies.length + (studies.length === 50 ? '+' : '') +
             ' studies in ' + countryName + ' — ' + disease
-          : 'No classified studies in ' + countryName + ' for ' + disease;
+          : 'No individual study records displayed for this selection';
 
       var rows = studies.map(function(s) {
         var link  = '<a href=\"https://clinicaltrials.gov/study/' + s.id +
@@ -379,6 +388,8 @@ HTML('
 </p>
 
 <div id="explorer-disease-section" style="display:none;">
+  <p><a id="local-priorities" href="explorer/priorities.html">Compare local disease priorities</a>
+  &middot; <a id="global-burden" href="explorer/index.html">Compare global disease shares</a></p>
   <div class="row">
 
     <div class="col-md-6">

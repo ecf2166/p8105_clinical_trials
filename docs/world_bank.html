@@ -291,6 +291,7 @@ div.tocify {
 
 
 
+<link rel="stylesheet" href="atlas-theme.css" type="text/css" />
 </head>
 
 <body>
@@ -319,12 +320,15 @@ div.tocify {
         <span class="icon-bar"></span>
         <span class="icon-bar"></span>
       </button>
-      <a class="navbar-brand" href="index.html">Clinical Trial Landscape</a>
+      <a class="navbar-brand" href="index.html">Global Clinical Trial Landscape</a>
     </div>
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
         <li>
   <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="explorer/index.html">Explore the map</a>
 </li>
 <li>
   <a href="project_proposal.html">Proposal</a>
@@ -382,7 +386,10 @@ div.tocify {
 <p><strong>Research question:</strong> How do income group and
 development indicators relate to trial activity and research–burden
 alignment?</p>
-<p><em>This analysis is in progress.</em></p>
+<p><a href="explorer/index.html#income">Compare disease burden and trial
+participation by income group</a>. Select a disease to compare the four
+groups. This pooled view uses World Bank FY2024 membership for both
+measures and includes locations with a known classification.</p>
 <hr />
 <div id="overview" class="section level2">
 <h2>Overview</h2>
@@ -410,18 +417,16 @@ time?</li>
 <div id="data-sources" class="section level2">
 <h2>Data Sources</h2>
 <ul>
-<li><strong>World Bank income classifications</strong> —
-<code>data/IHME-GBD_world-bank-income-groups.csv</code></li>
+<li><strong>Income groups for the map</strong> — <a
+href="https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country">World
+Bank historical classifications</a>, using the FY2024 column. The
+project also collected IHME income-group DALY aggregates.</li>
 <li><strong>World Bank development indicators</strong> — <em>(to be
 incorporated)</em></li>
 <li><strong>Trial and burden data</strong> — consistent with other
 analyses (AACT + IHME GBD)</li>
 </ul>
 <hr />
-</div>
-<div id="analyses" class="section level2">
-<h2>Analyses</h2>
-<p><em>Analysis code and visualizations will be added here.</em></p>
 </div>
 
 
