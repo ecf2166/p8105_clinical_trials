@@ -1,0 +1,36 @@
+name: "clinical-trials"
+output_dir: "docs"
+navbar:
+  title: "Clinical Trial Landscape"
+  left:
+    - text: "Home"
+      href: index.html
+    - text: "Proposal"
+      href: project_proposal.html
+    - text: "Report"
+      href: report.html
+    - text: "Analyses"
+      menu:
+        - text: "Global Research Overview"
+          href: global_overview.html
+        - text: "Within-Country Mismatch"
+          href: mismatch.html
+        - text: "Cross-Country Alignment"
+          href: cross_country.html
+        - text: "World Bank Analysis"
+          href: world_bank.html
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+    code_folding: hide
+exclude:
+  - cleaning.Rmd
+  - mesh_gbd_crosswalk.Rmd
+  - raw_data_import.Rmd
+  - tidy_daly_trials.Rmd
+  - Lauren_exploratory.Rmd
+  - emma_exploratory.Rmd
+  - sanyu_alignment.Rmd
+  - proposal.Rmd

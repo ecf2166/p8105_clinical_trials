@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+
+<meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="generator" content="pandoc" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style type="text/css">
+@font-face {
+font-family: octicons-link;
+src: url(data:font/woff;charset=utf-8;base64,d09GRgABAAAAAAZwABAAAAAACFQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABEU0lHAAAGaAAAAAgAAAAIAAAAAUdTVUIAAAZcAAAACgAAAAoAAQAAT1MvMgAAAyQAAABJAAAAYFYEU3RjbWFwAAADcAAAAEUAAACAAJThvmN2dCAAAATkAAAABAAAAAQAAAAAZnBnbQAAA7gAAACyAAABCUM+8IhnYXNwAAAGTAAAABAAAAAQABoAI2dseWYAAAFsAAABPAAAAZwcEq9taGVhZAAAAsgAAAA0AAAANgh4a91oaGVhAAADCAAAABoAAAAkCA8DRGhtdHgAAAL8AAAADAAAAAwGAACfbG9jYQAAAsAAAAAIAAAACABiATBtYXhwAAACqAAAABgAAAAgAA8ASm5hbWUAAAToAAABQgAAAlXu73sOcG9zdAAABiwAAAAeAAAAME3QpOBwcmVwAAAEbAAAAHYAAAB/aFGpk3jaTY6xa8JAGMW/O62BDi0tJLYQincXEypYIiGJjSgHniQ6umTsUEyLm5BV6NDBP8Tpts6F0v+k/0an2i+itHDw3v2+9+DBKTzsJNnWJNTgHEy4BgG3EMI9DCEDOGEXzDADU5hBKMIgNPZqoD3SilVaXZCER3/I7AtxEJLtzzuZfI+VVkprxTlXShWKb3TBecG11rwoNlmmn1P2WYcJczl32etSpKnziC7lQyWe1smVPy/Lt7Kc+0vWY/gAgIIEqAN9we0pwKXreiMasxvabDQMM4riO+qxM2ogwDGOZTXxwxDiycQIcoYFBLj5K3EIaSctAq2kTYiw+ymhce7vwM9jSqO8JyVd5RH9gyTt2+J/yUmYlIR0s04n6+7Vm1ozezUeLEaUjhaDSuXHwVRgvLJn1tQ7xiuVv/ocTRF42mNgZGBgYGbwZOBiAAFGJBIMAAizAFoAAABiAGIAznjaY2BkYGAA4in8zwXi+W2+MjCzMIDApSwvXzC97Z4Ig8N/BxYGZgcgl52BCSQKAA3jCV8CAABfAAAAAAQAAEB42mNgZGBg4f3vACQZQABIMjKgAmYAKEgBXgAAeNpjYGY6wTiBgZWBg2kmUxoDA4MPhGZMYzBi1AHygVLYQUCaawqDA4PChxhmh/8ODDEsvAwHgMKMIDnGL0x7gJQCAwMAJd4MFwAAAHjaY2BgYGaA4DAGRgYQkAHyGMF8NgYrIM3JIAGVYYDT+AEjAwuDFpBmA9KMDEwMCh9i/v8H8sH0/4dQc1iAmAkALaUKLgAAAHjaTY9LDsIgEIbtgqHUPpDi3gPoBVyRTmTddOmqTXThEXqrob2gQ1FjwpDvfwCBdmdXC5AVKFu3e5MfNFJ29KTQT48Ob9/lqYwOGZxeUelN2U2R6+cArgtCJpauW7UQBqnFkUsjAY/kOU1cP+DAgvxwn1chZDwUbd6CFimGXwzwF6tPbFIcjEl+vvmM/byA48e6tWrKArm4ZJlCbdsrxksL1AwWn/yBSJKpYbq8AXaaTb8AAHja28jAwOC00ZrBeQNDQOWO//sdBBgYGRiYWYAEELEwMTE4uzo5Zzo5b2BxdnFOcALxNjA6b2ByTswC8jYwg0VlNuoCTWAMqNzMzsoK1rEhNqByEyerg5PMJlYuVueETKcd/89uBpnpvIEVomeHLoMsAAe1Id4AAAAAAAB42oWQT07CQBTGv0JBhagk7HQzKxca2sJCE1hDt4QF+9JOS0nbaaYDCQfwCJ7Au3AHj+LO13FMmm6cl7785vven0kBjHCBhfpYuNa5Ph1c0e2Xu3jEvWG7UdPDLZ4N92nOm+EBXuAbHmIMSRMs+4aUEd4Nd3CHD8NdvOLTsA2GL8M9PODbcL+hD7C1xoaHeLJSEao0FEW14ckxC+TU8TxvsY6X0eLPmRhry2WVioLpkrbp84LLQPGI7c6sOiUzpWIWS5GzlSgUzzLBSikOPFTOXqly7rqx0Z1Q5BAIoZBSFihQYQOOBEdkCOgXTOHA07HAGjGWiIjaPZNW13/+lm6S9FT7rLHFJ6fQbkATOG1j2OFMucKJJsxIVfQORl+9Jyda6Sl1dUYhSCm1dyClfoeDve4qMYdLEbfqHf3O/AdDumsjAAB42mNgYoAAZQYjBmyAGYQZmdhL8zLdDEydARfoAqIAAAABAAMABwAKABMAB///AA8AAQAAAAAAAAAAAAAAAAABAAAAAA==) format('woff');
+}
+body {
+-webkit-text-size-adjust: 100%;
+text-size-adjust: 100%;
+color: #333;
+font-family: "Helvetica Neue", Helvetica, "Segoe UI", Arial, freesans, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+font-size: 16px;
+line-height: 1.6;
+word-wrap: break-word;
+}
+a {
+background-color: transparent;
+}
+a:active,
+a:hover {
+outline: 0;
+}
+strong {
+font-weight: bold;
+}
+h1 {
+font-size: 2em;
+margin: 0.67em 0;
+}
+img {
+border: 0;
+}
+hr {
+box-sizing: content-box;
+height: 0;
+}
+pre {
+overflow: auto;
+}
+code,
+kbd,
+pre {
+font-family: monospace, monospace;
+font-size: 1em;
+}
+input {
+color: inherit;
+font: inherit;
+margin: 0;
+}
+html input[disabled] {
+cursor: default;
+}
+input {
+line-height: normal;
+}
+input[type="checkbox"] {
+box-sizing: border-box;
+padding: 0;
+}
+table {
+border-collapse: collapse;
+border-spacing: 0;
+}
+td,
+th {
+padding: 0;
+}
+* {
+box-sizing: border-box;
+}
+input {
+font: 13px / 1.4 Helvetica, arial, nimbussansl, liberationsans, freesans, clean, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+}
+a {
+color: #4078c0;
+text-decoration: none;
+}
+a:hover,
+a:active {
+text-decoration: underline;
+}
+hr {
+height: 0;
+margin: 15px 0;
+overflow: hidden;
+background: transparent;
+border: 0;
+border-bottom: 1px solid #ddd;
+}
+hr:before {
+display: table;
+content: "";
+}
+hr:after {
+display: table;
+clear: both;
+content: "";
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+margin-top: 15px;
+margin-bottom: 15px;
+line-height: 1.1;
+}
+h1 {
+font-size: 30px;
+}
+h2 {
+font-size: 21px;
+}
+h3 {
+font-size: 16px;
+}
+h4 {
+font-size: 14px;
+}
+h5 {
+font-size: 12px;
+}
+h6 {
+font-size: 11px;
+}
+blockquote {
+margin: 0;
+}
+ul,
+ol {
+padding: 0;
+margin-top: 0;
+margin-bottom: 0;
+}
+ol ol,
+ul ol {
+list-style-type: lower-roman;
+}
+ul ul ol,
+ul ol ol,
+ol ul ol,
+ol ol ol {
+list-style-type: lower-alpha;
+}
+dd {
+margin-left: 0;
+}
+code {
+font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+font-size: 12px;
+}
+pre {
+margin-top: 0;
+margin-bottom: 0;
+font: 12px Consolas, "Liberation Mono", Menlo, Courier, monospace;
+}
+.select::-ms-expand {
+opacity: 0;
+}
+.octicon {
+font: normal normal normal 16px/1 octicons-link;
+display: inline-block;
+text-decoration: none;
+text-rendering: auto;
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
+-webkit-user-select: none;
+-moz-user-select: none;
+-ms-user-select: none;
+user-select: none;
+}
+.octicon-link:before {
+content: '\f05c';
+}
+.markdown-body:before {
+display: table;
+content: "";
+}
+.markdown-body:after {
+display: table;
+clear: both;
+content: "";
+}
+.markdown-body>*:first-child {
+margin-top: 0 !important;
+}
+.markdown-body>*:last-child {
+margin-bottom: 0 !important;
+}
+a:not([href]) {
+color: inherit;
+text-decoration: none;
+}
+.anchor {
+display: inline-block;
+padding-right: 2px;
+margin-left: -18px;
+}
+.anchor:focus {
+outline: none;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+margin-top: 1em;
+margin-bottom: 16px;
+font-weight: bold;
+line-height: 1.4;
+}
+h1 .octicon-link,
+h2 .octicon-link,
+h3 .octicon-link,
+h4 .octicon-link,
+h5 .octicon-link,
+h6 .octicon-link {
+color: #000;
+vertical-align: middle;
+visibility: hidden;
+}
+h1:hover .anchor,
+h2:hover .anchor,
+h3:hover .anchor,
+h4:hover .anchor,
+h5:hover .anchor,
+h6:hover .anchor {
+text-decoration: none;
+}
+h1:hover .anchor .octicon-link,
+h2:hover .anchor .octicon-link,
+h3:hover .anchor .octicon-link,
+h4:hover .anchor .octicon-link,
+h5:hover .anchor .octicon-link,
+h6:hover .anchor .octicon-link {
+visibility: visible;
+}
+h1 {
+padding-bottom: 0.3em;
+font-size: 2.25em;
+line-height: 1.2;
+border-bottom: 1px solid #eee;
+}
+h1 .anchor {
+line-height: 1;
+}
+h2 {
+padding-bottom: 0.3em;
+font-size: 1.75em;
+line-height: 1.225;
+border-bottom: 1px solid #eee;
+}
+h2 .anchor {
+line-height: 1;
+}
+h3 {
+font-size: 1.5em;
+line-height: 1.43;
+}
+h3 .anchor {
+line-height: 1.2;
+}
+h4 {
+font-size: 1.25em;
+}
+h4 .anchor {
+line-height: 1.2;
+}
+h5 {
+font-size: 1em;
+}
+h5 .anchor {
+line-height: 1.1;
+}
+h6 {
+font-size: 1em;
+color: #777;
+}
+h6 .anchor {
+line-height: 1.1;
+}
+p,
+blockquote,
+ul,
+ol,
+dl,
+table,
+pre {
+margin-top: 0;
+margin-bottom: 16px;
+}
+hr {
+height: 4px;
+padding: 0;
+margin: 16px 0;
+background-color: #e7e7e7;
+border: 0 none;
+}
+ul,
+ol {
+padding-left: 2em;
+}
+ul ul,
+ul ol,
+ol ol,
+ol ul {
+margin-top: 0;
+margin-bottom: 0;
+}
+li>p {
+margin-top: 16px;
+}
+dl {
+padding: 0;
+}
+dl dt {
+padding: 0;
+margin-top: 16px;
+font-size: 1em;
+font-style: italic;
+font-weight: bold;
+}
+dl dd {
+padding: 0 16px;
+margin-bottom: 16px;
+}
+blockquote {
+padding: 0 15px;
+color: #777;
+border-left: 4px solid #ddd;
+}
+blockquote>:first-child {
+margin-top: 0;
+}
+blockquote>:last-child {
+margin-bottom: 0;
+}
+table {
+display: block;
+width: 100%;
+overflow: auto;
+word-break: normal;
+word-break: keep-all;
+}
+table th {
+font-weight: bold;
+}
+table th,
+table td {
+padding: 6px 13px;
+border: 1px solid #ddd;
+}
+table tr {
+background-color: #fff;
+border-top: 1px solid #ccc;
+}
+table tr:nth-child(2n) {
+background-color: #f8f8f8;
+}
+img {
+max-width: 100%;
+box-sizing: content-box;
+background-color: #fff;
+}
+code {
+padding: 0;
+padding-top: 0.2em;
+padding-bottom: 0.2em;
+margin: 0;
+font-size: 85%;
+background-color: rgba(0,0,0,0.04);
+border-radius: 3px;
+}
+code:before,
+code:after {
+letter-spacing: -0.2em;
+content: "\00a0";
+}
+pre>code {
+padding: 0;
+margin: 0;
+font-size: 100%;
+word-break: normal;
+white-space: pre;
+background: transparent;
+border: 0;
+}
+.highlight {
+margin-bottom: 16px;
+}
+.highlight pre,
+pre {
+padding: 16px;
+overflow: auto;
+font-size: 85%;
+line-height: 1.45;
+background-color: #f7f7f7;
+border-radius: 3px;
+}
+.highlight pre {
+margin-bottom: 0;
+word-break: normal;
+}
+pre {
+word-wrap: normal;
+}
+pre code {
+display: inline;
+max-width: initial;
+padding: 0;
+margin: 0;
+overflow: initial;
+line-height: inherit;
+word-wrap: normal;
+background-color: transparent;
+border: 0;
+}
+pre code:before,
+pre code:after {
+content: normal;
+}
+kbd {
+display: inline-block;
+padding: 3px 5px;
+font-size: 11px;
+line-height: 10px;
+color: #555;
+vertical-align: middle;
+background-color: #fcfcfc;
+border: solid 1px #ccc;
+border-bottom-color: #bbb;
+border-radius: 3px;
+box-shadow: inset 0 -1px 0 #bbb;
+}
+.pl-c {
+color: #969896;
+}
+.pl-c1,
+.pl-s .pl-v {
+color: #0086b3;
+}
+.pl-e,
+.pl-en {
+color: #795da3;
+}
+.pl-s .pl-s1,
+.pl-smi {
+color: #333;
+}
+.pl-ent {
+color: #63a35c;
+}
+.pl-k {
+color: #a71d5d;
+}
+.pl-pds,
+.pl-s,
+.pl-s .pl-pse .pl-s1,
+.pl-sr,
+.pl-sr .pl-cce,
+.pl-sr .pl-sra,
+.pl-sr .pl-sre {
+color: #183691;
+}
+.pl-v {
+color: #ed6a43;
+}
+.pl-id {
+color: #b52a1d;
+}
+.pl-ii {
+background-color: #b52a1d;
+color: #f8f8f8;
+}
+.pl-sr .pl-cce {
+color: #63a35c;
+font-weight: bold;
+}
+.pl-ml {
+color: #693a17;
+}
+.pl-mh,
+.pl-mh .pl-en,
+.pl-ms {
+color: #1d3e81;
+font-weight: bold;
+}
+.pl-mq {
+color: #008080;
+}
+.pl-mi {
+color: #333;
+font-style: italic;
+}
+.pl-mb {
+color: #333;
+font-weight: bold;
+}
+.pl-md {
+background-color: #ffecec;
+color: #bd2c00;
+}
+.pl-mi1 {
+background-color: #eaffea;
+color: #55a532;
+}
+.pl-mdr {
+color: #795da3;
+font-weight: bold;
+}
+.pl-mo {
+color: #1d3e81;
+}
+kbd {
+display: inline-block;
+padding: 3px 5px;
+font: 11px Consolas, "Liberation Mono", Menlo, Courier, monospace;
+line-height: 10px;
+color: #555;
+vertical-align: middle;
+background-color: #fcfcfc;
+border: solid 1px #ccc;
+border-bottom-color: #bbb;
+border-radius: 3px;
+box-shadow: inset 0 -1px 0 #bbb;
+}
+.task-list-item {
+list-style-type: none;
+}
+.task-list-item+.task-list-item {
+margin-top: 3px;
+}
+.task-list-item input {
+margin: 0 0.35em 0.25em -1.6em;
+vertical-align: middle;
+}
+:checked+.radio-label {
+z-index: 1;
+position: relative;
+border-color: #4078c0;
+}
+.sourceLine {
+display: inline-block;
+}
+code .kw { color: #000000; }
+code .dt { color: #ed6a43; }
+code .dv { color: #009999; }
+code .bn { color: #009999; }
+code .fl { color: #009999; }
+code .ch { color: #009999; }
+code .st { color: #183691; }
+code .co { color: #969896; }
+code .ot { color: #0086b3; }
+code .al { color: #a61717; }
+code .fu { color: #63a35c; }
+code .er { color: #a61717; background-color: #e3d2d2; }
+code .wa { color: #000000; }
+code .cn { color: #008080; }
+code .sc { color: #008080; }
+code .vs { color: #183691; }
+code .ss { color: #183691; }
+code .im { color: #000000; }
+code .va {color: #008080; }
+code .cf { color: #000000; }
+code .op { color: #000000; }
+code .bu { color: #000000; }
+code .ex { color: #000000; }
+code .pp { color: #999999; }
+code .at { color: #008080; }
+code .do { color: #969896; }
+code .an { color: #008080; }
+code .cv { color: #008080; }
+code .in { color: #008080; }
+</style>
+<style>
+body {
+box-sizing: border-box;
+min-width: 200px;
+max-width: 980px;
+margin: 0 auto;
+padding: 45px;
+padding-top: 0px;
+}
+</style>
+
+
+</head>
+
+<body>
+
+<h1 id="data">Data</h1>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>studies <span class="ot">=</span> <span class="fu">read_rds</span>(<span class="st">&quot;data/studies.rds&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>countries <span class="ot">=</span> <span class="fu">read_rds</span>(<span class="st">&quot;data/countries.rds&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>sponsors <span class="ot">=</span> <span class="fu">read_rds</span>(<span class="st">&quot;data/sponsors.rds&quot;</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>conditions <span class="ot">=</span> <span class="fu">read_rds</span>(<span class="st">&quot;data/conditions.rds&quot;</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>browse_conditions <span class="ot">=</span> <span class="fu">read_rds</span>(<span class="st">&quot;data/browse_conditions.rds&quot;</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>browse_interventions <span class="ot">=</span> <span class="fu">read_rds</span>(<span class="st">&quot;data/browse_interventions.rds&quot;</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>baseline_counts <span class="ot">=</span> <span class="fu">read_rds</span>(<span class="st">&quot;data/baseline_counts.rds&quot;</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>eligibilities <span class="ot">=</span> <span class="fu">read_rds</span>(<span class="st">&quot;data/eligibilities.rds&quot;</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>designs <span class="ot">=</span> <span class="fu">read_rds</span>(<span class="st">&quot;data/designs.rds&quot;</span>)</span></code></pre></div>
+<h1 id="conditions">Conditions</h1>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># distinguishing top-level MeSH disease categories (https://www.nlm.nih.gov/mesh/intro_trees.html, https://meshb.nlm.nih.gov/treeView)</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>top_level_dz <span class="ot">=</span> <span class="fu">c</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="st">&quot;infections&quot;</span>,                                   <span class="co"># C01</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="st">&quot;neoplasms&quot;</span>,                                    <span class="co"># C04</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="st">&quot;musculoskeletal diseases&quot;</span>,                     <span class="co"># C05</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="st">&quot;digestive system diseases&quot;</span>,                    <span class="co"># C06</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  <span class="st">&quot;stomatognathic diseases&quot;</span>,                      <span class="co"># C07</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="st">&quot;respiratory tract diseases&quot;</span>,                   <span class="co"># C08</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>  <span class="st">&quot;otorhinolaryngologic diseases&quot;</span>,                <span class="co"># C09</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>  <span class="st">&quot;nervous system diseases&quot;</span>,                      <span class="co"># C10</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>  <span class="st">&quot;eye diseases&quot;</span>,                                 <span class="co"># C11</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>  <span class="st">&quot;urogenital diseases&quot;</span>,                          <span class="co"># C12</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>  <span class="st">&quot;cardiovascular diseases&quot;</span>,                      <span class="co"># C14</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>  <span class="st">&quot;hemic and lymphatic diseases&quot;</span>,                 <span class="co"># C15</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a>  <span class="st">&quot;congenital, hereditary, and neonatal diseases and abnormalities&quot;</span>,  <span class="co"># C16</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>  <span class="st">&quot;skin and connective tissue diseases&quot;</span>,          <span class="co"># C17</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>  <span class="st">&quot;nutritional and metabolic diseases&quot;</span>,           <span class="co"># C18</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a>  <span class="st">&quot;endocrine system diseases&quot;</span>,                    <span class="co"># C19</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a>  <span class="st">&quot;immune system diseases&quot;</span>,                       <span class="co"># C20</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a>  <span class="st">&quot;disorders of environmental origin&quot;</span>,            <span class="co"># C21</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a>  <span class="st">&quot;wounds and injuries&quot;</span>,                          <span class="co"># C26</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a>  <span class="st">&quot;chemically-induced disorders&quot;</span>,                 <span class="co"># C25</span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a>  <span class="st">&quot;occupational diseases&quot;</span>,                        <span class="co"># C24</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a>  <span class="st">&quot;mental disorders&quot;</span>                              <span class="co"># F03</span></span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a>)</span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co"># potentially-important second-level MeSH terms (based on WHO DALY categories)</span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a>second_level <span class="ot">=</span> <span class="fu">c</span>(</span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a>  <span class="st">&quot;female urogenital diseases and pregnancy complications&quot;</span>,</span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a>  <span class="st">&quot;respiratory tract infections&quot;</span></span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a>  <span class="co"># add others as the WHO crosswalk needs them</span></span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a>)</span>
+<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a></span>
+<span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a>browse_conditions <span class="sc">|&gt;</span></span>
+<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a>  <span class="fu">filter</span>(mesh_term_condition <span class="sc">%in%</span> top_level_dz) <span class="sc">|&gt;</span></span>
+<span id="cb3-36"><a href="#cb3-36" tabindex="-1"></a>  <span class="fu">distinct</span>(nct_id, mesh_term_condition) <span class="sc">|&gt;</span></span>
+<span id="cb3-37"><a href="#cb3-37" tabindex="-1"></a>  <span class="fu">count</span>(mesh_term_condition, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre><code>## # A tibble: 22 × 2
+##    mesh_term_condition                    n
+##    &lt;chr&gt;                              &lt;int&gt;
+##  1 neoplasms                          64268
+##  2 nervous system diseases            48442
+##  3 cardiovascular diseases            35394
+##  4 mental disorders                   33623
+##  5 urogenital diseases                31089
+##  6 nutritional and metabolic diseases 30841
+##  7 respiratory tract diseases         30167
+##  8 digestive system diseases          27250
+##  9 immune system diseases             26448
+## 10 infections                         25123
+## # ℹ 12 more rows</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>classified <span class="ot">=</span> browse_conditions <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="fu">filter</span>(mesh_term_condition <span class="sc">%in%</span> top_level_dz) <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="fu">distinct</span>(nct_id)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>coverage <span class="ot">=</span> studies <span class="sc">|&gt;</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">group =</span> <span class="fu">case_when</span>(</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>    nct_id <span class="sc">%in%</span> <span class="fu">pull</span>(classified, nct_id) <span class="sc">~</span> <span class="st">&quot;Classified into at least one category&quot;</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>    nct_id <span class="sc">%in%</span> <span class="fu">pull</span>(browse_conditions, nct_id) <span class="sc">~</span> <span class="st">&quot;Have MeSH terms, but none in our categories&quot;</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>    <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">&quot;No MeSH condition terms at all&quot;</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>  )) <span class="sc">|&gt;</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>  <span class="fu">count</span>(group) <span class="sc">|&gt;</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pct =</span> n <span class="sc">/</span> <span class="fu">sum</span>(n)) <span class="sc">|&gt;</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n))</span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>coverage <span class="sc">|&gt;</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">n =</span> scales<span class="sc">::</span><span class="fu">comma</span>(n),</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>         <span class="at">pct =</span> scales<span class="sc">::</span><span class="fu">percent</span>(pct)) <span class="sc">|&gt;</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Group&quot;</span>, <span class="st">&quot;Trials&quot;</span>, <span class="st">&quot;Share&quot;</span>))</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th align="left">Group</th>
+<th align="left">Trials</th>
+<th align="left">Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">Classified into at least one category</td>
+<td align="left">267,759</td>
+<td align="left">69%</td>
+</tr>
+<tr>
+<td align="left">No MeSH condition terms at all</td>
+<td align="left">89,438</td>
+<td align="left">23%</td>
+</tr>
+<tr>
+<td align="left">Have MeSH terms, but none in our categories</td>
+<td align="left">30,332</td>
+<td align="left">8%</td>
+</tr>
+</tbody>
+</table>
+<p>We will use the classified mesh terms and list the “have mesh terms
+but none in our categories” as “other”. For analyses based on condition,
+we will exclude those with no Mesh terms, otherwise we will keep them
+in.</p>
+<p>Initial analyses</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># unique conditions</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>unique_conditions <span class="ot">=</span> <span class="fu">unique</span>(browse_conditions<span class="sc">$</span>mesh_term_condition)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co"># 50 least common mesh terms</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co"># 6,052 total condition mesh terms (ancestor + list)</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>browse_conditions <span class="sc">|&gt;</span> </span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="fu">count</span>(mesh_term_condition, <span class="at">sort=</span>T) <span class="sc">|&gt;</span> </span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="fu">slice_tail</span>(<span class="at">n=</span><span class="dv">50</span>)</span></code></pre></div>
+<pre><code>## # A tibble: 50 × 2
+##    mesh_term_condition             n
+##    &lt;chr&gt;                       &lt;int&gt;
+##  1 tay-sachs disease, juvenile     1
+##  2 teratogenesis                   1
+##  3 teratoid tumor, atypical        1
+##  4 thrombophilia, hereditary       1
+##  5 thumb deformity                 1
+##  6 thyroiditis, chronic            1
+##  7 time pressure                   1
+##  8 timothy syndrome                1
+##  9 tinea barbae                    1
+## 10 tongue habits                   1
+## # ℹ 40 more rows</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># mean rows (number of mesh terms) per trial</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>browse_conditions <span class="sc">|&gt;</span> </span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="fu">count</span>(nct_id) <span class="sc">|&gt;</span> </span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>    <span class="at">mean =</span> <span class="fu">mean</span>(n)</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  )</span></code></pre></div>
+<pre><code>## # A tibble: 1 × 1
+##    mean
+##   &lt;dbl&gt;
+## 1  8.88</code></pre>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># looking at mesh ancestors (broader terms --&gt; what we&#39;re more interested in)</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co"># 1,854 ancestors </span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>browse_conditions <span class="sc">|&gt;</span> </span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="fu">filter</span>(mesh_type_condition <span class="sc">==</span> <span class="st">&quot;mesh-ancestor&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="fu">count</span>(mesh_term_condition, <span class="at">sort =</span> T) <span class="sc">|&gt;</span> </span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">30</span>)</span></code></pre></div>
+<pre><code>## # A tibble: 30 × 2
+##    mesh_term_condition                             n
+##    &lt;chr&gt;                                       &lt;int&gt;
+##  1 pathological conditions, signs and symptoms 90254
+##  2 neoplasms                                   58106
+##  3 signs and symptoms                          51862
+##  4 nervous system diseases                     47954
+##  5 pathologic processes                        44668
+##  6 neoplasms by site                           43151
+##  7 cardiovascular diseases                     32894
+##  8 mental disorders                            32482
+##  9 neurologic manifestations                   31864
+## 10 urogenital diseases                         31063
+## # ℹ 20 more rows</code></pre>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">unique</span>(sponsors<span class="sc">$</span>agency_class)</span></code></pre></div>
+<pre><code>## [1] &quot;INDUSTRY&quot;  &quot;OTHER&quot;     &quot;OTHER_GOV&quot; &quot;NIH&quot;       &quot;UNKNOWN&quot;   &quot;FED&quot;      
+## [7] &quot;INDIV&quot;     &quot;NETWORK&quot;   &quot;AMBIG&quot;</code></pre>
+<h3 id="question-were-conflicted-on-whether-or-not-to-include-trials-that-are-observational-in-our-analyses">QUESTION:
+We’re conflicted on whether or not to include trials that are
+observational in our analyses.</h3>
+<p>The argument against it is that all clinical trials are registered on
+clinicaltrials.gov, whereas not all observational studies are. By
+including observational studies, we may have a lot of bias</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>studies <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">group =</span> <span class="fu">case_when</span>(</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>    nct_id <span class="sc">%in%</span> <span class="fu">pull</span>(classified, nct_id) <span class="sc">~</span> <span class="st">&quot;Classified into at least one category&quot;</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>    nct_id <span class="sc">%in%</span> <span class="fu">pull</span>(browse_conditions, nct_id) <span class="sc">~</span> <span class="st">&quot;Have MeSH terms, but none in our categories&quot;</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>    <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">&quot;No MeSH condition terms at all&quot;</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>  )) <span class="sc">|&gt;</span> </span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>  <span class="fu">filter</span>(group <span class="sc">==</span> <span class="st">&quot;No MeSH condition terms at all&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>  <span class="fu">select</span>(nct_id, brief_title,enrollment, group)</span></code></pre></div>
+<pre><code>## # A tibble: 89,438 × 4
+##    nct_id      brief_title                                      enrollment group
+##    &lt;chr&gt;       &lt;chr&gt;                                                 &lt;dbl&gt; &lt;chr&gt;
+##  1 NCT03124173 Cognitive Control of Language                            23 No M…
+##  2 NCT06401486 DOuble-Lumen Intubation With VIdeolaryngoscopy          916 No M…
+##  3 NCT04910815 Feasibility of a New Diagnostic Device to Asses…        110 No M…
+##  4 NCT06763536 Oral Nicotine Pouches Versus Nicotine Replaceme…       1000 No M…
+##  5 NCT06955403 Acuvue Oaysis Contact Lens Wearers Being Refit …         40 No M…
+##  6 NCT06479330 Evaluating the Impact of Incremental Doses of a…         60 No M…
+##  7 NCT02556541 Ultrasound-guided Peripheral Vascular Access in…         50 No M…
+##  8 NCT07631949 Osteopathy in Postpartum Lumbopelvic Pain                45 No M…
+##  9 NCT06542549 Efficacy and Safety of AK104 Combined With Chem…        100 No M…
+## 10 NCT02522832 Discovering New Treatments for Asthma and COPD.…         17 No M…
+## # ℹ 89,428 more rows</code></pre>
+<p>Exploring studies with missing MeSH terms for conditions</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>study_groups <span class="ot">=</span> studies <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">group =</span> <span class="fu">case_when</span>(</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>    nct_id <span class="sc">%in%</span> <span class="fu">pull</span>(classified, nct_id)        <span class="sc">~</span> <span class="st">&quot;Classified&quot;</span>,</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>    nct_id <span class="sc">%in%</span> <span class="fu">pull</span>(browse_conditions, nct_id) <span class="sc">~</span> <span class="st">&quot;Other MeSH&quot;</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>    <span class="cn">TRUE</span>                                        <span class="sc">~</span> <span class="st">&quot;No MeSH&quot;</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>  )) <span class="sc">|&gt;</span></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>  <span class="fu">left_join</span>(eligibilities, <span class="at">by =</span> <span class="st">&quot;nct_id&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>  <span class="fu">left_join</span>(designs, <span class="at">by =</span> <span class="st">&quot;nct_id&quot;</span>)</span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="co"># Compare distributions across groups, one variable at a time</span></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a>study_groups <span class="sc">|&gt;</span></span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a>  <span class="fu">count</span>(group, study_type) <span class="sc">|&gt;</span></span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a>  <span class="fu">group_by</span>(group) <span class="sc">|&gt;</span></span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pct =</span> n <span class="sc">/</span> <span class="fu">sum</span>(n)) <span class="sc">|&gt;</span></span>
+<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code></pre></div>
+<pre><code>## # A tibble: 3 × 4
+##   group      study_type          n   pct
+##   &lt;chr&gt;      &lt;chr&gt;           &lt;int&gt; &lt;dbl&gt;
+## 1 Classified INTERVENTIONAL 267759     1
+## 2 No MeSH    INTERVENTIONAL  89438     1
+## 3 Other MeSH INTERVENTIONAL  30332     1</code></pre>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>no_mesh_ids <span class="ot">=</span> study_groups <span class="sc">|&gt;</span> <span class="fu">filter</span>(group <span class="sc">==</span> <span class="st">&quot;No MeSH&quot;</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(nct_id)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>conditions <span class="sc">|&gt;</span></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="fu">filter</span>(nct_id <span class="sc">%in%</span> no_mesh_ids) <span class="sc">|&gt;</span></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>  <span class="fu">count</span>(condition_name, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">40</span>)</span></code></pre></div>
+<pre><code>## # A tibble: 40 × 2
+##    condition_name            n
+##    &lt;chr&gt;                 &lt;int&gt;
+##  1 healthy                5877
+##  2 healthy volunteers     1977
+##  3 healthy subjects        606
+##  4 anesthesia              578
+##  5 healthy participants    576
+##  6 hiv                     526
+##  7 healthy volunteer       485
+##  8 aging                   471
+##  9 advanced solid tumors   464
+## 10 advanced solid tumor    425
+## # ℹ 30 more rows</code></pre>
+<p>We wanted to investigate whether there were certain countries with
+more missing MeSH terms for conditions. It appears the ocuntries with
+the highest percent of missing MeSH terms are in the Middle East.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>study_groups <span class="sc">|&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>  <span class="fu">filter</span>(study_type <span class="sc">==</span> <span class="st">&quot;INTERVENTIONAL&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>  <span class="fu">inner_join</span>(<span class="fu">filter</span>(countries), <span class="at">by =</span> <span class="st">&quot;nct_id&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>  <span class="fu">group_by</span>(country) <span class="sc">|&gt;</span></span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>    <span class="at">n_trials     =</span> <span class="fu">n</span>(),</span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a>    <span class="at">pct_no_mesh  =</span> <span class="fu">mean</span>(group <span class="sc">==</span> <span class="st">&quot;No MeSH&quot;</span>)</span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a>  <span class="fu">filter</span>(n_trials <span class="sc">&gt;=</span> <span class="dv">100</span>) <span class="sc">|&gt;</span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(pct_no_mesh))</span></code></pre></div>
+<pre><code>## # A tibble: 98 × 3
+##    country    n_trials pct_no_mesh
+##    &lt;chr&gt;         &lt;int&gt;       &lt;dbl&gt;
+##  1 Egypt         13556       0.384
+##  2 Syria           275       0.327
+##  3 Iraq            425       0.299
+##  4 Jordan          526       0.289
+##  5 Bangladesh      657       0.288
+##  6 Rwanda          117       0.282
+##  7 China         40792       0.267
+##  8 Ethiopia        248       0.266
+##  9 Lebanon         577       0.260
+## 10 Pakistan       5658       0.250
+## # ℹ 88 more rows</code></pre>
+<h1 id="importing-who-daly-data-2010-2015-2019-2023">Importing WHO DALY
+Data (2010, 2015, 2019, 2023)</h1>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;source/read_daly.R&quot;</span>)</span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>daly_df <span class="ot">=</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a>  <span class="fu">read_daly</span>(<span class="dv">2010</span>),</span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a>  <span class="fu">read_daly</span>(<span class="dv">2015</span>),</span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a>  <span class="fu">read_daly</span>(<span class="dv">2019</span>),</span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a>  <span class="fu">read_daly</span>(<span class="dv">2023</span>)</span>
+<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a>)</span>
+<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a></span>
+<span id="cb22-12"><a href="#cb22-12" tabindex="-1"></a><span class="co"># QUESTION: how should we merge? --&gt; thinking by country, year, and cause (need to match causes to mesh terms)</span></span></code></pre></div>
+<h1 id="trials_df">Trials_df</h1>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>trials_df <span class="ot">=</span> studies <span class="sc">|&gt;</span> </span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">start_year =</span> lubridate<span class="sc">::</span><span class="fu">year</span>(start_date)) <span class="sc">|&gt;</span> </span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>  <span class="fu">distinct</span>(nct_id, <span class="at">.keep_all=</span><span class="cn">TRUE</span>)</span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a>trials_df <span class="sc">|&gt;</span> </span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a>  <span class="fu">count</span>(study_type, <span class="at">sort=</span>T)</span></code></pre></div>
+<pre><code>## # A tibble: 1 × 2
+##   study_type          n
+##   &lt;chr&gt;           &lt;int&gt;
+## 1 INTERVENTIONAL 387529</code></pre>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="fu">unique</span>(countries<span class="sc">$</span>country)</span></code></pre></div>
+<pre><code>##   [1] &quot;China&quot;                               
+##   [2] &quot;South Korea&quot;                         
+##   [3] &quot;Taiwan&quot;                              
+##   [4] &quot;Thailand&quot;                            
+##   [5] &quot;Russia&quot;                              
+##   [6] &quot;Bangladesh&quot;                          
+##   [7] &quot;Canada&quot;                              
+##   [8] &quot;United States&quot;                       
+##   [9] &quot;Egypt&quot;                               
+##  [10] &quot;India&quot;                               
+##  [11] &quot;Italy&quot;                               
+##  [12] &quot;Finland&quot;                             
+##  [13] &quot;Greece&quot;                              
+##  [14] &quot;Germany&quot;                             
+##  [15] &quot;Poland&quot;                              
+##  [16] &quot;Portugal&quot;                            
+##  [17] &quot;United Kingdom&quot;                      
+##  [18] &quot;Sweden&quot;                              
+##  [19] &quot;Argentina&quot;                           
+##  [20] &quot;Belgium&quot;                             
+##  [21] &quot;France&quot;                              
+##  [22] &quot;Brazil&quot;                              
+##  [23] &quot;Hong Kong&quot;                           
+##  [24] &quot;Turkey (Türkiye)&quot;                    
+##  [25] &quot;Spain&quot;                               
+##  [26] &quot;Bulgaria&quot;                            
+##  [27] &quot;Czechia&quot;                             
+##  [28] &quot;Hungary&quot;                             
+##  [29] &quot;Lithuania&quot;                           
+##  [30] &quot;Malaysia&quot;                            
+##  [31] &quot;Mexico&quot;                              
+##  [32] &quot;Netherlands&quot;                         
+##  [33] &quot;Romania&quot;                             
+##  [34] &quot;Slovakia&quot;                            
+##  [35] &quot;Saudi Arabia&quot;                        
+##  [36] &quot;Australia&quot;                           
+##  [37] &quot;South Africa&quot;                        
+##  [38] &quot;Ukraine&quot;                             
+##  [39] &quot;Singapore&quot;                           
+##  [40] &quot;Peru&quot;                                
+##  [41] &quot;Switzerland&quot;                         
+##  [42] &quot;Iraq&quot;                                
+##  [43] &quot;Belarus&quot;                             
+##  [44] &quot;Serbia&quot;                              
+##  [45] &quot;Israel&quot;                              
+##  [46] &quot;Norway&quot;                              
+##  [47] &quot;Denmark&quot;                             
+##  [48] &quot;Croatia&quot;                             
+##  [49] &quot;Iran&quot;                                
+##  [50] &quot;Pakistan&quot;                            
+##  [51] &quot;Guinea&quot;                              
+##  [52] &quot;Japan&quot;                               
+##  [53] &quot;Vietnam&quot;                             
+##  [54] &quot;New Zealand&quot;                         
+##  [55] &quot;Puerto Rico&quot;                         
+##  [56] &quot;Uganda&quot;                              
+##  [57] &quot;Chile&quot;                               
+##  [58] &quot;Indonesia&quot;                           
+##  [59] &quot;Georgia&quot;                             
+##  [60] &quot;Moldova&quot;                             
+##  [61] &quot;Cyprus&quot;                              
+##  [62] &quot;Ethiopia&quot;                            
+##  [63] &quot;Austria&quot;                             
+##  [64] &quot;Nigeria&quot;                             
+##  [65] &quot;Armenia&quot;                             
+##  [66] &quot;Paraguay&quot;                            
+##  [67] &quot;Zambia&quot;                              
+##  [68] &quot;Ireland&quot;                             
+##  [69] &quot;Jamaica&quot;                             
+##  [70] &quot;Lebanon&quot;                             
+##  [71] &quot;North Macedonia&quot;                     
+##  [72] &quot;Jordan&quot;                              
+##  [73] &quot;Morocco&quot;                             
+##  [74] &quot;Latvia&quot;                              
+##  [75] &quot;Iceland&quot;                             
+##  [76] &quot;Tunisia&quot;                             
+##  [77] &quot;Colombia&quot;                            
+##  [78] &quot;Slovenia&quot;                            
+##  [79] &quot;Kazakhstan&quot;                          
+##  [80] &quot;Sri Lanka&quot;                           
+##  [81] &quot;Estonia&quot;                             
+##  [82] &quot;Mongolia&quot;                            
+##  [83] &quot;Costa Rica&quot;                          
+##  [84] &quot;Dominican Republic&quot;                  
+##  [85] &quot;Guatemala&quot;                           
+##  [86] &quot;Mauritius&quot;                           
+##  [87] &quot;Philippines&quot;                         
+##  [88] &quot;United Arab Emirates&quot;                
+##  [89] &quot;Malawi&quot;                              
+##  [90] &quot;Burkina Faso&quot;                        
+##  [91] &quot;Kenya&quot;                               
+##  [92] &quot;Zimbabwe&quot;                            
+##  [93] &quot;Honduras&quot;                            
+##  [94] &quot;Luxembourg&quot;                          
+##  [95] &quot;Monaco&quot;                              
+##  [96] &quot;Bosnia and Herzegovina&quot;              
+##  [97] &quot;Tanzania&quot;                            
+##  [98] &quot;Benin&quot;                               
+##  [99] &quot;Netherlands Antilles&quot;                
+## [100] &quot;Venezuela&quot;                           
+## [101] &quot;Trinidad and Tobago&quot;                 
+## [102] &quot;Cambodia&quot;                            
+## [103] &quot;Kyrgyzstan&quot;                          
+## [104] &quot;Sudan&quot;                               
+## [105] &quot;Ecuador&quot;                             
+## [106] &quot;Kosovo&quot;                              
+## [107] &quot;Cameroon&quot;                            
+## [108] &quot;Syria&quot;                               
+## [109] &quot;The Gambia&quot;                          
+## [110] &quot;Yemen&quot;                               
+## [111] &quot;Panama&quot;                              
+## [112] &quot;Democratic Republic of the Congo&quot;    
+## [113] &quot;Nepal&quot;                               
+## [114] &quot;Qatar&quot;                               
+## [115] &quot;Republic of the Congo&quot;               
+## [116] &quot;Ghana&quot;                               
+## [117] &quot;Côte d’Ivoire&quot;                       
+## [118] &quot;Bolivia&quot;                             
+## [119] &quot;Rwanda&quot;                              
+## [120] &quot;French Guiana&quot;                       
+## [121] &quot;Uruguay&quot;                             
+## [122] &quot;Sierra Leone&quot;                        
+## [123] &quot;Mali&quot;                                
+## [124] &quot;Senegal&quot;                             
+## [125] &quot;Mozambique&quot;                          
+## [126] &quot;Solomon Islands&quot;                     
+## [127] &quot;Burma&quot;                               
+## [128] &quot;American Samoa&quot;                      
+## [129] &quot;Algeria&quot;                             
+## [130] &quot;Niger&quot;                               
+## [131] &quot;Oman&quot;                                
+## [132] &quot;Afghanistan&quot;                         
+## [133] &quot;Djibouti&quot;                            
+## [134] &quot;Gabon&quot;                               
+## [135] &quot;Malta&quot;                               
+## [136] &quot;Martinique&quot;                          
+## [137] &quot;Albania&quot;                             
+## [138] &quot;Nicaragua&quot;                           
+## [139] &quot;Eswatini&quot;                            
+## [140] &quot;El Salvador&quot;                         
+## [141] &quot;Botswana&quot;                            
+## [142] &quot;Greenland&quot;                           
+## [143] &quot;Central African Republic&quot;            
+## [144] &quot;Guam&quot;                                
+## [145] &quot;Kuwait&quot;                              
+## [146] &quot;Laos&quot;                                
+## [147] &quot;North Korea&quot;                         
+## [148] &quot;Holy See&quot;                            
+## [149] &quot;Guadeloupe&quot;                          
+## [150] &quot;Papua New Guinea&quot;                    
+## [151] &quot;Guinea-Bissau&quot;                       
+## [152] &quot;Cuba&quot;                                
+## [153] &quot;Haiti&quot;                               
+## [154] &quot;Angola&quot;                              
+## [155] &quot;Azerbaijan&quot;                          
+## [156] &quot;Belize&quot;                              
+## [157] &quot;Togo&quot;                                
+## [158] &quot;Bahrain&quot;                             
+## [159] &quot;Montenegro&quot;                          
+## [160] &quot;South Sudan&quot;                         
+## [161] &quot;Reunion&quot;                             
+## [162] &quot;Bhutan&quot;                              
+## [163] &quot;Liechtenstein&quot;                       
+## [164] &quot;Antigua and Barbuda&quot;                 
+## [165] &quot;Uzbekistan&quot;                          
+## [166] &quot;Lesotho&quot;                             
+## [167] &quot;Madagascar&quot;                          
+## [168] &quot;Macau&quot;                               
+## [169] &quot;Andorra&quot;                             
+## [170] &quot;Anguilla&quot;                            
+## [171] &quot;Chad&quot;                                
+## [172] &quot;Fiji&quot;                                
+## [173] &quot;Palestinian Territories&quot;             
+## [174] &quot;Brunei&quot;                              
+## [175] &quot;Somalia&quot;                             
+## [176] &quot;Liberia&quot;                             
+## [177] &quot;French Polynesia&quot;                    
+## [178] &quot;Grenada&quot;                             
+## [179] &quot;Burundi&quot;                             
+## [180] &quot;Serbia and Montenegro&quot;               
+## [181] &quot;Barbados&quot;                            
+## [182] &quot;The Bahamas&quot;                         
+## [183] &quot;Suriname&quot;                            
+## [184] &quot;Cayman Islands&quot;                      
+## [185] &quot;Namibia&quot;                             
+## [186] &quot;San Marino&quot;                          
+## [187] &quot;Jersey&quot;                              
+## [188] &quot;Saint Kitts and Nevis&quot;               
+## [189] &quot;New Caledonia&quot;                       
+## [190] &quot;Guyana&quot;                              
+## [191] &quot;Faroe Islands&quot;                       
+## [192] &quot;Virgin Islands&quot;                      
+## [193] &quot;Bermuda&quot;                             
+## [194] &quot;Aland Islands&quot;                       
+## [195] &quot;Mayotte&quot;                             
+## [196] &quot;Timor-Leste&quot;                         
+## [197] &quot;Antarctica&quot;                          
+## [198] &quot;Bonaire, Saint Eustatius and Saba &quot;  
+## [199] &quot;Tajikistan&quot;                          
+## [200] &quot;Libya&quot;                               
+## [201] &quot;Niue&quot;                                
+## [202] &quot;Saint Lucia&quot;                         
+## [203] &quot;Vanuatu&quot;                             
+## [204] &quot;Montserrat&quot;                          
+## [205] &quot;Northern Mariana Islands&quot;            
+## [206] NA                                    
+## [207] &quot;United States Minor Outlying Islands&quot;
+## [208] &quot;Christmas Island&quot;                    
+## [209] &quot;Comoros&quot;                             
+## [210] &quot;Samoa&quot;                               
+## [211] &quot;Eritrea&quot;                             
+## [212] &quot;Equatorial Guinea&quot;                   
+## [213] &quot;Micronesia&quot;                          
+## [214] &quot;Kiribati&quot;                            
+## [215] &quot;Turkmenistan&quot;</code></pre>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a><span class="fu">unique</span>(daly_df<span class="sc">$</span>country)</span></code></pre></div>
+<pre><code>##   [1] &quot;Afghanistan&quot;                                             
+##   [2] &quot;Albania&quot;                                                 
+##   [3] &quot;Algeria&quot;                                                 
+##   [4] &quot;Angola&quot;                                                  
+##   [5] &quot;Antigua and Barbuda&quot;                                     
+##   [6] &quot;Argentina&quot;                                               
+##   [7] &quot;Armenia&quot;                                                 
+##   [8] &quot;Australia&quot;                                               
+##   [9] &quot;Austria&quot;                                                 
+##  [10] &quot;Azerbaijan&quot;                                              
+##  [11] &quot;Bahamas&quot;                                                 
+##  [12] &quot;Bahrain&quot;                                                 
+##  [13] &quot;Bangladesh&quot;                                              
+##  [14] &quot;Barbados&quot;                                                
+##  [15] &quot;Belarus&quot;                                                 
+##  [16] &quot;Belgium&quot;                                                 
+##  [17] &quot;Belize&quot;                                                  
+##  [18] &quot;Benin&quot;                                                   
+##  [19] &quot;Bhutan&quot;                                                  
+##  [20] &quot;Bolivia (Plurinational State of)&quot;                        
+##  [21] &quot;Bosnia and Herzegovina&quot;                                  
+##  [22] &quot;Botswana&quot;                                                
+##  [23] &quot;Brazil&quot;                                                  
+##  [24] &quot;Brunei Darussalam&quot;                                       
+##  [25] &quot;Bulgaria&quot;                                                
+##  [26] &quot;Burkina Faso&quot;                                            
+##  [27] &quot;Burundi&quot;                                                 
+##  [28] &quot;Cabo Verde&quot;                                              
+##  [29] &quot;Cambodia&quot;                                                
+##  [30] &quot;Cameroon&quot;                                                
+##  [31] &quot;Canada&quot;                                                  
+##  [32] &quot;Central African Republic&quot;                                
+##  [33] &quot;Chad&quot;                                                    
+##  [34] &quot;Chile&quot;                                                   
+##  [35] &quot;China&quot;                                                   
+##  [36] &quot;Colombia&quot;                                                
+##  [37] &quot;Comoros&quot;                                                 
+##  [38] &quot;Congo&quot;                                                   
+##  [39] &quot;Costa Rica&quot;                                              
+##  [40] &quot;Côte d&#39;Ivoire&quot;                                           
+##  [41] &quot;Croatia&quot;                                                 
+##  [42] &quot;Cuba&quot;                                                    
+##  [43] &quot;Cyprus&quot;                                                  
+##  [44] &quot;Czechia&quot;                                                 
+##  [45] &quot;Democratic People&#39;s Republic of Korea&quot;                   
+##  [46] &quot;Democratic Republic of the Congo&quot;                        
+##  [47] &quot;Denmark&quot;                                                 
+##  [48] &quot;Djibouti&quot;                                                
+##  [49] &quot;Dominican Republic&quot;                                      
+##  [50] &quot;Ecuador&quot;                                                 
+##  [51] &quot;Egypt&quot;                                                   
+##  [52] &quot;El Salvador&quot;                                             
+##  [53] &quot;Equatorial Guinea&quot;                                       
+##  [54] &quot;Eritrea&quot;                                                 
+##  [55] &quot;Estonia&quot;                                                 
+##  [56] &quot;Eswatini&quot;                                                
+##  [57] &quot;Ethiopia&quot;                                                
+##  [58] &quot;Fiji&quot;                                                    
+##  [59] &quot;Finland&quot;                                                 
+##  [60] &quot;France&quot;                                                  
+##  [61] &quot;Gabon&quot;                                                   
+##  [62] &quot;Gambia&quot;                                                  
+##  [63] &quot;Georgia&quot;                                                 
+##  [64] &quot;Germany&quot;                                                 
+##  [65] &quot;Ghana&quot;                                                   
+##  [66] &quot;Greece&quot;                                                  
+##  [67] &quot;Grenada&quot;                                                 
+##  [68] &quot;Guatemala&quot;                                               
+##  [69] &quot;Guinea&quot;                                                  
+##  [70] &quot;Guinea-Bissau&quot;                                           
+##  [71] &quot;Guyana&quot;                                                  
+##  [72] &quot;Haiti&quot;                                                   
+##  [73] &quot;Honduras&quot;                                                
+##  [74] &quot;Hungary&quot;                                                 
+##  [75] &quot;Iceland&quot;                                                 
+##  [76] &quot;India&quot;                                                   
+##  [77] &quot;Indonesia&quot;                                               
+##  [78] &quot;Iran (Islamic Republic of)&quot;                              
+##  [79] &quot;Iraq&quot;                                                    
+##  [80] &quot;Ireland&quot;                                                 
+##  [81] &quot;Israel&quot;                                                  
+##  [82] &quot;Italy&quot;                                                   
+##  [83] &quot;Jamaica&quot;                                                 
+##  [84] &quot;Japan&quot;                                                   
+##  [85] &quot;Jordan&quot;                                                  
+##  [86] &quot;Kazakhstan&quot;                                              
+##  [87] &quot;Kenya&quot;                                                   
+##  [88] &quot;Kiribati&quot;                                                
+##  [89] &quot;Kuwait&quot;                                                  
+##  [90] &quot;Kyrgyzstan&quot;                                              
+##  [91] &quot;Lao People&#39;s Democratic Republic&quot;                        
+##  [92] &quot;Latvia&quot;                                                  
+##  [93] &quot;Lebanon&quot;                                                 
+##  [94] &quot;Lesotho&quot;                                                 
+##  [95] &quot;Liberia&quot;                                                 
+##  [96] &quot;Libya&quot;                                                   
+##  [97] &quot;Lithuania&quot;                                               
+##  [98] &quot;Luxembourg&quot;                                              
+##  [99] &quot;Madagascar&quot;                                              
+## [100] &quot;Malawi&quot;                                                  
+## [101] &quot;Malaysia&quot;                                                
+## [102] &quot;Maldives&quot;                                                
+## [103] &quot;Mali&quot;                                                    
+## [104] &quot;Malta&quot;                                                   
+## [105] &quot;Mauritania&quot;                                              
+## [106] &quot;Mauritius&quot;                                               
+## [107] &quot;Mexico&quot;                                                  
+## [108] &quot;Micronesia (Federated States of)&quot;                        
+## [109] &quot;Mongolia&quot;                                                
+## [110] &quot;Montenegro&quot;                                              
+## [111] &quot;Morocco&quot;                                                 
+## [112] &quot;Mozambique&quot;                                              
+## [113] &quot;Myanmar&quot;                                                 
+## [114] &quot;Namibia&quot;                                                 
+## [115] &quot;Nepal&quot;                                                   
+## [116] &quot;Netherlands&quot;                                             
+## [117] &quot;New Zealand&quot;                                             
+## [118] &quot;Nicaragua&quot;                                               
+## [119] &quot;Niger&quot;                                                   
+## [120] &quot;Nigeria&quot;                                                 
+## [121] &quot;North Macedonia&quot;                                         
+## [122] &quot;Norway&quot;                                                  
+## [123] &quot;occupied Palestinian territory, including east Jerusalem&quot;
+## [124] &quot;Oman&quot;                                                    
+## [125] &quot;Pakistan&quot;                                                
+## [126] &quot;Panama&quot;                                                  
+## [127] &quot;Papua New Guinea&quot;                                        
+## [128] &quot;Paraguay&quot;                                                
+## [129] &quot;Peru&quot;                                                    
+## [130] &quot;Philippines&quot;                                             
+## [131] &quot;Poland&quot;                                                  
+## [132] &quot;Portugal&quot;                                                
+## [133] &quot;Puerto Rico&quot;                                             
+## [134] &quot;Qatar&quot;                                                   
+## [135] &quot;Republic of Korea&quot;                                       
+## [136] &quot;Republic of Moldova&quot;                                     
+## [137] &quot;Romania&quot;                                                 
+## [138] &quot;Russian Federation&quot;                                      
+## [139] &quot;Rwanda&quot;                                                  
+## [140] &quot;Saint Lucia&quot;                                             
+## [141] &quot;Saint Vincent and the Grenadines&quot;                        
+## [142] &quot;Samoa&quot;                                                   
+## [143] &quot;Sao Tome and Principe&quot;                                   
+## [144] &quot;Saudi Arabia&quot;                                            
+## [145] &quot;Senegal&quot;                                                 
+## [146] &quot;Serbia&quot;                                                  
+## [147] &quot;Seychelles&quot;                                              
+## [148] &quot;Sierra Leone&quot;                                            
+## [149] &quot;Singapore&quot;                                               
+## [150] &quot;Slovakia&quot;                                                
+## [151] &quot;Slovenia&quot;                                                
+## [152] &quot;Solomon Islands&quot;                                         
+## [153] &quot;Somalia&quot;                                                 
+## [154] &quot;South Africa&quot;                                            
+## [155] &quot;South Sudan&quot;                                             
+## [156] &quot;Spain&quot;                                                   
+## [157] &quot;Sri Lanka&quot;                                               
+## [158] &quot;Sudan&quot;                                                   
+## [159] &quot;Suriname&quot;                                                
+## [160] &quot;Sweden&quot;                                                  
+## [161] &quot;Switzerland&quot;                                             
+## [162] &quot;Syrian Arab Republic&quot;                                    
+## [163] &quot;Tajikistan&quot;                                              
+## [164] &quot;Thailand&quot;                                                
+## [165] &quot;Timor-Leste&quot;                                             
+## [166] &quot;Togo&quot;                                                    
+## [167] &quot;Tonga&quot;                                                   
+## [168] &quot;Trinidad and Tobago&quot;                                     
+## [169] &quot;Tunisia&quot;                                                 
+## [170] &quot;Türkiye&quot;                                                 
+## [171] &quot;Turkmenistan&quot;                                            
+## [172] &quot;Uganda&quot;                                                  
+## [173] &quot;Ukraine&quot;                                                 
+## [174] &quot;United Arab Emirates&quot;                                    
+## [175] &quot;United Kingdom&quot;                                          
+## [176] &quot;United Republic of Tanzania&quot;                             
+## [177] &quot;United States of America&quot;                                
+## [178] &quot;Uruguay&quot;                                                 
+## [179] &quot;Uzbekistan&quot;                                              
+## [180] &quot;Vanuatu&quot;                                                 
+## [181] &quot;Venezuela (Bolivarian Republic of)&quot;                      
+## [182] &quot;Viet Nam&quot;                                                
+## [183] &quot;Yemen&quot;                                                   
+## [184] &quot;Zambia&quot;                                                  
+## [185] &quot;Zimbabwe&quot;</code></pre>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a><span class="fu">setdiff</span>(countries<span class="sc">$</span>country, daly_df<span class="sc">$</span>country)</span></code></pre></div>
+<pre><code>##  [1] &quot;South Korea&quot;                         
+##  [2] &quot;Taiwan&quot;                              
+##  [3] &quot;Russia&quot;                              
+##  [4] &quot;United States&quot;                       
+##  [5] &quot;Hong Kong&quot;                           
+##  [6] &quot;Turkey (Türkiye)&quot;                    
+##  [7] &quot;Iran&quot;                                
+##  [8] &quot;Vietnam&quot;                             
+##  [9] &quot;Moldova&quot;                             
+## [10] &quot;Monaco&quot;                              
+## [11] &quot;Tanzania&quot;                            
+## [12] &quot;Netherlands Antilles&quot;                
+## [13] &quot;Venezuela&quot;                           
+## [14] &quot;Kosovo&quot;                              
+## [15] &quot;Syria&quot;                               
+## [16] &quot;The Gambia&quot;                          
+## [17] &quot;Republic of the Congo&quot;               
+## [18] &quot;Côte d’Ivoire&quot;                       
+## [19] &quot;Bolivia&quot;                             
+## [20] &quot;French Guiana&quot;                       
+## [21] &quot;Burma&quot;                               
+## [22] &quot;American Samoa&quot;                      
+## [23] &quot;Martinique&quot;                          
+## [24] &quot;Greenland&quot;                           
+## [25] &quot;Guam&quot;                                
+## [26] &quot;Laos&quot;                                
+## [27] &quot;North Korea&quot;                         
+## [28] &quot;Holy See&quot;                            
+## [29] &quot;Guadeloupe&quot;                          
+## [30] &quot;Reunion&quot;                             
+## [31] &quot;Liechtenstein&quot;                       
+## [32] &quot;Macau&quot;                               
+## [33] &quot;Andorra&quot;                             
+## [34] &quot;Anguilla&quot;                            
+## [35] &quot;Palestinian Territories&quot;             
+## [36] &quot;Brunei&quot;                              
+## [37] &quot;French Polynesia&quot;                    
+## [38] &quot;Serbia and Montenegro&quot;               
+## [39] &quot;The Bahamas&quot;                         
+## [40] &quot;Cayman Islands&quot;                      
+## [41] &quot;San Marino&quot;                          
+## [42] &quot;Jersey&quot;                              
+## [43] &quot;Saint Kitts and Nevis&quot;               
+## [44] &quot;New Caledonia&quot;                       
+## [45] &quot;Faroe Islands&quot;                       
+## [46] &quot;Virgin Islands&quot;                      
+## [47] &quot;Bermuda&quot;                             
+## [48] &quot;Aland Islands&quot;                       
+## [49] &quot;Mayotte&quot;                             
+## [50] &quot;Antarctica&quot;                          
+## [51] &quot;Bonaire, Saint Eustatius and Saba &quot;  
+## [52] &quot;Niue&quot;                                
+## [53] &quot;Montserrat&quot;                          
+## [54] &quot;Northern Mariana Islands&quot;            
+## [55] NA                                    
+## [56] &quot;United States Minor Outlying Islands&quot;
+## [57] &quot;Christmas Island&quot;                    
+## [58] &quot;Micronesia&quot;</code></pre>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a><span class="fu">setdiff</span>(daly_df<span class="sc">$</span>country, countries<span class="sc">$</span>country)</span></code></pre></div>
+<pre><code>##  [1] &quot;Bahamas&quot;                                                 
+##  [2] &quot;Bolivia (Plurinational State of)&quot;                        
+##  [3] &quot;Brunei Darussalam&quot;                                       
+##  [4] &quot;Cabo Verde&quot;                                              
+##  [5] &quot;Congo&quot;                                                   
+##  [6] &quot;Côte d&#39;Ivoire&quot;                                           
+##  [7] &quot;Democratic People&#39;s Republic of Korea&quot;                   
+##  [8] &quot;Gambia&quot;                                                  
+##  [9] &quot;Iran (Islamic Republic of)&quot;                              
+## [10] &quot;Lao People&#39;s Democratic Republic&quot;                        
+## [11] &quot;Maldives&quot;                                                
+## [12] &quot;Mauritania&quot;                                              
+## [13] &quot;Micronesia (Federated States of)&quot;                        
+## [14] &quot;Myanmar&quot;                                                 
+## [15] &quot;occupied Palestinian territory, including east Jerusalem&quot;
+## [16] &quot;Republic of Korea&quot;                                       
+## [17] &quot;Republic of Moldova&quot;                                     
+## [18] &quot;Russian Federation&quot;                                      
+## [19] &quot;Saint Vincent and the Grenadines&quot;                        
+## [20] &quot;Sao Tome and Principe&quot;                                   
+## [21] &quot;Seychelles&quot;                                              
+## [22] &quot;Syrian Arab Republic&quot;                                    
+## [23] &quot;Tonga&quot;                                                   
+## [24] &quot;Türkiye&quot;                                                 
+## [25] &quot;United Republic of Tanzania&quot;                             
+## [26] &quot;United States of America&quot;                                
+## [27] &quot;Venezuela (Bolivarian Republic of)&quot;                      
+## [28] &quot;Viet Nam&quot;</code></pre>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a><span class="co"># make countries the same across data sets</span></span></code></pre></div>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a><span class="fu">library</span>(countrycode)</span>
+<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a></span>
+<span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a>countries <span class="ot">&lt;-</span> countries <span class="sc">|&gt;</span></span>
+<span id="cb34-4"><a href="#cb34-4" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">iso3 =</span> <span class="fu">countrycode</span>(country, <span class="at">origin =</span> <span class="st">&quot;country.name&quot;</span>, <span class="at">destination =</span> <span class="st">&quot;iso3c&quot;</span>))</span></code></pre></div>
+<pre><code>## Warning: There was 1 warning in `mutate()`.
+## ℹ In argument: `iso3 = countrycode(country, origin = &quot;country.name&quot;, destination
+##   = &quot;iso3c&quot;)`.
+## Caused by warning:
+## ! Some values were not matched unambiguously: Kosovo, Micronesia, Netherlands Antilles, Serbia and Montenegro, Virgin Islands
+## To fix unmatched values, please use the `custom_match` argument. If you think the default matching rules should be improved, please file an issue at https://github.com/vincentarelbundock/countrycode/issues</code></pre>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a>no_iso <span class="ot">=</span> countries <span class="sc">|&gt;</span> </span>
+<span id="cb36-2"><a href="#cb36-2" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(iso3)) <span class="sc">|&gt;</span> </span>
+<span id="cb36-3"><a href="#cb36-3" tabindex="-1"></a>  <span class="fu">distinct</span>(country)</span>
+<span id="cb36-4"><a href="#cb36-4" tabindex="-1"></a></span>
+<span id="cb36-5"><a href="#cb36-5" tabindex="-1"></a><span class="co"># we will remove these countries from the country-level analyses, since we can&#39;t match them to DALY data</span></span></code></pre></div>
+<h1 id="import-ihme-data-all-countriesterritories-world-bank-income-levels-year-2023-only">Import
+IHME Data: All countries/territories, World Bank Income Levels, Year
+2023 only</h1>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a>ihme_2023 <span class="ot">=</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/IHME-GBD_2023_DATA-30ca978e-1.csv&quot;</span>)</span></code></pre></div>
+<pre><code>## Rows: 8815 Columns: 11
+## ── Column specification ─────────────────────────────────────────────────────────
+## Delimiter: &quot;,&quot;
+## chr (7): population_group, measure, location, sex, age, cause, metric
+## dbl (4): year, val, upper, lower
+## 
+## ℹ Use `spec()` to retrieve the full column specification for this data.
+## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
+<p>woop. will add more years tmrw maybeeee</p>
+
+</body>
+</html>

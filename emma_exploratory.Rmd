@@ -11,6 +11,8 @@ DALYs come from year *t* and trials from year *t + lag*.
 Inputs are the outputs of the tidy script: `data/tidy/daly.rds` and `data/tidy/trial_cause.rds`.
 If `trial_cause.rds` was built with `allow_proposed: true`, these results are provisional.
 
+- need to see what proposed means --> are these just proposed trials that have not actually been run?
+
 ```{r setup, message = FALSE}
 library(tidyverse)
 library(countrycode)
@@ -185,7 +187,7 @@ plot_ly(
   locationmode = "ISO-3",
   z = ~ratio_capped,
   zmin = -3, zmax = 3, zmid = 0,
-  colorscale = "RdBu",
+  colorscale = "Viridis",
   colorbar = list(
     title = "Trial share /<br>DALY share",
     tickvals = -3:3,

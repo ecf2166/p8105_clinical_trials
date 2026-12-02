@@ -1,0 +1,415 @@
+---
+title: "Global Research Overview"
+author: "Lauren Littig"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.width = 9, fig.asp = 0.6, out.width = "100%")
+library(tidyverse)
+library(lubridate)
+library(countrycode)
+library(plotly)
+library(scales)
+library(jsonlite)
+library(htmltools)
+library(htmlwidgets)
+```
+
+```{r load-data}
+studies           <- read_rds("data/studies.rds")
+countries         <- read_rds("data/countries.rds")
+sponsors          <- read_rds("data/sponsors.rds")
+browse_conditions <- read_rds("data/browse_conditions.rds")
+trial_cause_df    <- read_rds("data/tidy/trial_cause.rds")
+trial_terms_df    <- read_rds("data/tidy/trial_terms.rds")
+
+trials_df <- studies |>
+  mutate(start_year = year(start_date)) |>
+  distinct(nct_id, .keep_all = TRUE)
+
+years_keep       <- 2019:2023
+selected_studies <- trials_df |>
+  filter(start_year %in% years_keep) |>
+  distinct(nct_id)
+```
+
+This page examines how registered clinical research is distributed across countries and disease categories, and how that distribution has changed over time (2019–2023 primary window, full extract for temporal trends).
+
+---
+
+## Countries with the Most Registered Trials
+
+```{r top-countries}
+studies_by_country <- countries |>
+  semi_join(studies, by = "nct_id") |>
+  group_by(country) |>
+  summarise(n_studies = n_distinct(nct_id), .groups = "drop") |>
+  arrange(desc(n_studies))
+
+studies_by_country |>
+  slice_max(n_studies, n = 20) |>
+  ggplot(aes(x = n_studies, y = reorder(country, n_studies))) +
+  geom_col(fill = "#2c7bb6") +
+  scale_x_continuous(labels = comma) +
+  labs(
+    title    = "Countries With the Most Registered Clinical Studies",
+    subtitle = "ClinicalTrials.gov / AACT — full extract",
+    x = "Number of unique registered studies",
+    y = NULL
+  ) +
+  theme_minimal(base_size = 12)
+```
+
+---
+
+## Clinical Research Activity Over Time
+
+```{r time-trend}
+studies_by_year <- studies |>
+  mutate(year = year(start_date)) |>
+  filter(between(year, 2010, 2025)) |>
+  group_by(year) |>
+  summarize(n_studies = n_distinct(nct_id), .groups = "drop")
+
+studies_by_year |>
+  ggplot(aes(x = year, y = n_studies)) +
+  geom_line(linewidth = 1, color = "#2c7bb6") +
+  geom_point(size = 2, color = "#2c7bb6") +
+  scale_x_continuous(breaks = 2010:2025) +
+  scale_y_continuous(labels = comma) +
+  labs(
+    title    = "Clinical Research Activity Over Time",
+    subtitle = "Registered trials by start year, 2010–2025",
+    x = "Study start year",
+    y = "Number of studies"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+---
+
+## Disease Research Mix Across Countries
+
+The heatmap below shows what share of a country's MeSH-indexed interventional trials (2019–2023) fall into each of the top 10 disease categories globally.
+
+```{r disease-heatmap}
+mesh_ids <- trial_terms_df |>
+  semi_join(selected_studies, by = "nct_id") |>
+  distinct(nct_id)
+
+study_disease <- trial_cause_df |>
+  semi_join(selected_studies, by = "nct_id") |>
+  transmute(nct_id, disease_category = analysis_cause) |>
+  distinct()
+
+study_country <- countries |>
+  semi_join(selected_studies, by = "nct_id") |>
+  filter(!is.na(country), country != "") |>
+  distinct(nct_id, country)
+
+eligible_studies <- study_country |>
+  semi_join(mesh_ids, by = "nct_id")
+
+country_totals <- eligible_studies |>
+  count(country, name = "n_eligible")
+
+study_country_disease <- eligible_studies |>
+  inner_join(study_disease, by = "nct_id", relationship = "many-to-many") |>
+  distinct(nct_id, country, disease_category)
+
+country_disease <- study_country_disease |>
+  count(country, disease_category, name = "n_studies") |>
+  left_join(country_totals, by = "country") |>
+  mutate(pct_studies = 100 * n_studies / n_eligible)
+
+top_20_countries <- country_totals |>
+  slice_max(n_eligible, n = 20, with_ties = FALSE) |>
+  pull(country)
+
+top_10_diseases <- study_disease |>
+  semi_join(selected_studies, by = "nct_id") |>
+  count(disease_category, sort = TRUE) |>
+  slice_head(n = 10) |>
+  pull(disease_category)
+
+country_disease |>
+  filter(country %in% top_20_countries, disease_category %in% top_10_diseases) |>
+  ggplot(aes(
+    x    = disease_category,
+    y    = forcats::fct_reorder(country, n_eligible),
+    fill = pct_studies
+  )) +
+  geom_tile(color = "white") +
+  scale_fill_viridis_c(name = "% of studies") +
+  labs(
+    title    = "Disease-Specific Clinical Research Across Countries",
+    subtitle = "Top 20 countries and 10 most common disease categories, 2019–2023",
+    x = NULL, y = NULL
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+---
+
+## Interactive Country Explorer
+
+Click a country on the map to see its disease research profile. Then click a disease bar to browse individual registered studies.
+
+```{r explorer-data}
+# Country counts for the choropleth (all-time)
+map_counts <- countries |>
+  filter(!is.na(country), country != "") |>
+  mutate(iso3 = countrycode(country, "country.name", "iso3c", warn = FALSE)) |>
+  filter(!is.na(iso3)) |>
+  group_by(iso3) |>
+  summarise(n_studies = n_distinct(nct_id), country_name = first(country), .groups = "drop")
+
+# Country-disease percentages for the disease chart (2019–2023, iso3)
+trial_countries_iso3 <- countries |>
+  semi_join(selected_studies, by = "nct_id") |>
+  filter(!is.na(country), country != "") |>
+  mutate(iso3 = countrycode(country, "country.name", "iso3c", warn = FALSE)) |>
+  filter(!is.na(iso3)) |>
+  distinct(nct_id, iso3)
+
+country_totals_iso3 <- trial_countries_iso3 |>
+  semi_join(mesh_ids, by = "nct_id") |>
+  count(iso3, name = "n_eligible")
+
+country_disease_iso3 <- trial_countries_iso3 |>
+  semi_join(mesh_ids, by = "nct_id") |>
+  inner_join(study_disease, by = "nct_id", relationship = "many-to-many") |>
+  distinct(nct_id, iso3, disease_category)
+
+country_disease_pcts_iso3 <- country_disease_iso3 |>
+  count(iso3, disease_category, name = "n_studies") |>
+  left_join(country_totals_iso3, by = "iso3") |>
+  mutate(pct = round(100 * n_studies / n_eligible, 1))
+
+# Disease lookup: named list by iso3
+disease_lookup <- lapply(
+  split(
+    country_disease_pcts_iso3 |>
+      select(disease = disease_category, n = n_studies, pct),
+    country_disease_pcts_iso3$iso3
+  ),
+  function(df) df[order(df$pct), ]
+)
+
+# Study details: top 25 countries, 2019–2023, max 50 per country+disease
+top_25_iso3 <- country_totals_iso3 |>
+  slice_max(n_eligible, n = 25, with_ties = FALSE) |>
+  pull(iso3)
+
+study_js_df <- country_disease_iso3 |>
+  filter(iso3 %in% top_25_iso3) |>
+  left_join(
+    trials_df |> select(nct_id, brief_title, overall_status, start_date),
+    by = "nct_id"
+  ) |>
+  mutate(
+    key = paste0(iso3, "___", disease_category),
+    id  = nct_id,
+    t   = str_trunc(coalesce(brief_title, ""), 110),
+    s   = coalesce(overall_status, ""),
+    d   = coalesce(format(as.Date(start_date), "%Y-%m-%d"), "")
+  ) |>
+  arrange(key, desc(d)) |>
+  group_by(key) |>
+  slice_head(n = 50) |>
+  ungroup()
+
+study_lookup <- lapply(
+  split(
+    study_js_df |> select(id, t, s, d),
+    study_js_df$key
+  ),
+  function(df) df
+)
+```
+
+```{r inject-js-data, results='asis'}
+# Inject data as JavaScript globals before the widgets render
+tags$script(HTML(paste0(
+  "window._diseaseByCountry = ",
+  toJSON(disease_lookup, auto_unbox = TRUE, null = "null"),
+  ";\nwindow._studiesByKey = ",
+  toJSON(study_lookup,   auto_unbox = TRUE, null = "null"),
+  ";"
+)))
+```
+
+```{r explorer-map}
+js_click_handler <- "
+function(el, x) {
+  el.on('plotly_click', function(eventData) {
+    if (!eventData || !eventData.points || !eventData.points.length) return;
+    var pt = eventData.points[0];
+    var iso3 = pt.location;
+    if (!iso3 || !window._diseaseByCountry) return;
+
+    window._selectedIso3 = iso3;
+
+    // Extract country name from hover text '<b>Name</b><br>...'
+    var rawText = Array.isArray(pt.text) ? pt.text[0] : (pt.text || '');
+    var countryName = rawText.split('<br>')[0].replace(/<[^>]+>/g, '') || iso3;
+    window._selectedCountryName = countryName;
+
+    document.getElementById('explorer-country-title').textContent =
+      'Disease research profile: ' + countryName;
+    document.getElementById('explorer-no-select').style.display    = 'none';
+    document.getElementById('explorer-disease-section').style.display = 'block';
+    document.getElementById('explorer-study-heading').textContent =
+      'Click a disease bar to view individual studies';
+    document.getElementById('explorer-study-tbody').innerHTML = '';
+
+    // Build disease chart
+    var diseases = (window._diseaseByCountry[iso3] || []).slice();
+    diseases.sort(function(a, b) { return a.pct - b.pct; });
+
+    var maxPct = diseases.length > 0
+      ? Math.max.apply(null, diseases.map(function(d) { return d.pct; }))
+      : 10;
+
+    Plotly.react(
+      'explorer-disease-chart',
+      [{
+        type: 'bar',
+        orientation: 'h',
+        x: diseases.map(function(d) { return d.pct; }),
+        y: diseases.map(function(d) { return d.disease; }),
+        customdata: diseases.map(function(d) { return [d.disease, d.n]; }),
+        hovertemplate: '<b>%{y}</b><br>%{x:.1f}%% — %{customdata[1]} studies' +
+                       '<br><i>Click to view studies</i><extra></extra>',
+        marker: { color: '#2c7bb6' }
+      }],
+      {
+        margin: { l: 220, r: 30, t: 20, b: 50 },
+        xaxis: {
+          title: '% of MeSH-indexed interventional trials',
+          range: [0, Math.min(100, maxPct * 1.3 + 2)]
+        },
+        yaxis: { automargin: true, tickfont: { size: 10 } },
+        height: 460
+      }
+    );
+
+    // Register disease-chart click (remove any previous handler first)
+    var dDiv = document.getElementById('explorer-disease-chart');
+    dDiv.removeAllListeners('plotly_click');
+
+    dDiv.on('plotly_click', function(d2) {
+      if (!d2 || !d2.points || !d2.points.length) return;
+      var disease = d2.points[0].customdata[0];
+      if (!disease) return;
+
+      var key     = iso3 + '___' + disease;
+      var studies = window._studiesByKey[key] || [];
+
+      document.getElementById('explorer-study-heading').textContent =
+        studies.length > 0
+          ? studies.length + (studies.length === 50 ? '+' : '') +
+            ' studies in ' + countryName + ' — ' + disease
+          : 'No classified studies in ' + countryName + ' for ' + disease;
+
+      var rows = studies.map(function(s) {
+        var link  = '<a href=\"https://clinicaltrials.gov/study/' + s.id +
+                    '\" target=\"_blank\" rel=\"noopener\">' + s.id + '</a>';
+        var title  = (s.t || '—')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        var status = (s.s || '—').replace(/_/g, ' ');
+        return '<tr>' +
+          '<td style=\"white-space:nowrap;font-family:monospace;font-size:.82em\">' + link + '</td>' +
+          '<td style=\"font-size:.85em\">'   + title  + '</td>' +
+          '<td style=\"white-space:nowrap;font-size:.8em\"><small>' + status + '</small></td>' +
+          '<td style=\"white-space:nowrap;font-size:.85em\">' + (s.d || '—') + '</td>' +
+          '</tr>';
+      });
+
+      document.getElementById('explorer-study-tbody').innerHTML =
+        rows.length > 0 ? rows.join('') :
+        '<tr><td colspan=\"4\" class=\"text-muted text-center\">No studies found.</td></tr>';
+    });
+  });
+}
+"
+
+plot_ly(
+  data         = map_counts,
+  type         = "choropleth",
+  locations    = ~iso3,
+  locationmode = "ISO-3",
+  z            = ~n_studies,
+  colorscale   = "Viridis",
+  text         = ~paste0("<b>", country_name, "</b><br>Registered trials: ", comma(n_studies)),
+  hoverinfo    = "text",
+  colorbar     = list(title = "Registered<br>trials")
+) |>
+  layout(
+    geo = list(
+      showframe      = FALSE,
+      showcoastlines = FALSE,
+      showland       = TRUE,
+      landcolor      = "#e8e8e8",
+      showcountries  = TRUE,
+      countrycolor   = "white",
+      projection     = list(type = "natural earth")
+    ),
+    margin = list(t = 10, b = 5)
+  ) |>
+  htmlwidgets::onRender(js_click_handler)
+```
+
+```{r explorer-ui, results='asis'}
+HTML('
+<div id="explorer-country-title"
+     style="font-size:1.2em;font-weight:600;margin-top:12px;margin-bottom:6px;">
+  Click a country on the map to begin
+</div>
+<p id="explorer-no-select" class="text-muted" style="font-size:0.9em;">
+  Showing all registered trials. Click any country for its disease research breakdown (2019–2023 interventional trials).
+</p>
+
+<div id="explorer-disease-section" style="display:none;">
+  <div class="row">
+
+    <div class="col-md-6">
+      <div id="explorer-disease-chart" style="width:100%;height:460px;"></div>
+    </div>
+
+    <div class="col-md-6">
+      <h5 id="explorer-study-heading"
+          style="font-size:0.9em;color:#666;margin-bottom:6px;">
+        Click a disease bar to view individual studies
+      </h5>
+      <div style="max-height:410px;overflow-y:auto;overflow-x:auto;">
+        <table class="table table-sm table-hover" style="margin-bottom:0;">
+          <thead style="background:#f5f5f5;position:sticky;top:0;">
+            <tr>
+              <th>NCT ID</th>
+              <th>Title</th>
+              <th>Status</th>
+              <th>Start</th>
+            </tr>
+          </thead>
+          <tbody id="explorer-study-tbody"></tbody>
+        </table>
+      </div>
+      <p style="font-size:0.72em;color:#999;margin-top:4px;">
+        Up to 50 most recent studies shown. Click NCT ID to view on ClinicalTrials.gov.
+        Study table covers top 25 countries by classified trial volume.
+      </p>
+    </div>
+
+  </div>
+</div>
+')
+```

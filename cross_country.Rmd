@@ -1,0 +1,297 @@
+---
+title: "Cross-Country Alignment"
+author: "Sanyu Takirambudde"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+    toc_depth: 2
+params:
+  start_year: 2010
+  end_year: 2023
+  min_country_trials: 30
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.width = 10, fig.height = 6, out.width = "100%")
+library(tidyverse)
+library(countrycode)
+library(plotly)
+library(DT)
+source("source/mesh_gbd_crosswalk.R")
+
+theme_set(theme_minimal(base_size = 12))
+
+start_year         <- params$start_year
+end_year           <- params$end_year
+min_country_trials <- params$min_country_trials
+
+focus_causes <- c(
+  "Neoplasms", "Cardiovascular diseases", "Diabetes and kidney diseases",
+  "Mental disorders", "Musculoskeletal disorders", "Neurological disorders",
+  "Maternal and neonatal disorders",
+  "HIV/AIDS and sexually transmitted infections",
+  "Neglected tropical diseases and malaria"
+)
+```
+
+**Research question:** For a given disease category, does clinical trial activity reflect the global distribution of that disease's burden?
+
+Emma's analysis (`mismatch.Rmd`) compares diseases **within each country**: do countries run trials in the diseases that make up most of their burden?
+
+This analysis compares countries **within each disease category**: do countries carrying more of that disease's burden also account for more trial activity?
+
+---
+
+## Data and Classification
+
+```{r load-data}
+studies   <- read_rds("data/studies.rds")
+countries <- read_rds("data/countries.rds")
+browse    <- read_rds("data/browse_conditions.rds")
+daly_df   <- read_rds("data/tidy/daly.rds")
+hierarchy <- read_csv("data/crosswalk/gbd_2023_cause_hierarchy.csv",
+                      show_col_types = FALSE)
+review    <- read_csv("data/crosswalk/mesh_gbd_review.csv",
+                      col_types = cols(
+                        review_decision    = col_character(),
+                        reviewed_gbd_cause_id = col_integer(),
+                        reviewer           = col_character(),
+                        review_note        = col_character()
+                      ),
+                      show_col_types = FALSE)
+```
+
+```{r classify}
+full_cohort <- crosswalk_cohort(studies, start_year, end_year)
+approved    <- apply_mesh_crosswalk(browse, full_cohort, review, hierarchy,
+                                    allow_proposed = FALSE)
+
+cohort <- full_cohort |>
+  mutate(start_year_col = as.integer(format(start_date, "%Y"))) |>
+  filter(start_year_col >= params$start_year)
+
+locations  <- daly_df |> distinct(iso3, location)
+categories <- daly_df |> distinct(analysis_cause_id, analysis_cause)
+
+country_lookup <- countries |>
+  distinct(country) |>
+  mutate(
+    iso3    = countrycode(country, "country.name", "iso3c", warn = FALSE),
+    iso3    = if_else(country == "Serbia and Montenegro", NA_character_, iso3),
+    matched = !is.na(iso3) & iso3 %in% locations$iso3
+  )
+
+trial_country <- countries |>
+  left_join(country_lookup, by = "country", relationship = "many-to-one") |>
+  filter(matched) |>
+  distinct(nct_id, iso3)
+```
+
+---
+
+## Classification Coverage
+
+```{r coverage}
+trial_audit <- approved$trial_audit |>
+  semi_join(cohort, by = "nct_id") |>
+  mutate(
+    has_direct_mesh    = n_direct_terms > 0,
+    mapped_approved    = n_mapped_terms > 0
+  )
+
+country_coverage <- trial_audit |>
+  inner_join(trial_country, by = "nct_id", relationship = "many-to-many") |>
+  group_by(iso3) |>
+  summarize(
+    n_eligible = n_distinct(nct_id),
+    n_approved = sum(mapped_approved),
+    .groups = "drop"
+  ) |>
+  right_join(locations, by = "iso3") |>
+  mutate(
+    across(starts_with("n_"), ~replace_na(.x, 0L)),
+    coverage_approved = if_else(n_eligible > 0, n_approved / n_eligible, NA_real_)
+  )
+```
+
+---
+
+## Geographic Alignment Table
+
+```{r alignment-function}
+build_alignment <- function(trial_causes, from_year, to_year) {
+  years    <- seq.int(from_year, to_year)
+  selected <- crosswalk_cohort(full_cohort, from_year, to_year)
+
+  burden_rows <- daly_df |> filter(year %in% years)
+
+  burden <- burden_rows |>
+    group_by(iso3, location, analysis_cause_id, analysis_cause) |>
+    summarize(daly = sum(daly), .groups = "drop")
+
+  participations <- trial_causes |>
+    semi_join(selected, by = "nct_id") |>
+    inner_join(trial_country, by = "nct_id", relationship = "many-to-many") |>
+    distinct(nct_id, iso3, analysis_cause_id) |>
+    count(iso3, analysis_cause_id, name = "n_trials")
+
+  burden |>
+    left_join(participations, by = c("iso3", "analysis_cause_id")) |>
+    mutate(n_trials = replace_na(n_trials, 0L)) |>
+    group_by(analysis_cause_id) |>
+    mutate(
+      total_daly                 = sum(daly),
+      total_trial_participations = sum(n_trials),
+      burden_share   = if_else(total_daly > 0, daly / total_daly, NA_real_),
+      research_share = if_else(total_trial_participations > 0,
+                               n_trials / total_trial_participations, NA_real_),
+      gap_pp = 100 * (research_share - burden_share)
+    ) |>
+    ungroup() |>
+    mutate(from_year = from_year, to_year = to_year)
+}
+
+alignment <- build_alignment(approved$trial_causes, start_year, end_year) |>
+  left_join(country_coverage |> select(-location), by = "iso3")
+```
+
+---
+
+## Scatter: Research Share vs Burden Share
+
+Each panel shows one disease category. Each point is a country. The dashed line marks equal burden and research shares. Color indicates the country's overall MeSH classification coverage.
+
+```{r scatter, fig.height=11}
+plot_data <- alignment |>
+  filter(analysis_cause %in% focus_causes, n_eligible >= min_country_trials) |>
+  mutate(analysis_cause = factor(analysis_cause, levels = focus_causes))
+
+share_limit <- max(c(plot_data$burden_share, plot_data$research_share), na.rm = TRUE) * 1.05
+
+plot_data <- plot_data |>
+  mutate(hover_label = paste0(
+    "<b>", location, "</b>",
+    "<br>Disease category: ", analysis_cause,
+    "<br>Burden share: ",    scales::percent(burden_share, 0.1),
+    "<br>Research share: ",  scales::percent(research_share, 0.1),
+    "<br>Gap: ", round(gap_pp, 2), " pp",
+    "<br>Trial count: ", n_trials,
+    "<br>Coverage: ", scales::percent(coverage_approved, 0.1)
+  ))
+
+p <- ggplot(plot_data,
+            aes(x = burden_share, y = research_share,
+                color = coverage_approved, text = hover_label)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "grey") +
+  geom_point(alpha = 0.8, size = 2) +
+  facet_wrap(~analysis_cause, ncol = 3, scales = "fixed",
+             labeller = label_wrap_gen(23)) +
+  scale_x_sqrt(labels = scales::percent) +
+  scale_y_sqrt(labels = scales::percent) +
+  scale_color_viridis_c(labels = scales::percent, limits = c(0, 1)) +
+  coord_cartesian(xlim = c(0, share_limit), ylim = c(0, share_limit)) +
+  labs(
+    x     = "Country share of disease DALYs (sqrt scale)",
+    y     = "Country share of trial participations (sqrt scale)",
+    color = "Classification\ncoverage",
+    title = "Clinical trial activity vs. disease burden"
+  )
+
+ggplotly(p, tooltip = "text", height = 1000) |>
+  layout(
+    title = list(
+      text = paste0("Clinical trial activity vs. disease burden",
+                    "<br><sup>Country share of trial participations vs. DALYs (",
+                    start_year, "–", end_year,
+                    "); dashed line = equal shares</sup>"),
+      x = 0, font = list(size = 16)
+    ),
+    margin       = list(t = 100, b = 80, l = 80, r = 140),
+    hoverlabel   = list(align = "left")
+  )
+```
+
+---
+
+## Maps: Research–Burden Gap by Disease Category
+
+Blue = more research than burden share; red = less. Grey = country below the minimum trial threshold or geography unavailable.
+
+```{r gap-maps}
+color_limit <- max(abs(plot_data$gap_pp), na.rm = TRUE)
+if (!is.finite(color_limit) || color_limit == 0) color_limit <- 1
+
+make_gap_map <- function(cause_name) {
+  map_data <- plot_data |> filter(analysis_cause == cause_name)
+
+  plot_ly(
+    data         = map_data,
+    type         = "choropleth",
+    locations    = ~iso3,
+    locationmode = "ISO-3",
+    z            = ~gap_pp,
+    zmin = -color_limit, zmax = color_limit, zmid = 0,
+    colorscale   = "RdBu",
+    colorbar     = list(title = "Gap (pp)"),
+    height       = 450,
+    text         = ~paste0(
+      "<b>", location, "</b>",
+      "<br>Trial-country count: ", n_trials,
+      "<br>Research share: ", scales::percent(research_share, 0.1),
+      "<br>Burden share: ",   scales::percent(burden_share, 0.1),
+      "<br>Gap: ", round(gap_pp, 2), " pp",
+      "<br>Coverage: ", scales::percent(coverage_approved, 0.1)
+    ),
+    hoverinfo = "text"
+  ) |>
+    layout(
+      title = list(
+        text = paste0(cause_name,
+                      "<br><sup>Research share minus burden share; ",
+                      start_year, "–", end_year, "</sup>"),
+        font = list(size = 16)
+      ),
+      margin = list(t = 90, b = 20),
+      geo    = list(showframe = FALSE, showcoastlines = FALSE,
+                    showland  = TRUE, landcolor = "#e5e5e5",
+                    projection = list(type = "natural earth"))
+    )
+}
+
+gap_maps <- map(focus_causes, make_gap_map)
+htmltools::tagList(gap_maps)
+```
+
+---
+
+## Searchable Country–Disease Table
+
+```{r country-table}
+country_table <- alignment |>
+  arrange(analysis_cause, location) |>
+  transmute(
+    Country                  = location,
+    ISO3                     = iso3,
+    `Disease category`       = analysis_cause,
+    `Category trial participations` = n_trials,
+    `All eligible trials`    = n_eligible,
+    `Burden share`           = burden_share,
+    `Research share`         = research_share,
+    `Gap (pp)`               = if_else(round(gap_pp, 2) == 0, 0, round(gap_pp, 2)),
+    `Classification coverage` = coverage_approved
+  )
+
+DT::datatable(
+  country_table,
+  rownames = FALSE,
+  filter   = "top",
+  options  = list(pageLength = 10, lengthMenu = c(10, 25, 50, 100),
+                  scrollX = TRUE, order = list())
+) |>
+  DT::formatPercentage(c("Burden share", "Research share", "Classification coverage"),
+                       digits = 1) |>
+  DT::formatRound("Gap (pp)", digits = 2)
+```

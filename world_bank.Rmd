@@ -1,0 +1,53 @@
+---
+title: "World Bank Analysis"
+author: "Alexa Burko"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+library(tidyverse)
+library(plotly)
+library(DT)
+```
+
+**Research question:** How do income group and development indicators relate to trial activity and research–burden alignment?
+
+*This analysis is in progress.*
+
+---
+
+## Overview
+
+This page will examine how the patterns identified in the [within-country mismatch](mismatch.html) and [cross-country alignment](cross_country.html) analyses vary across World Bank income groups (low, lower-middle, upper-middle, high income) and country-level development indicators.
+
+Planned analyses include:
+
+- **Trial volume by income group** — Are registered trials disproportionately concentrated in high-income countries?
+- **Research–burden gap by income group** — Do low-income countries systematically show larger negative gaps (more burden, less research)?
+- **Development indicators and alignment** — Do GDP per capita, health expenditure, and research infrastructure predict how well a country's trial portfolio matches its disease burden?
+- **Temporal trends by income group** — Has the gap between high- and low-income countries widened or narrowed over time?
+
+---
+
+## Data Sources
+
+- **World Bank income classifications** — `data/IHME-GBD_world-bank-income-groups.csv`
+- **World Bank development indicators** — *(to be incorporated)*
+- **Trial and burden data** — consistent with other analyses (AACT + IHME GBD)
+
+---
+
+## Analyses
+
+*Analysis code and visualizations will be added here.*
+
+```{r placeholder}
+# Load World Bank income group data when ready
+# wb_income <- read_csv("data/IHME-GBD_world-bank-income-groups.csv")
+message("World Bank analysis coming soon.")
+```

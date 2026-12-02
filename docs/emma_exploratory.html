@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Exploratory Analyses - Emma</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet" />
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="site_libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="site_libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="site_libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="site_libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Clinical Trial Landscape</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="project_proposal.html">Proposal</a>
+</li>
+<li>
+  <a href="report.html">Report</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Analyses
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="global_overview.html">Global Research Overview</a>
+    </li>
+    <li>
+      <a href="mismatch.html">Within-Country Mismatch</a>
+    </li>
+    <li>
+      <a href="cross_country.html">Cross-Country Alignment</a>
+    </li>
+    <li>
+      <a href="world_bank.html">World Bank Analysis</a>
+    </li>
+  </ul>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">Exploratory Analyses - Emma</h1>
+
+</div>
+
+
+<p>Do countries run trials in the diseases that make up most of their
+burden? For each country, we compare its <strong>trial mix</strong>
+(share of classified trials in each GBD analysis category) with its
+<strong>burden mix</strong> (share of DALYs in each category). DALYs
+come from year <em>t</em> and trials from year <em>t + lag</em>.</p>
+<p>Inputs are the outputs of the tidy script:
+<code>data/tidy/daly.rds</code> and
+<code>data/tidy/trial_cause.rds</code>. If <code>trial_cause.rds</code>
+was built with <code>allow_proposed: true</code>, these results are
+provisional.</p>
+<ul>
+<li>need to see what proposed means –&gt; are these just proposed trials
+that have not actually been run?</li>
+</ul>
+<pre class="r"><code>library(tidyverse)
+library(countrycode)
+library(plotly)
+
+daly_df        = read_rds(&quot;data/tidy/daly.rds&quot;)
+trial_cause_df = read_rds(&quot;data/tidy/trial_cause.rds&quot;)
+countries      = read_rds(&quot;data/countries.rds&quot;)
+
+lag_years   = 1            # trials start this many years after the burden year
+min_trials  = 30           # countries with fewer classified trials are left off the maps
+focus_cause = &quot;Neoplasms&quot;  # category shown in the second map</code></pre>
+<div id="build-the-comparison-table" class="section level2">
+<h2>Build the comparison table</h2>
+<pre class="r"><code># One row per trial x country. Multinational trials count once in every country they list.
+trial_country = countries |&gt;
+  mutate(
+    iso3 = countrycode(country, &quot;country.name&quot;, &quot;iso3c&quot;, warn = FALSE),
+    iso3 = if_else(country == &quot;Serbia and Montenegro&quot;, NA_character_, iso3)
+  ) |&gt;
+  filter(!is.na(iso3)) |&gt;
+  distinct(nct_id, iso3)
+
+# Burden years that have trials starting `lag` years later
+matched_years = function(lag) {
+  burden_years = sort(unique(daly_df$year))
+  burden_years[(burden_years + lag) %in% unique(trial_cause_df$start_year)]
+}
+
+# One row per country x analysis cause, pooling all matched years
+build_comparison = function(lag) {
+  burden_years = matched_years(lag)
+  if (length(burden_years) == 0) {
+    stop(
+      &quot;No burden year has trials starting &quot;, lag, &quot; year(s) later.\n&quot;,
+      &quot;  Burden years available: &quot;, paste(sort(unique(daly_df$year)), collapse = &quot;, &quot;), &quot;\n&quot;,
+      &quot;  Trial start years available: &quot;, min(trial_cause_df$start_year), &quot;-&quot;,
+      max(trial_cause_df$start_year), &quot;\n&quot;,
+      &quot;  Add earlier IHME years, or rerun the tidy script with a later trial_end_year.&quot;
+    )
+  }
+  trial_years = burden_years + lag
+
+  burden = daly_df |&gt;
+    filter(year %in% burden_years, !is.na(iso3)) |&gt;
+    group_by(iso3, analysis_cause_id, analysis_cause) |&gt;
+    summarize(location = first(location), daly = sum(daly), .groups = &quot;drop&quot;) |&gt;
+    group_by(iso3) |&gt;
+    mutate(daly_share = daly / sum(daly)) |&gt;
+    ungroup()
+
+  # Fractional counting: a trial in k categories adds 1/k to each one,
+  # so a country&#39;s trial shares sum to 1, just like its DALY shares.
+  trials = trial_cause_df |&gt;
+    filter(start_year %in% trial_years) |&gt;
+    transmute(nct_id, analysis_cause_id, weight = 1 / n_analysis_causes) |&gt;
+    inner_join(trial_country, by = &quot;nct_id&quot;, relationship = &quot;many-to-many&quot;) |&gt;
+    group_by(iso3, analysis_cause_id) |&gt;
+    summarize(trial_weight = sum(weight), n_trials = n_distinct(nct_id), .groups = &quot;drop&quot;)
+
+  burden |&gt;
+    left_join(trials, by = c(&quot;iso3&quot;, &quot;analysis_cause_id&quot;)) |&gt;
+    mutate(across(c(trial_weight, n_trials), \(x) replace_na(x, 0))) |&gt;
+    group_by(iso3) |&gt;
+    mutate(
+      n_classified_trials = round(sum(trial_weight)),
+      trial_share = trial_weight / sum(trial_weight),
+      # +0.5 pseudo-count so categories with zero trials still get a finite ratio
+      trial_share_smoothed = (trial_weight + 0.5) / (sum(trial_weight) + 0.5 * n()),
+      log2_ratio = log2(trial_share_smoothed / daly_share)
+    ) |&gt;
+    ungroup() |&gt;
+    mutate(
+      lag = lag,
+      window = paste0(&quot;DALYs &quot;, min(burden_years), &quot;-&quot;, max(burden_years),
+                      &quot; vs trials starting &quot;, min(trial_years), &quot;-&quot;, max(trial_years))
+    )
+}
+
+safe_spearman = function(x, y) {
+  if (sd(x) == 0 || sd(y) == 0) return(NA_real_)
+  cor(x, y, method = &quot;spearman&quot;)
+}
+
+# One row per country: how far its trial mix is from its burden mix
+summarize_alignment = function(comparison, min_trials) {
+  comparison |&gt;
+    filter(n_classified_trials &gt;= min_trials) |&gt;
+    group_by(iso3, location) |&gt;
+    summarize(
+      n_classified_trials = first(n_classified_trials),
+      # Share of trials that would have to move between categories to match burden (0-1)
+      mismatch = 0.5 * sum(abs(trial_share - daly_share)),
+      # Rank agreement across the 20 categories (-1 to 1)
+      spearman = safe_spearman(trial_share, daly_share),
+      top_burden = analysis_cause[which.max(daly_share)],
+      top_research = analysis_cause[which.max(trial_share)],
+      .groups = &quot;drop&quot;
+    )
+}</code></pre>
+<pre class="r"><code>comparison = build_comparison(lag_years)
+alignment  = summarize_alignment(comparison, min_trials)
+
+distinct(comparison, window)</code></pre>
+<pre><code>## # A tibble: 1 × 1
+##   window                                      
+##   &lt;chr&gt;                                       
+## 1 DALYs 2009-2022 vs trials starting 2010-2023</code></pre>
+<pre class="r"><code>alignment |&gt;
+  arrange(desc(mismatch)) |&gt;
+  mutate(mismatch = scales::percent(mismatch, 1), spearman = round(spearman, 2))</code></pre>
+<pre><code>## # A tibble: 112 × 7
+##    iso3  location  n_classified_trials mismatch spearman top_burden top_research
+##    &lt;chr&gt; &lt;chr&gt;                   &lt;dbl&gt; &lt;chr&gt;       &lt;dbl&gt; &lt;chr&gt;      &lt;chr&gt;       
+##  1 HTI   Haiti                      30 73%          0.42 Injuries   Respiratory…
+##  2 DZA   Algeria                    42 67%          0.44 Cardiovas… Diabetes an…
+##  3 KHM   Cambodia                   40 66%         -0.12 Cardiovas… Neglected t…
+##  4 OMN   Oman                       43 63%          0.48 Injuries   Other non-c…
+##  5 BFA   Burkina …                  82 63%          0.54 Neglected… Neglected t…
+##  6 HND   Honduras                   46 62%          0.32 Injuries   Respiratory…
+##  7 GMB   Gambia                     32 62%          0.45 Maternal … Neglected t…
+##  8 CRI   Costa Ri…                  61 62%          0.13 Injuries   Neoplasms   
+##  9 SYR   Syrian A…                  38 61%          0.64 Injuries   Other non-c…
+## 10 MLI   Mali                       70 60%          0.52 Maternal … Neglected t…
+## # ℹ 102 more rows</code></pre>
+</div>
+<div id="map-1-how-well-each-countrys-trial-mix-matches-its-burden"
+class="section level2">
+<h2>Map 1: how well each country’s trial mix matches its burden</h2>
+<pre class="r"><code>geo_style = list(
+  showframe = FALSE, showcoastlines = FALSE,
+  showland = TRUE, landcolor = &quot;#e5e5e5&quot;,
+  showcountries = TRUE, countrycolor = &quot;white&quot;,
+  projection = list(type = &quot;natural earth&quot;)
+)
+
+plot_ly(
+  data = alignment,
+  type = &quot;choropleth&quot;,
+  locations = ~iso3,
+  locationmode = &quot;ISO-3&quot;,
+  z = ~100 * mismatch,
+  colorscale = &quot;Viridis&quot;,
+  reversescale = TRUE,
+  colorbar = list(title = &quot;Mismatch (%)&quot;),
+  text = ~paste0(
+    &quot;&lt;b&gt;&quot;, location, &quot;&lt;/b&gt;&quot;,
+    &quot;&lt;br&gt;Classified trials: &quot;, scales::comma(n_classified_trials),
+    &quot;&lt;br&gt;Mismatch: &quot;, round(100 * mismatch), &quot;% of trials&quot;,
+    &quot;&lt;br&gt;Spearman rho: &quot;, round(spearman, 2),
+    &quot;&lt;br&gt;Largest burden: &quot;, top_burden,
+    &quot;&lt;br&gt;Most-studied: &quot;, top_research
+  ),
+  hoverinfo = &quot;text&quot;
+) |&gt;
+  layout(
+    title = paste0(&quot;Mismatch between trial mix and burden mix&lt;br&gt;&lt;sup&gt;&quot;,
+                   distinct(comparison, window)$window,
+                   &quot;; grey = fewer than &quot;, min_trials, &quot; classified trials&lt;/sup&gt;&quot;),
+    geo = geo_style
+  )</code></pre>
+<div class="plotly html-widget html-fill-item" id="htmlwidget-f5448855b2ed8a117740" style="width:672px;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-f5448855b2ed8a117740">{"x":{"visdat":{"13cb35bcb6a35":["function () ","plotlyVisDat"]},"cur_data":"13cb35bcb6a35","attrs":{"13cb35bcb6a35":{"locations":{},"locationmode":"ISO-3","z":{},"colorscale":"Viridis","reversescale":true,"colorbar":{"title":"Mismatch (%)"},"text":{},"hoverinfo":"text","alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"choropleth"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"title":"Mismatch between trial mix and burden mix<br><sup>DALYs 2009-2022 vs trials starting 2010-2023; grey = fewer than 30 classified trials<\/sup>","geo":{"showframe":false,"showcoastlines":false,"showland":true,"landcolor":"#e5e5e5","showcountries":true,"countrycolor":"white","projection":{"type":"natural earth"}},"scene":{"zaxis":{"title":"100 * mismatch"}},"hovermode":"closest","showlegend":false,"legend":{"yanchor":"top","y":0.5}},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"colorbar":{"title":"Mismatch (%)","ticklen":2,"len":0.5,"lenmode":"fraction","y":1,"yanchor":"top"},"colorscale":"Viridis","showscale":true,"locations":["ARE","ARG","ARM","AUS","AUT","BEL","BFA","BGD","BGR","BIH","BLR","BRA","BWA","CAN","CHE","CHL","CHN","CIV","CMR","COD","COL","CRI","CYP","CZE","DEU","DNK","DOM","DZA","ECU","EGY","ESP","EST","ETH","FIN","FRA","GBR","GEO","GHA","GMB","GRC","GTM","HND","HRV","HTI","HUN","IDN","IND","IRL","IRN","IRQ","ISL","ISR","ITA","JOR","JPN","KAZ","KEN","KHM","KOR","KWT","LBN","LKA","LTU","LUX","LVA","MAR","MCO","MDA","MEX","MKD","MLI","MOZ","MWI","MYS","NGA","NLD","NOR","NPL","NZL","OMN","PAK","PAN","PER","PHL","POL","PRI","PRT","PRY","QAT","ROU","RUS","RWA","SAU","SEN","SGP","SRB","SVK","SVN","SWE","SYR","THA","TUN","TUR","TWN","TZA","UGA","UKR","USA","VNM","ZAF","ZMB","ZWE"],"locationmode":"ISO-3","z":[42.262986901677621,35.240719577325649,59.922903030727973,39.802087194079789,30.10590595337581,28.74238607867084,62.934749815393154,41.388655396522708,44.587744006341019,47.829060515303681,50.120784602675769,27.754862811669735,43.580857431225908,26.187161448787617,25.038175657577305,29.447210297937527,45.118526955146713,52.583798139078617,41.956433030642096,54.765205347584654,32.27469878995236,62.133094666276634,27.504026751296038,30.383351034729785,28.232145124681729,20.530688055881356,53.83422468726031,66.766905102947362,39.954656436372161,36.122160834306754,25.827397100947763,37.807126798671007,55.217194874229293,28.210759938271195,26.460500507716361,23.54869118030506,44.548462286088409,33.140521481342439,62.14219792368538,32.1254185959775,52.48954395745249,62.340569914133091,26.281146006293614,72.7975610441773,34.005796788479323,35.091335495372746,41.859885837500897,31.6664739436332,28.567180051302802,47.857278628273662,24.163653982858634,27.310941203613499,28.335692108890125,27.125961364628527,33.710614573420393,34.710432930988169,48.137965610345717,66.306207871767768,35.636972126317175,53.630275745546555,43.671376356565759,41.629525396029379,36.562538263081464,45.000732721863343,35.033136895451015,57.892233364173016,39.529235066810216,46.198233168497772,30.907986066367755,31.873323687986321,59.944240623975254,49.417380732886954,50.373764128690581,29.911218502793567,42.432577354525833,30.377679342924413,21.025808639685415,28.988000874524829,35.51474442877231,63.474740502392045,36.178336190580886,45.760967804945949,45.726750927070739,40.379424486240865,31.418048677816206,37.199478043661934,25.901220717354477,57.211752439240747,36.8298773281319,42.8328374753698,41.772404122590835,54.792898202798312,36.092290937591059,52.633419543448476,40.302139185734525,32.726739351471856,35.746562793221806,30.805488334197577,22.338529143138615,60.72976982941821,31.055465451474788,23.941877236930566,23.184877432098844,23.092619603505625,50.299743246486315,43.075730367462093,50.570921642471077,30.60006712975671,34.873677681554845,39.863895519038827,43.588469905815707,48.668337759745221],"reversescale":true,"text":["<b>United Arab Emirates<\/b><br>Classified trials: 116<br>Mismatch: 42% of trials<br>Spearman rho: 0.52<br>Largest burden: Injuries<br>Most-studied: Diabetes and kidney diseases","<b>Argentina<\/b><br>Classified trials: 1,743<br>Mismatch: 35% of trials<br>Spearman rho: 0.66<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Armenia<\/b><br>Classified trials: 42<br>Mismatch: 60% of trials<br>Spearman rho: 0.54<br>Largest burden: Cardiovascular diseases<br>Most-studied: Sense organ diseases","<b>Australia<\/b><br>Classified trials: 4,625<br>Mismatch: 40% of trials<br>Spearman rho: 0.65<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Austria<\/b><br>Classified trials: 2,417<br>Mismatch: 30% of trials<br>Spearman rho: 0.76<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Belgium<\/b><br>Classified trials: 4,991<br>Mismatch: 29% of trials<br>Spearman rho: 0.83<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Burkina Faso<\/b><br>Classified trials: 82<br>Mismatch: 63% of trials<br>Spearman rho: 0.54<br>Largest burden: Neglected tropical diseases and malaria<br>Most-studied: Neglected tropical diseases and malaria","<b>Bangladesh<\/b><br>Classified trials: 193<br>Mismatch: 41% of trials<br>Spearman rho: 0.39<br>Largest burden: Cardiovascular diseases<br>Most-studied: Respiratory infections and tuberculosis","<b>Bulgaria<\/b><br>Classified trials: 1,472<br>Mismatch: 45% of trials<br>Spearman rho: 0.71<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Bosnia and Herzegovina<\/b><br>Classified trials: 143<br>Mismatch: 48% of trials<br>Spearman rho: 0.71<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Belarus<\/b><br>Classified trials: 178<br>Mismatch: 50% of trials<br>Spearman rho: 0.73<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Brazil<\/b><br>Classified trials: 4,061<br>Mismatch: 28% of trials<br>Spearman rho: 0.83<br>Largest burden: Injuries<br>Most-studied: Neoplasms","<b>Botswana<\/b><br>Classified trials: 46<br>Mismatch: 44% of trials<br>Spearman rho: 0.66<br>Largest burden: HIV/AIDS and sexually transmitted infections<br>Most-studied: HIV/AIDS and sexually transmitted infections","<b>Canada<\/b><br>Classified trials: 10,729<br>Mismatch: 26% of trials<br>Spearman rho: 0.83<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Switzerland<\/b><br>Classified trials: 2,652<br>Mismatch: 25% of trials<br>Spearman rho: 0.85<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Chile<\/b><br>Classified trials: 1,017<br>Mismatch: 29% of trials<br>Spearman rho: 0.81<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>China<\/b><br>Classified trials: 14,749<br>Mismatch: 45% of trials<br>Spearman rho: 0.75<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Côte d'Ivoire<\/b><br>Classified trials: 45<br>Mismatch: 53% of trials<br>Spearman rho: 0.42<br>Largest burden: Maternal and neonatal disorders<br>Most-studied: Neglected tropical diseases and malaria","<b>Cameroon<\/b><br>Classified trials: 43<br>Mismatch: 42% of trials<br>Spearman rho: 0.56<br>Largest burden: Maternal and neonatal disorders<br>Most-studied: Respiratory infections and tuberculosis","<b>Democratic Republic of the Congo<\/b><br>Classified trials: 51<br>Mismatch: 55% of trials<br>Spearman rho: 0.44<br>Largest burden: Neglected tropical diseases and malaria<br>Most-studied: Neglected tropical diseases and malaria","<b>Colombia<\/b><br>Classified trials: 864<br>Mismatch: 32% of trials<br>Spearman rho: 0.7<br>Largest burden: Injuries<br>Most-studied: Neoplasms","<b>Costa Rica<\/b><br>Classified trials: 61<br>Mismatch: 62% of trials<br>Spearman rho: 0.13<br>Largest burden: Injuries<br>Most-studied: Neoplasms","<b>Cyprus<\/b><br>Classified trials: 71<br>Mismatch: 28% of trials<br>Spearman rho: 0.73<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Czechia<\/b><br>Classified trials: 2,798<br>Mismatch: 30% of trials<br>Spearman rho: 0.8<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Germany<\/b><br>Classified trials: 8,614<br>Mismatch: 28% of trials<br>Spearman rho: 0.81<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Denmark<\/b><br>Classified trials: 3,794<br>Mismatch: 21% of trials<br>Spearman rho: 0.88<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Dominican Republic<\/b><br>Classified trials: 96<br>Mismatch: 54% of trials<br>Spearman rho: 0.18<br>Largest burden: Cardiovascular diseases<br>Most-studied: Skin and subcutaneous diseases","<b>Algeria<\/b><br>Classified trials: 42<br>Mismatch: 67% of trials<br>Spearman rho: 0.44<br>Largest burden: Cardiovascular diseases<br>Most-studied: Diabetes and kidney diseases","<b>Ecuador<\/b><br>Classified trials: 49<br>Mismatch: 40% of trials<br>Spearman rho: 0.51<br>Largest burden: Injuries<br>Most-studied: Neoplasms","<b>Egypt<\/b><br>Classified trials: 2,666<br>Mismatch: 36% of trials<br>Spearman rho: 0.78<br>Largest burden: Cardiovascular diseases<br>Most-studied: Other non-communicable diseases","<b>Spain<\/b><br>Classified trials: 8,731<br>Mismatch: 26% of trials<br>Spearman rho: 0.86<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Estonia<\/b><br>Classified trials: 529<br>Mismatch: 38% of trials<br>Spearman rho: 0.73<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Ethiopia<\/b><br>Classified trials: 80<br>Mismatch: 55% of trials<br>Spearman rho: 0.27<br>Largest burden: Maternal and neonatal disorders<br>Most-studied: Neglected tropical diseases and malaria","<b>Finland<\/b><br>Classified trials: 1,375<br>Mismatch: 28% of trials<br>Spearman rho: 0.86<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>France<\/b><br>Classified trials: 11,063<br>Mismatch: 26% of trials<br>Spearman rho: 0.87<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>United Kingdom<\/b><br>Classified trials: 8,934<br>Mismatch: 24% of trials<br>Spearman rho: 0.78<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Georgia<\/b><br>Classified trials: 445<br>Mismatch: 45% of trials<br>Spearman rho: 0.79<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Ghana<\/b><br>Classified trials: 78<br>Mismatch: 33% of trials<br>Spearman rho: 0.73<br>Largest burden: Maternal and neonatal disorders<br>Most-studied: Neglected tropical diseases and malaria","<b>Gambia<\/b><br>Classified trials: 32<br>Mismatch: 62% of trials<br>Spearman rho: 0.45<br>Largest burden: Maternal and neonatal disorders<br>Most-studied: Neglected tropical diseases and malaria","<b>Greece<\/b><br>Classified trials: 1,646<br>Mismatch: 32% of trials<br>Spearman rho: 0.8<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Guatemala<\/b><br>Classified trials: 157<br>Mismatch: 52% of trials<br>Spearman rho: 0.37<br>Largest burden: Injuries<br>Most-studied: Neoplasms","<b>Honduras<\/b><br>Classified trials: 46<br>Mismatch: 62% of trials<br>Spearman rho: 0.32<br>Largest burden: Injuries<br>Most-studied: Respiratory infections and tuberculosis","<b>Croatia<\/b><br>Classified trials: 579<br>Mismatch: 26% of trials<br>Spearman rho: 0.84<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Haiti<\/b><br>Classified trials: 30<br>Mismatch: 73% of trials<br>Spearman rho: 0.42<br>Largest burden: Injuries<br>Most-studied: Respiratory infections and tuberculosis","<b>Hungary<\/b><br>Classified trials: 2,553<br>Mismatch: 34% of trials<br>Spearman rho: 0.8<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Indonesia<\/b><br>Classified trials: 404<br>Mismatch: 35% of trials<br>Spearman rho: 0.52<br>Largest burden: Cardiovascular diseases<br>Most-studied: Respiratory infections and tuberculosis","<b>India<\/b><br>Classified trials: 1,840<br>Mismatch: 42% of trials<br>Spearman rho: 0.33<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Ireland<\/b><br>Classified trials: 954<br>Mismatch: 32% of trials<br>Spearman rho: 0.75<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Iran (Islamic Republic of)<\/b><br>Classified trials: 428<br>Mismatch: 29% of trials<br>Spearman rho: 0.76<br>Largest burden: Cardiovascular diseases<br>Most-studied: Diabetes and kidney diseases","<b>Iraq<\/b><br>Classified trials: 89<br>Mismatch: 48% of trials<br>Spearman rho: 0.65<br>Largest burden: Injuries<br>Most-studied: Other non-communicable diseases","<b>Iceland<\/b><br>Classified trials: 91<br>Mismatch: 24% of trials<br>Spearman rho: 0.79<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Israel<\/b><br>Classified trials: 3,340<br>Mismatch: 27% of trials<br>Spearman rho: 0.83<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Italy<\/b><br>Classified trials: 7,501<br>Mismatch: 28% of trials<br>Spearman rho: 0.84<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Jordan<\/b><br>Classified trials: 167<br>Mismatch: 27% of trials<br>Spearman rho: 0.78<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Japan<\/b><br>Classified trials: 3,544<br>Mismatch: 34% of trials<br>Spearman rho: 0.76<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Kazakhstan<\/b><br>Classified trials: 70<br>Mismatch: 35% of trials<br>Spearman rho: 0.7<br>Largest burden: Cardiovascular diseases<br>Most-studied: Respiratory infections and tuberculosis","<b>Kenya<\/b><br>Classified trials: 288<br>Mismatch: 48% of trials<br>Spearman rho: 0.45<br>Largest burden: Respiratory infections and tuberculosis<br>Most-studied: HIV/AIDS and sexually transmitted infections","<b>Cambodia<\/b><br>Classified trials: 40<br>Mismatch: 66% of trials<br>Spearman rho: -0.12<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neglected tropical diseases and malaria","<b>Republic of Korea<\/b><br>Classified trials: 6,086<br>Mismatch: 36% of trials<br>Spearman rho: 0.78<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Kuwait<\/b><br>Classified trials: 52<br>Mismatch: 54% of trials<br>Spearman rho: 0.45<br>Largest burden: Cardiovascular diseases<br>Most-studied: Diabetes and kidney diseases","<b>Lebanon<\/b><br>Classified trials: 234<br>Mismatch: 44% of trials<br>Spearman rho: 0.7<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Sri Lanka<\/b><br>Classified trials: 33<br>Mismatch: 42% of trials<br>Spearman rho: 0.55<br>Largest burden: Cardiovascular diseases<br>Most-studied: Diabetes and kidney diseases","<b>Lithuania<\/b><br>Classified trials: 582<br>Mismatch: 37% of trials<br>Spearman rho: 0.82<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Luxembourg<\/b><br>Classified trials: 47<br>Mismatch: 45% of trials<br>Spearman rho: 0.57<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Latvia<\/b><br>Classified trials: 517<br>Mismatch: 35% of trials<br>Spearman rho: 0.73<br>Largest burden: Cardiovascular diseases<br>Most-studied: Cardiovascular diseases","<b>Morocco<\/b><br>Classified trials: 35<br>Mismatch: 58% of trials<br>Spearman rho: 0.52<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Monaco<\/b><br>Classified trials: 35<br>Mismatch: 40% of trials<br>Spearman rho: 0.7<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Republic of Moldova<\/b><br>Classified trials: 207<br>Mismatch: 46% of trials<br>Spearman rho: 0.75<br>Largest burden: Cardiovascular diseases<br>Most-studied: Digestive diseases","<b>Mexico<\/b><br>Classified trials: 2,260<br>Mismatch: 31% of trials<br>Spearman rho: 0.72<br>Largest burden: Injuries<br>Most-studied: Neoplasms","<b>North Macedonia<\/b><br>Classified trials: 78<br>Mismatch: 32% of trials<br>Spearman rho: 0.75<br>Largest burden: Cardiovascular diseases<br>Most-studied: Cardiovascular diseases","<b>Mali<\/b><br>Classified trials: 70<br>Mismatch: 60% of trials<br>Spearman rho: 0.52<br>Largest burden: Maternal and neonatal disorders<br>Most-studied: Neglected tropical diseases and malaria","<b>Mozambique<\/b><br>Classified trials: 57<br>Mismatch: 49% of trials<br>Spearman rho: 0.68<br>Largest burden: HIV/AIDS and sexually transmitted infections<br>Most-studied: Respiratory infections and tuberculosis","<b>Malawi<\/b><br>Classified trials: 127<br>Mismatch: 50% of trials<br>Spearman rho: 0.57<br>Largest burden: HIV/AIDS and sexually transmitted infections<br>Most-studied: HIV/AIDS and sexually transmitted infections","<b>Malaysia<\/b><br>Classified trials: 944<br>Mismatch: 30% of trials<br>Spearman rho: 0.8<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Nigeria<\/b><br>Classified trials: 154<br>Mismatch: 42% of trials<br>Spearman rho: 0.49<br>Largest burden: Maternal and neonatal disorders<br>Most-studied: Other non-communicable diseases","<b>Netherlands<\/b><br>Classified trials: 4,718<br>Mismatch: 30% of trials<br>Spearman rho: 0.79<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Norway<\/b><br>Classified trials: 1,648<br>Mismatch: 21% of trials<br>Spearman rho: 0.91<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Nepal<\/b><br>Classified trials: 104<br>Mismatch: 29% of trials<br>Spearman rho: 0.56<br>Largest burden: Maternal and neonatal disorders<br>Most-studied: Respiratory infections and tuberculosis","<b>New Zealand<\/b><br>Classified trials: 1,132<br>Mismatch: 36% of trials<br>Spearman rho: 0.67<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Oman<\/b><br>Classified trials: 43<br>Mismatch: 63% of trials<br>Spearman rho: 0.48<br>Largest burden: Injuries<br>Most-studied: Other non-communicable diseases","<b>Pakistan<\/b><br>Classified trials: 1,262<br>Mismatch: 36% of trials<br>Spearman rho: 0.56<br>Largest burden: Maternal and neonatal disorders<br>Most-studied: Musculoskeletal disorders","<b>Panama<\/b><br>Classified trials: 145<br>Mismatch: 46% of trials<br>Spearman rho: 0.21<br>Largest burden: Injuries<br>Most-studied: Neoplasms","<b>Peru<\/b><br>Classified trials: 506<br>Mismatch: 46% of trials<br>Spearman rho: 0.45<br>Largest burden: Respiratory infections and tuberculosis<br>Most-studied: Neoplasms","<b>Philippines<\/b><br>Classified trials: 564<br>Mismatch: 40% of trials<br>Spearman rho: 0.5<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Poland<\/b><br>Classified trials: 4,576<br>Mismatch: 31% of trials<br>Spearman rho: 0.82<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Puerto Rico<\/b><br>Classified trials: 1,120<br>Mismatch: 37% of trials<br>Spearman rho: 0.58<br>Largest burden: Diabetes and kidney diseases<br>Most-studied: Neoplasms","<b>Portugal<\/b><br>Classified trials: 1,265<br>Mismatch: 26% of trials<br>Spearman rho: 0.85<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Paraguay<\/b><br>Classified trials: 36<br>Mismatch: 57% of trials<br>Spearman rho: 0.74<br>Largest burden: Injuries<br>Most-studied: Cardiovascular diseases","<b>Qatar<\/b><br>Classified trials: 66<br>Mismatch: 37% of trials<br>Spearman rho: 0.74<br>Largest burden: Injuries<br>Most-studied: Diabetes and kidney diseases","<b>Romania<\/b><br>Classified trials: 1,453<br>Mismatch: 43% of trials<br>Spearman rho: 0.73<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Russian Federation<\/b><br>Classified trials: 3,025<br>Mismatch: 42% of trials<br>Spearman rho: 0.72<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Rwanda<\/b><br>Classified trials: 46<br>Mismatch: 55% of trials<br>Spearman rho: 0.52<br>Largest burden: Injuries<br>Most-studied: HIV/AIDS and sexually transmitted infections","<b>Saudi Arabia<\/b><br>Classified trials: 433<br>Mismatch: 36% of trials<br>Spearman rho: 0.76<br>Largest burden: Injuries<br>Most-studied: Neoplasms","<b>Senegal<\/b><br>Classified trials: 39<br>Mismatch: 53% of trials<br>Spearman rho: 0.47<br>Largest burden: Maternal and neonatal disorders<br>Most-studied: Neglected tropical diseases and malaria","<b>Singapore<\/b><br>Classified trials: 1,422<br>Mismatch: 40% of trials<br>Spearman rho: 0.78<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Serbia<\/b><br>Classified trials: 781<br>Mismatch: 33% of trials<br>Spearman rho: 0.83<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Slovakia<\/b><br>Classified trials: 973<br>Mismatch: 36% of trials<br>Spearman rho: 0.72<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Slovenia<\/b><br>Classified trials: 370<br>Mismatch: 31% of trials<br>Spearman rho: 0.79<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Sweden<\/b><br>Classified trials: 2,867<br>Mismatch: 22% of trials<br>Spearman rho: 0.89<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Syrian Arab Republic<\/b><br>Classified trials: 38<br>Mismatch: 61% of trials<br>Spearman rho: 0.64<br>Largest burden: Injuries<br>Most-studied: Other non-communicable diseases","<b>Thailand<\/b><br>Classified trials: 1,215<br>Mismatch: 31% of trials<br>Spearman rho: 0.65<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>Tunisia<\/b><br>Classified trials: 149<br>Mismatch: 24% of trials<br>Spearman rho: 0.81<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Türkiye<\/b><br>Classified trials: 5,034<br>Mismatch: 23% of trials<br>Spearman rho: 0.91<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Taiwan<\/b><br>Classified trials: 4,049<br>Mismatch: 23% of trials<br>Spearman rho: 0.86<br>Largest burden: Neoplasms<br>Most-studied: Neoplasms","<b>United Republic of Tanzania<\/b><br>Classified trials: 176<br>Mismatch: 50% of trials<br>Spearman rho: 0.67<br>Largest burden: Maternal and neonatal disorders<br>Most-studied: Neglected tropical diseases and malaria","<b>Uganda<\/b><br>Classified trials: 324<br>Mismatch: 43% of trials<br>Spearman rho: 0.75<br>Largest burden: Maternal and neonatal disorders<br>Most-studied: HIV/AIDS and sexually transmitted infections","<b>Ukraine<\/b><br>Classified trials: 1,404<br>Mismatch: 51% of trials<br>Spearman rho: 0.66<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>United States of America<\/b><br>Classified trials: 56,306<br>Mismatch: 31% of trials<br>Spearman rho: 0.88<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>Viet Nam<\/b><br>Classified trials: 429<br>Mismatch: 35% of trials<br>Spearman rho: 0.53<br>Largest burden: Cardiovascular diseases<br>Most-studied: Neoplasms","<b>South Africa<\/b><br>Classified trials: 1,547<br>Mismatch: 40% of trials<br>Spearman rho: 0.55<br>Largest burden: HIV/AIDS and sexually transmitted infections<br>Most-studied: Respiratory infections and tuberculosis","<b>Zambia<\/b><br>Classified trials: 97<br>Mismatch: 44% of trials<br>Spearman rho: 0.54<br>Largest burden: HIV/AIDS and sexually transmitted infections<br>Most-studied: HIV/AIDS and sexually transmitted infections","<b>Zimbabwe<\/b><br>Classified trials: 85<br>Mismatch: 49% of trials<br>Spearman rho: 0.59<br>Largest burden: HIV/AIDS and sexually transmitted infections<br>Most-studied: HIV/AIDS and sexually transmitted infections"],"hoverinfo":["text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text"],"type":"choropleth","marker":{"line":{"color":"rgba(31,119,180,1)"}},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<p>Mismatch is the share of a country’s trials that would have to move
+between categories for the trial mix to match the burden mix. A value of
+0% means a perfect match.</p>
+</div>
+<div id="map-2-research-relative-to-burden-for-one-category"
+class="section level2">
+<h2>Map 2: research relative to burden for one category</h2>
+<pre class="r"><code>if (!focus_cause %in% comparison$analysis_cause) {
+  stop(&quot;focus_cause must be one of: &quot;,
+       paste(sort(unique(comparison$analysis_cause)), collapse = &quot;; &quot;))
+}
+
+focus_df = comparison |&gt;
+  filter(analysis_cause == focus_cause, n_classified_trials &gt;= min_trials) |&gt;
+  mutate(ratio_capped = pmin(pmax(log2_ratio, -3), 3))
+
+plot_ly(
+  data = focus_df,
+  type = &quot;choropleth&quot;,
+  locations = ~iso3,
+  locationmode = &quot;ISO-3&quot;,
+  z = ~ratio_capped,
+  zmin = -3, zmax = 3, zmid = 0,
+  colorscale = &quot;Viridis&quot;,
+  colorbar = list(
+    title = &quot;Trial share /&lt;br&gt;DALY share&quot;,
+    tickvals = -3:3,
+    ticktext = c(&quot;1/8x&quot;, &quot;1/4x&quot;, &quot;1/2x&quot;, &quot;1x&quot;, &quot;2x&quot;, &quot;4x&quot;, &quot;8x&quot;)
+  ),
+  text = ~paste0(
+    &quot;&lt;b&gt;&quot;, location, &quot;&lt;/b&gt;&quot;,
+    &quot;&lt;br&gt;&quot;, focus_cause,
+    &quot;&lt;br&gt;Share of DALYs: &quot;, scales::percent(daly_share, 0.1),
+    &quot;&lt;br&gt;Share of trials: &quot;, scales::percent(trial_share, 0.1),
+    &quot; (&quot;, scales::comma(n_trials), &quot; trials)&quot;,
+    &quot;&lt;br&gt;Ratio: &quot;, round(2^log2_ratio, 2), &quot;x&quot;
+  ),
+  hoverinfo = &quot;text&quot;
+) |&gt;
+  layout(
+    title = paste0(focus_cause, &quot;: share of trials vs share of burden&lt;br&gt;&lt;sup&gt;&quot;,
+                   distinct(comparison, window)$window, &quot;&lt;/sup&gt;&quot;),
+    geo = geo_style
+  )</code></pre>
+<div class="plotly html-widget html-fill-item" id="htmlwidget-944c6f32360ededb758d" style="width:672px;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-944c6f32360ededb758d">{"x":{"visdat":{"13cb3c07eb5c":["function () ","plotlyVisDat"]},"cur_data":"13cb3c07eb5c","attrs":{"13cb3c07eb5c":{"locations":{},"locationmode":"ISO-3","z":{},"zmin":-3,"zmax":3,"zmid":0,"colorscale":"Viridis","colorbar":{"title":"Trial share /<br>DALY share","tickvals":[-3,-2,-1,0,1,2,3],"ticktext":["1/8x","1/4x","1/2x","1x","2x","4x","8x"]},"text":{},"hoverinfo":"text","alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"choropleth"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"title":"Neoplasms: share of trials vs share of burden<br><sup>DALYs 2009-2022 vs trials starting 2010-2023<\/sup>","geo":{"showframe":false,"showcoastlines":false,"showland":true,"landcolor":"#e5e5e5","showcountries":true,"countrycolor":"white","projection":{"type":"natural earth"}},"scene":{"zaxis":{"title":"ratio_capped"}},"hovermode":"closest","showlegend":false,"legend":{"yanchor":"top","y":0.5}},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"colorbar":{"title":"Trial share /<br>DALY share","ticklen":2,"tickvals":[-3,-2,-1,0,1,2,3],"ticktext":["1/8x","1/4x","1/2x","1x","2x","4x","8x"],"len":0.5,"lenmode":"fraction","y":1,"yanchor":"top"},"colorscale":"Viridis","showscale":true,"locations":["ARE","ARG","ARM","AUS","AUT","BEL","BFA","BGD","BGR","BIH","BLR","BRA","BWA","CAN","CHE","CHL","CHN","CIV","CMR","COD","COL","CRI","CYP","CZE","DEU","DNK","DOM","DZA","ECU","EGY","ESP","EST","ETH","FIN","FRA","GBR","GEO","GHA","GMB","GRC","GTM","HND","HRV","HTI","HUN","IDN","IND","IRL","IRN","IRQ","ISL","ISR","ITA","JOR","JPN","KAZ","KEN","KHM","KOR","KWT","LBN","LKA","LTU","LUX","LVA","MAR","MCO","MDA","MEX","MKD","MLI","MOZ","MWI","MYS","NGA","NLD","NOR","NPL","NZL","OMN","PAK","PAN","PER","PHL","POL","PRI","PRT","PRY","QAT","ROU","RUS","RWA","SAU","SEN","SGP","SRB","SVK","SVN","SWE","SYR","THA","TUN","TUR","TWN","TZA","UGA","UKR","USA","VNM","ZAF","ZMB","ZWE"],"locationmode":"ISO-3","z":[1.2979062644090558,0.94178631458446127,0.69905594123071635,1.406238535367593,0.976160454860313,1.0682558530879793,-1.0084992846611998,-0.11376385476699354,0.37909063295282841,0.82365476209193922,1.3694118584111485,1.3225117538251139,1.434917024117415,0.90080501614702591,0.87460645787196367,1.0697831926695633,1.8318656012034,0.44309724226882191,1.7223023307727872,-2.0173893078248639,1.0067240816755001,1.7425902780669282,0.72148913992464403,0.75708058475737361,0.82436748573419916,0.49852334375002633,-0.21612433728869379,1.9787783244028798,1.4364857787065719,1.2433691691729791,1.0489518065200998,-0.039137522800452337,-0.70702794812694603,0.87743610648741466,0.96652847044076506,0.80293275846544787,1.0131689288561354,0.53221073970534571,-0.80612868563012507,1.0115675706906726,1.8666247485551661,0.60497309768138641,-0.017576581691362923,-0.55786674164525252,0.58702564357635423,0.4167457774854475,2.1346294480454597,1.1554600060339482,-0.21044593944673404,-0.58532153896109906,-0.038303014045639752,1.0333059988536155,1.0181467399489585,1.0277042907241618,1.0458617427476078,0.52783759788924933,0.36807581984009308,-1.527895981257007,1.4017065980148384,0.28762215925048368,1.2209203340902228,-0.019632859580695342,0.41772461146638395,1.1127639036731254,-0.32417677255961863,2.363674641470118,-0.18539457528418515,0.83526849466459718,1.6436096192269203,0.021319026317238778,-2.1274663287877176,0.064252612709241388,-0.065551944574994067,1.2584509219101341,1.9606639237889141,0.91775689490658185,0.93167868001464704,0.18983803651710604,0.81284240150694298,1.980134315117438,-0.81203055773251387,1.2606678342447586,1.6394008799876683,1.3847467043368484,0.66549333158545676,1.2436157647924027,0.87545792822894375,-1.512815093578264,0.5610936031558168,0.91430326818154695,1.4827100349906548,-1.6257454276780716,1.8161303988006621,0.73731705984365314,1.6205838628708713,0.13248534492791567,0.13841576666776567,0.51396435755733916,0.73491701997780112,1.3023303507621187,1.011976616653008,0.43548485873846227,0.58086417207855778,0.96162726129679921,0.44360235472733739,-0.29899629028570712,1.1326685526199247,1.365453398852003,0.98107421254728056,1.4366604032286807,-3,0.54588735643763486],"zmin":-3,"zmax":3,"zmid":0,"text":["<b>United Arab Emirates<\/b><br>Neoplasms<br>Share of DALYs: 4.7%<br>Share of trials: 12.1% (14 trials)<br>Ratio: 2.46x","<b>Argentina<\/b><br>Neoplasms<br>Share of DALYs: 14.8%<br>Share of trials: 28.5% (517 trials)<br>Ratio: 1.92x","<b>Armenia<\/b><br>Neoplasms<br>Share of DALYs: 13.6%<br>Share of trials: 26.2% (11 trials)<br>Ratio: 1.62x","<b>Australia<\/b><br>Neoplasms<br>Share of DALYs: 16.8%<br>Share of trials: 44.7% (2,121 trials)<br>Ratio: 2.65x","<b>Austria<\/b><br>Neoplasms<br>Share of DALYs: 18.2%<br>Share of trials: 36.0% (885 trials)<br>Ratio: 1.97x","<b>Belgium<\/b><br>Neoplasms<br>Share of DALYs: 19.3%<br>Share of trials: 40.5% (2,053 trials)<br>Ratio: 2.1x","<b>Burkina Faso<\/b><br>Neoplasms<br>Share of DALYs: 2.2%<br>Share of trials: 0.6% (1 trials)<br>Ratio: 0.5x","<b>Bangladesh<\/b><br>Neoplasms<br>Share of DALYs: 6.6%<br>Share of trials: 6.1% (13 trials)<br>Ratio: 0.92x","<b>Bulgaria<\/b><br>Neoplasms<br>Share of DALYs: 14.7%<br>Share of trials: 19.2% (290 trials)<br>Ratio: 1.3x","<b>Bosnia and Herzegovina<\/b><br>Neoplasms<br>Share of DALYs: 17.5%<br>Share of trials: 32.9% (48 trials)<br>Ratio: 1.77x","<b>Belarus<\/b><br>Neoplasms<br>Share of DALYs: 12.7%<br>Share of trials: 34.3% (62 trials)<br>Ratio: 2.58x","<b>Brazil<\/b><br>Neoplasms<br>Share of DALYs: 9.9%<br>Share of trials: 24.9% (1,048 trials)<br>Ratio: 2.5x","<b>Botswana<\/b><br>Neoplasms<br>Share of DALYs: 4.3%<br>Share of trials: 13.0% (7 trials)<br>Ratio: 2.7x","<b>Canada<\/b><br>Neoplasms<br>Share of DALYs: 17.3%<br>Share of trials: 32.4% (3,576 trials)<br>Ratio: 1.87x","<b>Switzerland<\/b><br>Neoplasms<br>Share of DALYs: 17.7%<br>Share of trials: 32.5% (889 trials)<br>Ratio: 1.83x","<b>Chile<\/b><br>Neoplasms<br>Share of DALYs: 14.3%<br>Share of trials: 30.2% (333 trials)<br>Ratio: 2.1x","<b>China<\/b><br>Neoplasms<br>Share of DALYs: 15.7%<br>Share of trials: 55.8% (8,320 trials)<br>Ratio: 3.56x","<b>Côte d'Ivoire<\/b><br>Neoplasms<br>Share of DALYs: 2.7%<br>Share of trials: 3.3% (2 trials)<br>Ratio: 1.36x","<b>Cameroon<\/b><br>Neoplasms<br>Share of DALYs: 2.6%<br>Share of trials: 9.3% (5 trials)<br>Ratio: 3.3x","<b>Democratic Republic of the Congo<\/b><br>Neoplasms<br>Share of DALYs: 3.3%<br>Share of trials: 0.0% (0 trials)<br>Ratio: 0.25x","<b>Colombia<\/b><br>Neoplasms<br>Share of DALYs: 9.8%<br>Share of trials: 19.9% (193 trials)<br>Ratio: 2.01x","<b>Costa Rica<\/b><br>Neoplasms<br>Share of DALYs: 11.6%<br>Share of trials: 44.3% (30 trials)<br>Ratio: 3.35x","<b>Cyprus<\/b><br>Neoplasms<br>Share of DALYs: 16.5%<br>Share of trials: 30.3% (24 trials)<br>Ratio: 1.65x","<b>Czechia<\/b><br>Neoplasms<br>Share of DALYs: 18.5%<br>Share of trials: 31.3% (895 trials)<br>Ratio: 1.69x","<b>Germany<\/b><br>Neoplasms<br>Share of DALYs: 19.3%<br>Share of trials: 34.3% (3,011 trials)<br>Ratio: 1.77x","<b>Denmark<\/b><br>Neoplasms<br>Share of DALYs: 21.8%<br>Share of trials: 30.8% (1,202 trials)<br>Ratio: 1.41x","<b>Dominican Republic<\/b><br>Neoplasms<br>Share of DALYs: 7.7%<br>Share of trials: 6.8% (8 trials)<br>Ratio: 0.86x","<b>Algeria<\/b><br>Neoplasms<br>Share of DALYs: 5.6%<br>Share of trials: 26.2% (11 trials)<br>Ratio: 3.94x","<b>Ecuador<\/b><br>Neoplasms<br>Share of DALYs: 9.1%<br>Share of trials: 28.6% (14 trials)<br>Ratio: 2.71x","<b>Egypt<\/b><br>Neoplasms<br>Share of DALYs: 6.2%<br>Share of trials: 14.8% (404 trials)<br>Ratio: 2.37x","<b>Spain<\/b><br>Neoplasms<br>Share of DALYs: 19.3%<br>Share of trials: 40.0% (3,566 trials)<br>Ratio: 2.07x","<b>Estonia<\/b><br>Neoplasms<br>Share of DALYs: 16.7%<br>Share of trials: 16.4% (92 trials)<br>Ratio: 0.97x","<b>Ethiopia<\/b><br>Neoplasms<br>Share of DALYs: 5.9%<br>Share of trials: 3.4% (5 trials)<br>Ratio: 0.61x","<b>Finland<\/b><br>Neoplasms<br>Share of DALYs: 16.8%<br>Share of trials: 31.0% (436 trials)<br>Ratio: 1.84x","<b>France<\/b><br>Neoplasms<br>Share of DALYs: 21.1%<br>Share of trials: 41.3% (4,683 trials)<br>Ratio: 1.95x","<b>United Kingdom<\/b><br>Neoplasms<br>Share of DALYs: 18.7%<br>Share of trials: 32.6% (2,985 trials)<br>Ratio: 1.74x","<b>Georgia<\/b><br>Neoplasms<br>Share of DALYs: 14.1%<br>Share of trials: 29.0% (131 trials)<br>Ratio: 2.02x","<b>Ghana<\/b><br>Neoplasms<br>Share of DALYs: 3.1%<br>Share of trials: 4.5% (4 trials)<br>Ratio: 1.45x","<b>Gambia<\/b><br>Neoplasms<br>Share of DALYs: 2.1%<br>Share of trials: 0.0% (0 trials)<br>Ratio: 0.57x","<b>Greece<\/b><br>Neoplasms<br>Share of DALYs: 18.7%<br>Share of trials: 37.8% (634 trials)<br>Ratio: 2.02x","<b>Guatemala<\/b><br>Neoplasms<br>Share of DALYs: 6.1%<br>Share of trials: 23.2% (44 trials)<br>Ratio: 3.65x","<b>Honduras<\/b><br>Neoplasms<br>Share of DALYs: 5.1%<br>Share of trials: 8.3% (5 trials)<br>Ratio: 1.52x","<b>Croatia<\/b><br>Neoplasms<br>Share of DALYs: 19.7%<br>Share of trials: 19.7% (116 trials)<br>Ratio: 0.99x","<b>Haiti<\/b><br>Neoplasms<br>Share of DALYs: 3.7%<br>Share of trials: 1.7% (1 trials)<br>Ratio: 0.68x","<b>Hungary<\/b><br>Neoplasms<br>Share of DALYs: 19.6%<br>Share of trials: 29.6% (787 trials)<br>Ratio: 1.5x","<b>Indonesia<\/b><br>Neoplasms<br>Share of DALYs: 7.5%<br>Share of trials: 10.1% (43 trials)<br>Ratio: 1.33x","<b>India<\/b><br>Neoplasms<br>Share of DALYs: 5.0%<br>Share of trials: 21.9% (411 trials)<br>Ratio: 4.39x","<b>Ireland<\/b><br>Neoplasms<br>Share of DALYs: 17.8%<br>Share of trials: 40.0% (402 trials)<br>Ratio: 2.23x","<b>Iran (Islamic Republic of)<\/b><br>Neoplasms<br>Share of DALYs: 8.5%<br>Share of trials: 7.4% (32 trials)<br>Ratio: 0.86x","<b>Iraq<\/b><br>Neoplasms<br>Share of DALYs: 7.2%<br>Share of trials: 4.8% (5 trials)<br>Ratio: 0.67x","<b>Iceland<\/b><br>Neoplasms<br>Share of DALYs: 17.8%<br>Share of trials: 18.7% (17 trials)<br>Ratio: 0.97x","<b>Israel<\/b><br>Neoplasms<br>Share of DALYs: 16.2%<br>Share of trials: 33.2% (1,153 trials)<br>Ratio: 2.05x","<b>Italy<\/b><br>Neoplasms<br>Share of DALYs: 20.7%<br>Share of trials: 41.9% (3,211 trials)<br>Ratio: 2.03x","<b>Jordan<\/b><br>Neoplasms<br>Share of DALYs: 8.3%<br>Share of trials: 17.7% (30 trials)<br>Ratio: 2.04x","<b>Japan<\/b><br>Neoplasms<br>Share of DALYs: 20.4%<br>Share of trials: 42.2% (1,538 trials)<br>Ratio: 2.06x","<b>Kazakhstan<\/b><br>Neoplasms<br>Share of DALYs: 9.1%<br>Share of trials: 14.3% (10 trials)<br>Ratio: 1.44x","<b>Kenya<\/b><br>Neoplasms<br>Share of DALYs: 5.5%<br>Share of trials: 7.1% (22 trials)<br>Ratio: 1.29x","<b>Cambodia<\/b><br>Neoplasms<br>Share of DALYs: 5.8%<br>Share of trials: 1.2% (1 trials)<br>Ratio: 0.35x","<b>Republic of Korea<\/b><br>Neoplasms<br>Share of DALYs: 17.3%<br>Share of trials: 45.8% (2,855 trials)<br>Ratio: 2.64x","<b>Kuwait<\/b><br>Neoplasms<br>Share of DALYs: 5.9%<br>Share of trials: 7.7% (4 trials)<br>Ratio: 1.22x","<b>Lebanon<\/b><br>Neoplasms<br>Share of DALYs: 11.3%<br>Share of trials: 27.4% (65 trials)<br>Ratio: 2.33x","<b>Sri Lanka<\/b><br>Neoplasms<br>Share of DALYs: 8.3%<br>Share of trials: 9.1% (3 trials)<br>Ratio: 0.99x","<b>Lithuania<\/b><br>Neoplasms<br>Share of DALYs: 15.6%<br>Share of trials: 21.1% (127 trials)<br>Ratio: 1.34x","<b>Luxembourg<\/b><br>Neoplasms<br>Share of DALYs: 18.3%<br>Share of trials: 46.8% (22 trials)<br>Ratio: 2.16x","<b>Latvia<\/b><br>Neoplasms<br>Share of DALYs: 15.8%<br>Share of trials: 12.8% (69 trials)<br>Ratio: 0.8x","<b>Morocco<\/b><br>Neoplasms<br>Share of DALYs: 5.8%<br>Share of trials: 37.1% (13 trials)<br>Ratio: 5.15x","<b>Monaco<\/b><br>Neoplasms<br>Share of DALYs: 30.3%<br>Share of trials: 32.9% (12 trials)<br>Ratio: 0.88x","<b>Republic of Moldova<\/b><br>Neoplasms<br>Share of DALYs: 11.4%<br>Share of trials: 21.0% (44 trials)<br>Ratio: 1.78x","<b>Mexico<\/b><br>Neoplasms<br>Share of DALYs: 7.2%<br>Share of trials: 22.5% (530 trials)<br>Ratio: 3.12x","<b>North Macedonia<\/b><br>Neoplasms<br>Share of DALYs: 16.2%<br>Share of trials: 17.9% (14 trials)<br>Ratio: 1.01x","<b>Mali<\/b><br>Neoplasms<br>Share of DALYs: 2.7%<br>Share of trials: 0.0% (0 trials)<br>Ratio: 0.23x","<b>Mozambique<\/b><br>Neoplasms<br>Share of DALYs: 2.1%<br>Share of trials: 1.8% (1 trials)<br>Ratio: 1.05x","<b>Malawi<\/b><br>Neoplasms<br>Share of DALYs: 5.3%<br>Share of trials: 5.1% (8 trials)<br>Ratio: 0.96x","<b>Malaysia<\/b><br>Neoplasms<br>Share of DALYs: 9.8%<br>Share of trials: 23.7% (238 trials)<br>Ratio: 2.39x","<b>Nigeria<\/b><br>Neoplasms<br>Share of DALYs: 2.3%<br>Share of trials: 9.4% (15 trials)<br>Ratio: 3.89x","<b>Netherlands<\/b><br>Neoplasms<br>Share of DALYs: 21.3%<br>Share of trials: 40.3% (1,939 trials)<br>Ratio: 1.89x","<b>Norway<\/b><br>Neoplasms<br>Share of DALYs: 18.3%<br>Share of trials: 35.2% (598 trials)<br>Ratio: 1.91x","<b>Nepal<\/b><br>Neoplasms<br>Share of DALYs: 4.2%<br>Share of trials: 4.8% (5 trials)<br>Ratio: 1.14x","<b>New Zealand<\/b><br>Neoplasms<br>Share of DALYs: 17.1%<br>Share of trials: 30.3% (357 trials)<br>Ratio: 1.76x","<b>Oman<\/b><br>Neoplasms<br>Share of DALYs: 5.0%<br>Share of trials: 23.3% (10 trials)<br>Ratio: 3.95x","<b>Pakistan<\/b><br>Neoplasms<br>Share of DALYs: 5.2%<br>Share of trials: 3.0% (39 trials)<br>Ratio: 0.57x","<b>Panama<\/b><br>Neoplasms<br>Share of DALYs: 9.7%<br>Share of trials: 24.5% (36 trials)<br>Ratio: 2.4x","<b>Peru<\/b><br>Neoplasms<br>Share of DALYs: 9.8%<br>Share of trials: 31.1% (166 trials)<br>Ratio: 3.12x","<b>Philippines<\/b><br>Neoplasms<br>Share of DALYs: 7.0%<br>Share of trials: 18.5% (109 trials)<br>Ratio: 2.61x","<b>Poland<\/b><br>Neoplasms<br>Share of DALYs: 19.5%<br>Share of trials: 31.0% (1,463 trials)<br>Ratio: 1.59x","<b>Puerto Rico<\/b><br>Neoplasms<br>Share of DALYs: 12.0%<br>Share of trials: 28.7% (328 trials)<br>Ratio: 2.37x","<b>Portugal<\/b><br>Neoplasms<br>Share of DALYs: 19.2%<br>Share of trials: 35.5% (462 trials)<br>Ratio: 1.83x","<b>Paraguay<\/b><br>Neoplasms<br>Share of DALYs: 9.3%<br>Share of trials: 2.8% (1 trials)<br>Ratio: 0.35x","<b>Qatar<\/b><br>Neoplasms<br>Share of DALYs: 4.0%<br>Share of trials: 6.1% (4 trials)<br>Ratio: 1.48x","<b>Romania<\/b><br>Neoplasms<br>Share of DALYs: 15.8%<br>Share of trials: 30.0% (449 trials)<br>Ratio: 1.88x","<b>Russian Federation<\/b><br>Neoplasms<br>Share of DALYs: 11.9%<br>Share of trials: 33.2% (1,038 trials)<br>Ratio: 2.79x","<b>Rwanda<\/b><br>Neoplasms<br>Share of DALYs: 5.5%<br>Share of trials: 1.1% (1 trials)<br>Ratio: 0.32x","<b>Saudi Arabia<\/b><br>Neoplasms<br>Share of DALYs: 5.6%<br>Share of trials: 20.1% (88 trials)<br>Ratio: 3.52x","<b>Senegal<\/b><br>Neoplasms<br>Share of DALYs: 3.1%<br>Share of trials: 5.1% (2 trials)<br>Ratio: 1.67x","<b>Singapore<\/b><br>Neoplasms<br>Share of DALYs: 14.8%<br>Share of trials: 45.8% (661 trials)<br>Ratio: 3.07x","<b>Serbia<\/b><br>Neoplasms<br>Share of DALYs: 18.6%<br>Share of trials: 20.6% (165 trials)<br>Ratio: 1.1x","<b>Slovakia<\/b><br>Neoplasms<br>Share of DALYs: 18.2%<br>Share of trials: 20.1% (201 trials)<br>Ratio: 1.1x","<b>Slovenia<\/b><br>Neoplasms<br>Share of DALYs: 20.1%<br>Share of trials: 29.3% (109 trials)<br>Ratio: 1.43x","<b>Sweden<\/b><br>Neoplasms<br>Share of DALYs: 18.0%<br>Share of trials: 30.1% (882 trials)<br>Ratio: 1.66x","<b>Syrian Arab Republic<\/b><br>Neoplasms<br>Share of DALYs: 3.8%<br>Share of trials: 10.5% (4 trials)<br>Ratio: 2.47x","<b>Thailand<\/b><br>Neoplasms<br>Share of DALYs: 15.1%<br>Share of trials: 30.6% (386 trials)<br>Ratio: 2.02x","<b>Tunisia<\/b><br>Neoplasms<br>Share of DALYs: 10.9%<br>Share of trials: 15.3% (24 trials)<br>Ratio: 1.35x","<b>Türkiye<\/b><br>Neoplasms<br>Share of DALYs: 12.3%<br>Share of trials: 18.4% (977 trials)<br>Ratio: 1.5x","<b>Taiwan<\/b><br>Neoplasms<br>Share of DALYs: 19.8%<br>Share of trials: 38.6% (1,607 trials)<br>Ratio: 1.95x","<b>United Republic of Tanzania<\/b><br>Neoplasms<br>Share of DALYs: 4.3%<br>Share of trials: 5.9% (11 trials)<br>Ratio: 1.36x","<b>Uganda<\/b><br>Neoplasms<br>Share of DALYs: 5.2%<br>Share of trials: 4.2% (14 trials)<br>Ratio: 0.81x","<b>Ukraine<\/b><br>Neoplasms<br>Share of DALYs: 11.2%<br>Share of trials: 24.6% (366 trials)<br>Ratio: 2.19x","<b>United States of America<\/b><br>Neoplasms<br>Share of DALYs: 14.0%<br>Share of trials: 36.1% (20,734 trials)<br>Ratio: 2.58x","<b>Viet Nam<\/b><br>Neoplasms<br>Share of DALYs: 10.5%<br>Share of trials: 21.1% (92 trials)<br>Ratio: 1.97x","<b>South Africa<\/b><br>Neoplasms<br>Share of DALYs: 5.5%<br>Share of trials: 15.0% (246 trials)<br>Ratio: 2.71x","<b>Zambia<\/b><br>Neoplasms<br>Share of DALYs: 3.8%<br>Share of trials: 0.0% (0 trials)<br>Ratio: 0.12x","<b>Zimbabwe<\/b><br>Neoplasms<br>Share of DALYs: 3.2%<br>Share of trials: 4.7% (5 trials)<br>Ratio: 1.46x"],"hoverinfo":["text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text"],"type":"choropleth","marker":{"line":{"color":"rgba(31,119,180,1)"}},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<p>Blue means the category gets more trials than its share of burden;
+red means fewer.</p>
+</div>
+<div id="the-correlation-itself" class="section level2">
+<h2>The correlation itself</h2>
+<p>A map shows where things are, but not the correlation. Each panel
+below plots one category. Each point is a country. The dashed line is
+where trial share equals DALY share.</p>
+<pre class="r"><code>plot_df = comparison |&gt; filter(n_classified_trials &gt;= min_trials)
+
+cause_cor = plot_df |&gt;
+  group_by(analysis_cause) |&gt;
+  summarize(rho = safe_spearman(daly_share, trial_share), .groups = &quot;drop&quot;) |&gt;
+  mutate(label = paste0(&quot;rho = &quot;, round(rho, 2)))
+
+# Give each panel the same range on both axes so the y = x line runs corner to corner
+panel_limits = plot_df |&gt;
+  group_by(analysis_cause) |&gt;
+  summarize(lim = max(daly_share, trial_share), .groups = &quot;drop&quot;) |&gt;
+  reframe(daly_share = c(0, lim), trial_share = c(0, lim), .by = analysis_cause)
+
+plot_df |&gt;
+  ggplot(aes(x = daly_share, y = trial_share)) +
+  geom_blank(data = panel_limits) +
+  geom_abline(slope = 1, intercept = 0, linetype = &quot;dashed&quot;, colour = &quot;grey50&quot;) +
+  geom_point(alpha = 0.5, size = 1) +
+  geom_text(data = cause_cor, aes(label = label), x = -Inf, y = Inf,
+            hjust = -0.1, vjust = 1.3, size = 3, inherit.aes = FALSE) +
+  facet_wrap(~ analysis_cause, scales = &quot;free&quot;, labeller = label_wrap_gen(28)) +
+  scale_x_sqrt(labels = scales::percent) +
+  scale_y_sqrt(labels = scales::percent) +
+  labs(
+    title = &quot;Trial share vs DALY share, by GBD category&quot;,
+    subtitle = paste0(distinct(comparison, window)$window,
+                      &quot;; countries with at least &quot;, min_trials, &quot; classified trials&quot;),
+    x = &quot;Share of country&#39;s DALYs (square-root scale)&quot;,
+    y = &quot;Share of country&#39;s classified trials (square-root scale)&quot;
+  ) +
+  theme_minimal(base_size = 9)</code></pre>
+<p><img src="emma_exploratory_files/figure-html/scatter-by-cause-1.png" alt="" width="1056" /></p>
+<p>A positive rho means countries where a disease makes up more of the
+burden also put a larger share of their trials into it.</p>
+</div>
+<div id="does-the-lag-matter" class="section level2">
+<h2>Does the lag matter?</h2>
+<pre class="r"><code>tibble(lag = 0:3) |&gt;
+  mutate(res = map(lag, \(l) tryCatch(build_comparison(l), error = \(e) NULL))) |&gt;
+  filter(!map_lgl(res, is.null)) |&gt;
+  mutate(
+    window = map_chr(res, \(d) first(d$window)),
+    align  = map(res, \(d) summarize_alignment(d, min_trials)),
+    n_countries     = map_int(align, nrow),
+    median_mismatch = map_dbl(align, \(a) median(a$mismatch)),
+    median_spearman = map_dbl(align, \(a) median(a$spearman, na.rm = TRUE))
+  ) |&gt;
+  select(lag, window, n_countries, median_mismatch, median_spearman) |&gt;
+  knitr::kable(digits = 2)</code></pre>
+<table>
+<colgroup>
+<col width="4%" />
+<col width="48%" />
+<col width="12%" />
+<col width="17%" />
+<col width="17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="right">lag</th>
+<th align="left">window</th>
+<th align="right">n_countries</th>
+<th align="right">median_mismatch</th>
+<th align="right">median_spearman</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">0</td>
+<td align="left">DALYs 2010-2023 vs trials starting 2010-2023</td>
+<td align="right">112</td>
+<td align="right">0.37</td>
+<td align="right">0.72</td>
+</tr>
+<tr class="even">
+<td align="right">1</td>
+<td align="left">DALYs 2009-2022 vs trials starting 2010-2023</td>
+<td align="right">112</td>
+<td align="right">0.38</td>
+<td align="right">0.71</td>
+</tr>
+<tr class="odd">
+<td align="right">2</td>
+<td align="left">DALYs 2008-2021 vs trials starting 2010-2023</td>
+<td align="right">112</td>
+<td align="right">0.38</td>
+<td align="right">0.71</td>
+</tr>
+<tr class="even">
+<td align="right">3</td>
+<td align="left">DALYs 2008-2020 vs trials starting 2011-2023</td>
+<td align="right">109</td>
+<td align="right">0.38</td>
+<td align="right">0.70</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Geographic Disparities in Clinical Trial Activity and Disease Burden</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet" />
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="site_libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="site_libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="site_libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="site_libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Clinical Trial Landscape</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="project_proposal.html">Proposal</a>
+</li>
+<li>
+  <a href="report.html">Report</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Analyses
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="global_overview.html">Global Research Overview</a>
+    </li>
+    <li>
+      <a href="mismatch.html">Within-Country Mismatch</a>
+    </li>
+    <li>
+      <a href="cross_country.html">Cross-Country Alignment</a>
+    </li>
+    <li>
+      <a href="world_bank.html">World Bank Analysis</a>
+    </li>
+  </ul>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">Geographic Disparities in Clinical Trial
+Activity and Disease Burden</h1>
+
+</div>
+
+
+<p><strong>Alexa Burko · Emma Fanuele · Lauren Littig · Sanyu
+Takirambudde</strong> <em>Columbia University P8105 Data Science I, Fall
+2026</em></p>
+<hr />
+<p>Clinical trials are essential to advancing medical knowledge, yet the
+distribution of registered research across countries may not reflect
+where the greatest health needs lie. This project uses data from <a
+href="https://aact.ctti-clinicaltrials.org/snapshots">ClinicalTrials.gov
+(AACT)</a> and <a
+href="https://www.who.int/data/gho/data/themes/mortality-and-global-health-estimates/global-health-estimates-leading-causes-of-dalys">WHO
+Global Health Estimates (DALYs)</a> to examine whether research activity
+aligns with disease burden across countries and disease categories.</p>
+<p>Use the navbar above to explore the proposal, full report, and
+individual analyses.</p>
+<hr />
+<div id="registered-clinical-trials-worldwide" class="section level2">
+<h2>Registered Clinical Trials Worldwide</h2>
+<p>The map below shows the number of registered interventional trials on
+ClinicalTrials.gov by country across the full AACT extract. Click a
+country for details.</p>
+<div class="plotly html-widget html-fill-item" id="htmlwidget-c02c5327ed3b781d931a" style="width:672px;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-c02c5327ed3b781d931a">{"x":{"visdat":{"13cb34b906ca5":["function () ","plotlyVisDat"]},"cur_data":"13cb34b906ca5","attrs":{"13cb34b906ca5":{"locations":{},"locationmode":"ISO-3","z":{},"colorscale":"Viridis","text":{},"hoverinfo":"text","colorbar":{"title":"Registered trials"},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"choropleth"}},"layout":{"margin":{"b":40,"l":60,"t":60,"r":10},"title":{"text":"Registered Clinical Trials by Country — ClinicalTrials.gov / AACT","font":{"size":15}},"geo":{"showframe":false,"showcoastlines":false,"showland":true,"landcolor":"#e8e8e8","showcountries":true,"countrycolor":"white","projection":{"type":"natural earth"}},"scene":{"zaxis":{"title":"n_studies"}},"hovermode":"closest","showlegend":false,"legend":{"yanchor":"top","y":0.5}},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"colorbar":{"title":"Registered trials","ticklen":2,"len":0.5,"lenmode":"fraction","y":1,"yanchor":"top"},"colorscale":"Viridis","showscale":true,"locations":["AFG","AGO","AIA","ALA","ALB","AND","ARE","ARG","ARM","ASM","ATA","ATG","AUS","AUT","AZE","BDI","BEL","BEN","BES","BFA","BGD","BGR","BHR","BHS","BIH","BLR","BLZ","BMU","BOL","BRA","BRB","BRN","BTN","BWA","CAF","CAN","CHE","CHL","CHN","CIV","CMR","COD","COG","COL","COM","CRI","CUB","CXR","CYM","CYP","CZE","DEU","DJI","DNK","DOM","DZA","ECU","EGY","ERI","ESP","EST","ETH","FIN","FJI","FRA","FRO","GAB","GBR","GEO","GHA","GIN","GLP","GMB","GNB","GNQ","GRC","GRD","GRL","GTM","GUF","GUM","GUY","HKG","HND","HRV","HTI","HUN","IDN","IND","IRL","IRN","IRQ","ISL","ISR","ITA","JAM","JEY","JOR","JPN","KAZ","KEN","KGZ","KHM","KIR","KNA","KOR","KWT","LAO","LBN","LBR","LBY","LCA","LIE","LKA","LSO","LTU","LUX","LVA","MAC","MAR","MCO","MDA","MDG","MEX","MKD","MLI","MLT","MMR","MNE","MNG","MNP","MOZ","MSR","MTQ","MUS","MWI","MYS","MYT","NAM","NCL","NER","NGA","NIC","NIU","NLD","NOR","NPL","NZL","OMN","PAK","PAN","PER","PHL","PNG","POL","PRI","PRK","PRT","PRY","PSE","PYF","QAT","REU","ROU","RUS","RWA","SAU","SDN","SEN","SGP","SLB","SLE","SLV","SMR","SOM","SRB","SSD","SUR","SVK","SVN","SWE","SWZ","SYR","TCD","TGO","THA","TJK","TKM","TLS","TTO","TUN","TUR","TWN","TZA","UGA","UKR","UMI","URY","USA","UZB","VAT","VEN","VNM","VUT","WSM","YEM","ZAF","ZMB","ZWE"],"locationmode":"ISO-3","z":[17,9,1,1,34,6,339,3208,102,5,2,10,9218,4493,18,12,10077,34,1,159,657,2533,36,13,223,266,14,1,31,8495,11,6,6,84,4,21826,6056,2055,40792,76,98,103,24,1590,3,101,29,1,2,265,4931,16811,2,8009,188,56,99,13556,1,18264,790,248,2610,7,24543,7,44,18414,874,191,29,50,58,35,3,3394,5,6,246,17,29,2,3514,105,1093,47,4274,1374,4260,1804,1039,425,150,6611,15167,53,5,526,6795,167,663,53,80,1,2,12985,109,32,577,20,5,1,10,69,26,1018,78,810,16,67,53,350,19,4032,137,112,12,28,15,38,1,99,1,52,43,248,2035,4,4,12,33,348,13,4,9502,3373,307,2130,105,5658,259,827,861,29,8510,1928,1,2699,83,90,5,162,63,2530,4629,117,1286,36,76,2856,3,42,58,2,6,1384,7,4,1603,805,5977,20,275,11,6,2939,6,1,2,14,434,18551,8853,350,711,2022,2,41,125763,65,2,58,1045,2,1,40,2463,216,148],"text":["<b>Afghanistan<\/b><br>Registered trials: 17","<b>Angola<\/b><br>Registered trials: 9","<b>Anguilla<\/b><br>Registered trials: 1","<b>Aland Islands<\/b><br>Registered trials: 1","<b>Albania<\/b><br>Registered trials: 34","<b>Andorra<\/b><br>Registered trials: 6","<b>United Arab Emirates<\/b><br>Registered trials: 339","<b>Argentina<\/b><br>Registered trials: 3,208","<b>Armenia<\/b><br>Registered trials: 102","<b>American Samoa<\/b><br>Registered trials: 5","<b>Antarctica<\/b><br>Registered trials: 2","<b>Antigua and Barbuda<\/b><br>Registered trials: 10","<b>Australia<\/b><br>Registered trials: 9,218","<b>Austria<\/b><br>Registered trials: 4,493","<b>Azerbaijan<\/b><br>Registered trials: 18","<b>Burundi<\/b><br>Registered trials: 12","<b>Belgium<\/b><br>Registered trials: 10,077","<b>Benin<\/b><br>Registered trials: 34","<b>Bonaire, Saint Eustatius and Saba <\/b><br>Registered trials: 1","<b>Burkina Faso<\/b><br>Registered trials: 159","<b>Bangladesh<\/b><br>Registered trials: 657","<b>Bulgaria<\/b><br>Registered trials: 2,533","<b>Bahrain<\/b><br>Registered trials: 36","<b>The Bahamas<\/b><br>Registered trials: 13","<b>Bosnia and Herzegovina<\/b><br>Registered trials: 223","<b>Belarus<\/b><br>Registered trials: 266","<b>Belize<\/b><br>Registered trials: 14","<b>Bermuda<\/b><br>Registered trials: 1","<b>Bolivia<\/b><br>Registered trials: 31","<b>Brazil<\/b><br>Registered trials: 8,495","<b>Barbados<\/b><br>Registered trials: 11","<b>Brunei<\/b><br>Registered trials: 6","<b>Bhutan<\/b><br>Registered trials: 6","<b>Botswana<\/b><br>Registered trials: 84","<b>Central African Republic<\/b><br>Registered trials: 4","<b>Canada<\/b><br>Registered trials: 21,826","<b>Switzerland<\/b><br>Registered trials: 6,056","<b>Chile<\/b><br>Registered trials: 2,055","<b>China<\/b><br>Registered trials: 40,792","<b>Côte d’Ivoire<\/b><br>Registered trials: 76","<b>Cameroon<\/b><br>Registered trials: 98","<b>Democratic Republic of the Congo<\/b><br>Registered trials: 103","<b>Republic of the Congo<\/b><br>Registered trials: 24","<b>Colombia<\/b><br>Registered trials: 1,590","<b>Comoros<\/b><br>Registered trials: 3","<b>Costa Rica<\/b><br>Registered trials: 101","<b>Cuba<\/b><br>Registered trials: 29","<b>Christmas Island<\/b><br>Registered trials: 1","<b>Cayman Islands<\/b><br>Registered trials: 2","<b>Cyprus<\/b><br>Registered trials: 265","<b>Czechia<\/b><br>Registered trials: 4,931","<b>Germany<\/b><br>Registered trials: 16,811","<b>Djibouti<\/b><br>Registered trials: 2","<b>Denmark<\/b><br>Registered trials: 8,009","<b>Dominican Republic<\/b><br>Registered trials: 188","<b>Algeria<\/b><br>Registered trials: 56","<b>Ecuador<\/b><br>Registered trials: 99","<b>Egypt<\/b><br>Registered trials: 13,556","<b>Eritrea<\/b><br>Registered trials: 1","<b>Spain<\/b><br>Registered trials: 18,264","<b>Estonia<\/b><br>Registered trials: 790","<b>Ethiopia<\/b><br>Registered trials: 248","<b>Finland<\/b><br>Registered trials: 2,610","<b>Fiji<\/b><br>Registered trials: 7","<b>France<\/b><br>Registered trials: 24,543","<b>Faroe Islands<\/b><br>Registered trials: 7","<b>Gabon<\/b><br>Registered trials: 44","<b>United Kingdom<\/b><br>Registered trials: 18,414","<b>Georgia<\/b><br>Registered trials: 874","<b>Ghana<\/b><br>Registered trials: 191","<b>Guinea<\/b><br>Registered trials: 29","<b>Guadeloupe<\/b><br>Registered trials: 50","<b>The Gambia<\/b><br>Registered trials: 58","<b>Guinea-Bissau<\/b><br>Registered trials: 35","<b>Equatorial Guinea<\/b><br>Registered trials: 3","<b>Greece<\/b><br>Registered trials: 3,394","<b>Grenada<\/b><br>Registered trials: 5","<b>Greenland<\/b><br>Registered trials: 6","<b>Guatemala<\/b><br>Registered trials: 246","<b>French Guiana<\/b><br>Registered trials: 17","<b>Guam<\/b><br>Registered trials: 29","<b>Guyana<\/b><br>Registered trials: 2","<b>Hong Kong<\/b><br>Registered trials: 3,514","<b>Honduras<\/b><br>Registered trials: 105","<b>Croatia<\/b><br>Registered trials: 1,093","<b>Haiti<\/b><br>Registered trials: 47","<b>Hungary<\/b><br>Registered trials: 4,274","<b>Indonesia<\/b><br>Registered trials: 1,374","<b>India<\/b><br>Registered trials: 4,260","<b>Ireland<\/b><br>Registered trials: 1,804","<b>Iran<\/b><br>Registered trials: 1,039","<b>Iraq<\/b><br>Registered trials: 425","<b>Iceland<\/b><br>Registered trials: 150","<b>Israel<\/b><br>Registered trials: 6,611","<b>Italy<\/b><br>Registered trials: 15,167","<b>Jamaica<\/b><br>Registered trials: 53","<b>Jersey<\/b><br>Registered trials: 5","<b>Jordan<\/b><br>Registered trials: 526","<b>Japan<\/b><br>Registered trials: 6,795","<b>Kazakhstan<\/b><br>Registered trials: 167","<b>Kenya<\/b><br>Registered trials: 663","<b>Kyrgyzstan<\/b><br>Registered trials: 53","<b>Cambodia<\/b><br>Registered trials: 80","<b>Kiribati<\/b><br>Registered trials: 1","<b>Saint Kitts and Nevis<\/b><br>Registered trials: 2","<b>South Korea<\/b><br>Registered trials: 12,985","<b>Kuwait<\/b><br>Registered trials: 109","<b>Laos<\/b><br>Registered trials: 32","<b>Lebanon<\/b><br>Registered trials: 577","<b>Liberia<\/b><br>Registered trials: 20","<b>Libya<\/b><br>Registered trials: 5","<b>Saint Lucia<\/b><br>Registered trials: 1","<b>Liechtenstein<\/b><br>Registered trials: 10","<b>Sri Lanka<\/b><br>Registered trials: 69","<b>Lesotho<\/b><br>Registered trials: 26","<b>Lithuania<\/b><br>Registered trials: 1,018","<b>Luxembourg<\/b><br>Registered trials: 78","<b>Latvia<\/b><br>Registered trials: 810","<b>Macau<\/b><br>Registered trials: 16","<b>Morocco<\/b><br>Registered trials: 67","<b>Monaco<\/b><br>Registered trials: 53","<b>Moldova<\/b><br>Registered trials: 350","<b>Madagascar<\/b><br>Registered trials: 19","<b>Mexico<\/b><br>Registered trials: 4,032","<b>North Macedonia<\/b><br>Registered trials: 137","<b>Mali<\/b><br>Registered trials: 112","<b>Malta<\/b><br>Registered trials: 12","<b>Burma<\/b><br>Registered trials: 28","<b>Montenegro<\/b><br>Registered trials: 15","<b>Mongolia<\/b><br>Registered trials: 38","<b>Northern Mariana Islands<\/b><br>Registered trials: 1","<b>Mozambique<\/b><br>Registered trials: 99","<b>Montserrat<\/b><br>Registered trials: 1","<b>Martinique<\/b><br>Registered trials: 52","<b>Mauritius<\/b><br>Registered trials: 43","<b>Malawi<\/b><br>Registered trials: 248","<b>Malaysia<\/b><br>Registered trials: 2,035","<b>Mayotte<\/b><br>Registered trials: 4","<b>Namibia<\/b><br>Registered trials: 4","<b>New Caledonia<\/b><br>Registered trials: 12","<b>Niger<\/b><br>Registered trials: 33","<b>Nigeria<\/b><br>Registered trials: 348","<b>Nicaragua<\/b><br>Registered trials: 13","<b>Niue<\/b><br>Registered trials: 4","<b>Netherlands<\/b><br>Registered trials: 9,502","<b>Norway<\/b><br>Registered trials: 3,373","<b>Nepal<\/b><br>Registered trials: 307","<b>New Zealand<\/b><br>Registered trials: 2,130","<b>Oman<\/b><br>Registered trials: 105","<b>Pakistan<\/b><br>Registered trials: 5,658","<b>Panama<\/b><br>Registered trials: 259","<b>Peru<\/b><br>Registered trials: 827","<b>Philippines<\/b><br>Registered trials: 861","<b>Papua New Guinea<\/b><br>Registered trials: 29","<b>Poland<\/b><br>Registered trials: 8,510","<b>Puerto Rico<\/b><br>Registered trials: 1,928","<b>North Korea<\/b><br>Registered trials: 1","<b>Portugal<\/b><br>Registered trials: 2,699","<b>Paraguay<\/b><br>Registered trials: 83","<b>Palestinian Territories<\/b><br>Registered trials: 90","<b>French Polynesia<\/b><br>Registered trials: 5","<b>Qatar<\/b><br>Registered trials: 162","<b>Reunion<\/b><br>Registered trials: 63","<b>Romania<\/b><br>Registered trials: 2,530","<b>Russia<\/b><br>Registered trials: 4,629","<b>Rwanda<\/b><br>Registered trials: 117","<b>Saudi Arabia<\/b><br>Registered trials: 1,286","<b>Sudan<\/b><br>Registered trials: 36","<b>Senegal<\/b><br>Registered trials: 76","<b>Singapore<\/b><br>Registered trials: 2,856","<b>Solomon Islands<\/b><br>Registered trials: 3","<b>Sierra Leone<\/b><br>Registered trials: 42","<b>El Salvador<\/b><br>Registered trials: 58","<b>San Marino<\/b><br>Registered trials: 2","<b>Somalia<\/b><br>Registered trials: 6","<b>Serbia<\/b><br>Registered trials: 1,384","<b>South Sudan<\/b><br>Registered trials: 7","<b>Suriname<\/b><br>Registered trials: 4","<b>Slovakia<\/b><br>Registered trials: 1,603","<b>Slovenia<\/b><br>Registered trials: 805","<b>Sweden<\/b><br>Registered trials: 5,977","<b>Eswatini<\/b><br>Registered trials: 20","<b>Syria<\/b><br>Registered trials: 275","<b>Chad<\/b><br>Registered trials: 11","<b>Togo<\/b><br>Registered trials: 6","<b>Thailand<\/b><br>Registered trials: 2,939","<b>Tajikistan<\/b><br>Registered trials: 6","<b>Turkmenistan<\/b><br>Registered trials: 1","<b>Timor-Leste<\/b><br>Registered trials: 2","<b>Trinidad and Tobago<\/b><br>Registered trials: 14","<b>Tunisia<\/b><br>Registered trials: 434","<b>Turkey (Türkiye)<\/b><br>Registered trials: 18,551","<b>Taiwan<\/b><br>Registered trials: 8,853","<b>Tanzania<\/b><br>Registered trials: 350","<b>Uganda<\/b><br>Registered trials: 711","<b>Ukraine<\/b><br>Registered trials: 2,022","<b>United States Minor Outlying Islands<\/b><br>Registered trials: 2","<b>Uruguay<\/b><br>Registered trials: 41","<b>United States<\/b><br>Registered trials: 125,763","<b>Uzbekistan<\/b><br>Registered trials: 65","<b>Holy See<\/b><br>Registered trials: 2","<b>Venezuela<\/b><br>Registered trials: 58","<b>Vietnam<\/b><br>Registered trials: 1,045","<b>Vanuatu<\/b><br>Registered trials: 2","<b>Samoa<\/b><br>Registered trials: 1","<b>Yemen<\/b><br>Registered trials: 40","<b>South Africa<\/b><br>Registered trials: 2,463","<b>Zambia<\/b><br>Registered trials: 216","<b>Zimbabwe<\/b><br>Registered trials: 148"],"hoverinfo":["text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text","text"],"type":"choropleth","marker":{"line":{"color":"rgba(31,119,180,1)"}},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<hr />
+</div>
+<div id="what-were-investigating" class="section level2">
+<h2>What We’re Investigating</h2>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Analysis</th>
+<th>Question</th>
+<th>Lead</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="global_overview.html">Global Research Overview</a></td>
+<td>How is clinical research distributed across countries and disease
+categories?</td>
+<td>Lauren</td>
+</tr>
+<tr class="even">
+<td><a href="mismatch.html">Within-Country Mismatch</a></td>
+<td>Do countries run trials in the diseases that make up most of their
+own burden?</td>
+<td>Emma</td>
+</tr>
+<tr class="odd">
+<td><a href="cross_country.html">Cross-Country Alignment</a></td>
+<td>For a given disease, do countries carrying more burden also account
+for more research?</td>
+<td>Sanyu</td>
+</tr>
+<tr class="even">
+<td><a href="world_bank.html">World Bank Analysis</a></td>
+<td>How do income group and development indicators relate to trial
+activity and burden gaps?</td>
+<td>Alexa</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</div>
+<div id="data-sources" class="section level2">
+<h2>Data Sources</h2>
+<ul>
+<li><strong>AACT</strong> — Aggregate Analysis of ClinicalTrials.gov;
+interventional trials with at least one listed country</li>
+<li><strong>IHME GBD</strong> — WHO/IHME Global Burden of Disease
+disability-adjusted life years (DALYs) by country and cause,
+2010–2023</li>
+<li><strong>World Bank</strong> — Country income classifications and
+development indicators <em>(forthcoming)</em></li>
+</ul>
+</div>
+
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

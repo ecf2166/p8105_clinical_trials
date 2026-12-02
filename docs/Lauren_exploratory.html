@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="Lauren Littig" />
+
+<meta name="date" content="2026-11-17" />
+
+<title>Lauren Exploratory</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#section-TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#section-TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="section-TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Clinical Trial Landscape</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="project_proposal.html">Proposal</a>
+</li>
+<li>
+  <a href="report.html">Report</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Analyses
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="global_overview.html">Global Research Overview</a>
+    </li>
+    <li>
+      <a href="mismatch.html">Within-Country Mismatch</a>
+    </li>
+    <li>
+      <a href="cross_country.html">Cross-Country Alignment</a>
+    </li>
+    <li>
+      <a href="world_bank.html">World Bank Analysis</a>
+    </li>
+  </ul>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="section-header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">Lauren Exploratory</h1>
+<h4 class="author">Lauren Littig</h4>
+<h4 class="date">2026-11-17</h4>
+
+</div>
+
+
+<pre class="r"><code>library(tidyverse)
+library(lubridate)
+library(countrycode)
+library(sf)</code></pre>
+<pre><code>## Linking to GEOS 3.13.0, GDAL 3.8.5, PROJ 9.5.1; sf_use_s2() is TRUE</code></pre>
+<pre class="r"><code>library(rnaturalearth)
+library(plotly)
+library(scales)
+library(shiny)</code></pre>
+<pre><code>## 
+## Attaching package: &#39;shiny&#39;</code></pre>
+<pre><code>## The following object is masked from &#39;package:jsonlite&#39;:
+## 
+##     validate</code></pre>
+<pre><code>## The following objects are masked from &#39;package:DT&#39;:
+## 
+##     dataTableOutput, renderDataTable</code></pre>
+<pre class="r"><code>library(readxl)
+library(DT)
+
+
+knitr::opts_chunk$set(
+  fig.width = 6,
+  fig.asp = .6,
+  out.width = &quot;90%&quot;
+)
+
+theme_set(theme_minimal() + theme(legend.position = &quot;bottom&quot;))
+
+options(
+  ggplot2.continuous.colour = &quot;viridis&quot;,
+  ggplot2.continuous.fill = &quot;viridis&quot;
+)
+
+scale_colour_discrete = scale_colour_viridis_d
+scale_fill_discrete = scale_fill_viridis_d</code></pre>
+<pre class="r"><code>studies = read_rds(&quot;data/studies.rds&quot;)
+countries = read_rds(&quot;data/countries.rds&quot;)
+sponsors = read_rds(&quot;data/sponsors.rds&quot;)
+conditions = read_rds(&quot;data/conditions.rds&quot;)
+browse_conditions = read_rds(&quot;data/browse_conditions.rds&quot;)
+browse_interventions = read_rds(&quot;data/browse_interventions.rds&quot;)
+baseline_counts = read_rds(&quot;data/baseline_counts.rds&quot;)
+eligibilities = read_rds(&quot;data/eligibilities.rds&quot;)
+designs = read_rds(&quot;data/designs.rds&quot;)
+
+trials_df = studies |&gt; 
+  mutate(start_year = lubridate::year(start_date)) |&gt; 
+  distinct(nct_id, .keep_all=TRUE)</code></pre>
+<pre class="r"><code>trials_df = studies |&gt;
+  mutate(start_year = lubridate::year(start_date)) |&gt;
+  distinct(nct_id, .keep_all = TRUE)
+
+# Define analysis period
+years_keep = 2019:2023
+
+selected_studies = trials_df |&gt;
+  filter(start_year %in% years_keep) |&gt;
+  distinct(nct_id)
+
+# Load Sanyu&#39;s prepared data
+trial_cause_df = read_rds(&quot;data/tidy/trial_cause.rds&quot;)
+trial_terms_df = read_rds(&quot;data/tidy/trial_terms.rds&quot;)
+gbd_df = read_rds(&quot;data/tidy/daly.rds&quot;)
+
+# Trials with at least one condition MeSH term
+mesh_ids = trial_terms_df |&gt;
+  semi_join(selected_studies, by = &quot;nct_id&quot;) |&gt;
+  distinct(nct_id)
+
+# Trial-to-GBD disease classifications
+study_disease = trial_cause_df |&gt;
+  semi_join(selected_studies, by = &quot;nct_id&quot;) |&gt;
+  transmute(
+    nct_id,
+    analysis_cause_id,
+    disease_category = analysis_cause
+  ) |&gt;
+  distinct()
+
+# All GBD analysis categories
+disease_categories = gbd_df |&gt;
+  filter(year == 2023) |&gt;
+  distinct(analysis_cause) |&gt;
+  pull(analysis_cause)</code></pre>
+<div id="section-number-of-unique-studies-per-country"
+class="section level1">
+<h1>Number of unique studies per country</h1>
+<pre class="r"><code>studies_by_country = countries |&gt;
+  semi_join(studies, by = &quot;nct_id&quot;) |&gt;
+  group_by(country) |&gt;
+  summarise(
+    n_studies = n_distinct(nct_id),
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  arrange(desc(n_studies))
+
+# View top 20 countries
+studies_by_country |&gt;
+  slice_head(n = 20)</code></pre>
+<pre><code>## # A tibble: 20 × 2
+##    country          n_studies
+##    &lt;chr&gt;                &lt;int&gt;
+##  1 United States       125763
+##  2 China                40792
+##  3 France               24543
+##  4 Canada               21826
+##  5 Turkey (Türkiye)     18551
+##  6 United Kingdom       18414
+##  7 Spain                18264
+##  8 Germany              16811
+##  9 Italy                15167
+## 10 Egypt                13556
+## 11 South Korea          12985
+## 12 Belgium              10077
+## 13 Netherlands           9502
+## 14 Australia             9218
+## 15 Taiwan                8853
+## 16 Poland                8510
+## 17 Brazil                8495
+## 18 Denmark               8009
+## 19 Japan                 6795
+## 20 Israel                6611</code></pre>
+</div>
+<div id="section-countries-with-the-most-registered-clinical-trials"
+class="section level1">
+<h1>Countries With the Most Registered Clinical Trials</h1>
+<pre class="r"><code>studies_by_country |&gt;
+  slice_max(n_studies, n = 20) |&gt;
+  ggplot(aes(
+    x = n_studies,
+    y = reorder(country, n_studies)
+  )) +
+  geom_col(fill = &quot;steelblue&quot;) +
+  scale_x_continuous(labels = scales::comma) +
+  labs(
+    title = &quot;Countries With the Most Registered Clinical Studies&quot;,
+    subtitle = &quot;ClinicalTrials.gov / AACT&quot;,
+    x = &quot;Number of unique registered studies&quot;,
+    y = &quot;Country&quot;
+  ) +
+  theme_minimal()</code></pre>
+<p><img src="Lauren_exploratory_files/figure-html/unnamed-chunk-5-1.png" alt="" width="90%" /></p>
+</div>
+<div id="section-clinical-research-activity-over-time"
+class="section level1">
+<h1>Clinical Research Activity Over Time</h1>
+<pre class="r"><code>studies_by_year = studies |&gt;
+  mutate(year = year(start_date)) |&gt;
+  filter(between(year, 2010, 2025)) |&gt;
+  group_by(year) |&gt;
+  summarize(
+    n_studies = n_distinct(nct_id),
+    .groups = &quot;drop&quot;
+  )
+
+studies_by_year |&gt;
+  ggplot(aes(x = year, y = n_studies)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  scale_x_continuous(breaks = 2010:2025) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = &quot;Clinical Research Activity Over Time&quot;,
+    subtitle = &quot;Registered trials, 2010–2025&quot;,
+    x = &quot;Study start year&quot;,
+    y = &quot;Number of studies&quot;
+  ) +
+  theme_minimal()</code></pre>
+<p><img src="Lauren_exploratory_files/figure-html/unnamed-chunk-6-1.png" alt="" width="90%" /></p>
+</div>
+<div id="section-combine-country-information-with-broad-mesh-categories"
+class="section level1">
+<h1>Combine country information with broad MeSH categories</h1>
+<pre class="r"><code># One row per study-country, 2019–2023
+study_country = countries |&gt;
+  semi_join(selected_studies, by = &quot;nct_id&quot;) |&gt;
+  filter(!is.na(country), country != &quot;&quot;) |&gt;
+  distinct(nct_id, country)
+
+# Only studies with condition MeSH terms
+eligible_studies = study_country |&gt;
+  semi_join(mesh_ids, by = &quot;nct_id&quot;)
+
+# Combine country and disease
+study_country_disease = eligible_studies |&gt;
+  inner_join(
+    study_disease,
+    by = &quot;nct_id&quot;,
+    relationship = &quot;many-to-many&quot;
+  ) |&gt;
+  distinct(nct_id, country, disease_category)
+
+# Country denominators
+country_totals = eligible_studies |&gt;
+  count(country, name = &quot;n_eligible&quot;)
+
+country_classified = study_country_disease |&gt;
+  distinct(nct_id, country) |&gt;
+  count(country, name = &quot;n_classified&quot;)
+
+# Country-disease counts and proportions
+country_disease = study_country_disease |&gt;
+  count(country, disease_category, name = &quot;n_studies&quot;) |&gt;
+  left_join(country_totals, by = &quot;country&quot;) |&gt;
+  left_join(country_classified, by = &quot;country&quot;) |&gt;
+  mutate(
+    pct_studies = 100 * n_studies / n_eligible,
+    pct_classified = 100 * n_studies / n_classified
+  )</code></pre>
+<div id="section-which-diseases-are-studied-most-in-each-country"
+class="section level2">
+<h2>Which diseases are studied most in each country?</h2>
+<pre class="r"><code>top_diseases_by_country = country_disease |&gt;
+  group_by(country) |&gt;
+  slice_max(n_studies, n = 5, with_ties = FALSE) |&gt;
+  arrange(country, desc(n_studies)) |&gt;
+  ungroup()
+
+top_diseases_by_country |&gt;
+  select(country, disease_category, n_studies, pct_studies)</code></pre>
+<pre><code>## # A tibble: 743 × 4
+##    country       disease_category                n_studies pct_studies
+##    &lt;chr&gt;         &lt;chr&gt;                               &lt;int&gt;       &lt;dbl&gt;
+##  1 Afghanistan   Diabetes and kidney diseases            1        25  
+##  2 Afghanistan   Mental disorders                        1        25  
+##  3 Aland Islands Skin and subcutaneous diseases          1       100  
+##  4 Albania       Neoplasms                               2        20  
+##  5 Albania       Other non-communicable diseases         2        20  
+##  6 Albania       Chronic respiratory diseases            1        10  
+##  7 Albania       Diabetes and kidney diseases            1        10  
+##  8 Albania       Neurological disorders                  1        10  
+##  9 Algeria       Diabetes and kidney diseases            4        44.4
+## 10 Algeria       Cardiovascular diseases                 1        11.1
+## # ℹ 733 more rows</code></pre>
+<pre class="r"><code># Top 20 countries by overall number of studies
+top_20_countries = country_totals |&gt;
+  slice_max(n_eligible, n = 20, with_ties = FALSE) |&gt;
+  pull(country)
+
+# Top 10 disease categories globally
+top_10_diseases = study_disease |&gt;
+  semi_join(selected_studies, by = &quot;nct_id&quot;) |&gt;
+  count(disease_category, sort = TRUE) |&gt;
+  slice_head(n = 10) |&gt;
+  pull(disease_category)
+
+# Prepare heatmap
+heatmap_df = country_disease |&gt;
+  filter(
+    country %in% top_20_countries,
+    disease_category %in% top_10_diseases
+  )
+
+# Plot
+heatmap_df |&gt;
+  ggplot(aes(
+    x = disease_category,
+    y = forcats::fct_reorder(country, n_eligible),
+    fill = pct_studies
+  )) +
+  geom_tile(color = &quot;white&quot;) +
+  scale_fill_viridis_c(
+    name = &quot;% of studies&quot;
+  ) +
+  labs(
+    title = &quot;Disease-Specific Clinical Research Across Countries&quot;,
+    subtitle = &quot;Top 20 countries and 10 most common disease categories&quot;,
+    x = &quot;Disease category&quot;,
+    y = &quot;Country&quot;
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1
+    )
+  )</code></pre>
+<p><img src="Lauren_exploratory_files/figure-html/unnamed-chunk-8-1.png" alt="" width="90%" /></p>
+</div>
+</div>
+<div id="section-interactive-map" class="section level1">
+<h1>Interactive map!!!</h1>
+<iframe data-deferred-src="appeeaceeacfab390ec0ed1f79bc009038b/?w=&amp;__subapp__=1" width="100%" height="400" class="shiny-frame shiny-frame-deferred"></iframe>
+</div>
+<div
+id="section-seeing-whether-certain-countries-have-a-greater-research-focus-on-certain-diseases"
+class="section level1">
+<h1>Seeing whether certain countries have a greater research focus on
+certain diseases:</h1>
+<pre class="r"><code># Count studies in each country-disease category
+country_disease_counts = eligible_studies |&gt;
+  inner_join(
+    study_disease,
+    by = &quot;nct_id&quot;,
+    relationship = &quot;many-to-many&quot;
+  ) |&gt;
+  distinct(nct_id, country, disease_category) |&gt;
+  count(
+    country,
+    disease_category,
+    name = &quot;n_category&quot;
+  )
+
+# Include zero counts for absent disease categories
+country_disease_full = tidyr::crossing(
+  country_totals,
+  disease_category = disease_categories
+) |&gt;
+  left_join(
+    country_disease_counts,
+    by = c(&quot;country&quot;, &quot;disease_category&quot;)
+  ) |&gt;
+  mutate(n_category = replace_na(n_category, 0L))
+
+
+# ------------------------------------------------
+# 3. Calculate enrichment compared with
+#    all other country-study records
+# ------------------------------------------------
+
+total_eligible = sum(country_totals$n_eligible)
+
+global_disease_counts = country_disease_full |&gt;
+  group_by(disease_category) |&gt;
+  summarise(
+    global_n = sum(n_category),
+    .groups = &quot;drop&quot;
+  )
+
+enrichment_df = country_disease_full |&gt;
+  left_join(
+    global_disease_counts,
+    by = &quot;disease_category&quot;
+  ) |&gt;
+  mutate(
+    # Country&#39;s percentage
+    pct_country = 100 * n_category / n_eligible,
+
+    # Percentage among other country-study records
+    n_other = total_eligible - n_eligible,
+    disease_other = global_n - n_category,
+    pct_other = 100 * disease_other / n_other,
+
+    # Relative enrichment
+    enrichment = if_else(
+      pct_other &gt; 0,
+      pct_country / pct_other,
+      NA_real_
+    ),
+
+    # Absolute difference
+    pct_point_diff = pct_country - pct_other,
+
+    # Expected number at the comparator percentage
+    expected_n = n_eligible * pct_other / 100
+  )
+
+
+enrichment_df |&gt;
+  filter(
+    country == &quot;Ghana&quot;,
+    disease_category == &quot;eye diseases&quot;
+  ) |&gt;
+  select(
+    country,
+    disease_category,
+    n_eligible,
+    n_category,
+    pct_country,
+    pct_other,
+    enrichment,
+    pct_point_diff,
+    expected_n
+  ) |&gt;
+  print()</code></pre>
+<pre><code>## # A tibble: 0 × 9
+## # ℹ 9 variables: country &lt;chr&gt;, disease_category &lt;chr&gt;, n_eligible &lt;int&gt;,
+## #   n_category &lt;int&gt;, pct_country &lt;dbl&gt;, pct_other &lt;dbl&gt;, enrichment &lt;dbl&gt;,
+## #   pct_point_diff &lt;dbl&gt;, expected_n &lt;dbl&gt;</code></pre>
+<pre class="r"><code>top_enrichments = enrichment_df |&gt;
+  filter(
+    n_eligible &gt;= 100,
+    n_category &gt;= 10,
+    expected_n &gt;= 5,
+    is.finite(enrichment)
+  ) |&gt;
+  arrange(desc(enrichment)) |&gt;
+  select(
+    country,
+    disease_category,
+    n_category,
+    n_eligible,
+    pct_country,
+    pct_other,
+    enrichment,
+    pct_point_diff
+  )
+
+top_enrichments |&gt;
+  slice_head(n = 30)</code></pre>
+<pre><code>## # A tibble: 30 × 8
+##    country          disease_category n_category n_eligible pct_country pct_other
+##    &lt;chr&gt;            &lt;chr&gt;                 &lt;int&gt;      &lt;int&gt;       &lt;dbl&gt;     &lt;dbl&gt;
+##  1 South Africa     HIV/AIDS and se…        109        674       16.2      0.833
+##  2 United States    Substance use d…        754      33669        2.24     0.234
+##  3 South Africa     Respiratory inf…        174        674       25.8      4.89 
+##  4 Uganda           Respiratory inf…         57        218       26.1      4.95 
+##  5 Saudi Arabia     Maternal and ne…         27        414        6.52     1.26 
+##  6 Pakistan         Maternal and ne…        113       1810        6.24     1.21 
+##  7 Philippines      Respiratory inf…         58        246       23.6      4.95 
+##  8 Tanzania         Respiratory inf…         23        104       22.1      4.97 
+##  9 Peru             Chronic respira…         22        215       10.2      2.35 
+## 10 Turkey (Türkiye) Maternal and ne…        304       6343        4.79     1.11 
+## # ℹ 20 more rows
+## # ℹ 2 more variables: enrichment &lt;dbl&gt;, pct_point_diff &lt;dbl&gt;</code></pre>
+<pre class="r"><code>top_enrichments |&gt;
+  group_by(country) |&gt;
+  slice_max(enrichment, n = 1, with_ties = FALSE) |&gt;
+  ungroup() |&gt;
+  arrange(desc(enrichment))</code></pre>
+<pre><code>## # A tibble: 73 × 8
+##    country          disease_category n_category n_eligible pct_country pct_other
+##    &lt;chr&gt;            &lt;chr&gt;                 &lt;int&gt;      &lt;int&gt;       &lt;dbl&gt;     &lt;dbl&gt;
+##  1 South Africa     HIV/AIDS and se…        109        674       16.2      0.833
+##  2 United States    Substance use d…        754      33669        2.24     0.234
+##  3 Uganda           Respiratory inf…         57        218       26.1      4.95 
+##  4 Saudi Arabia     Maternal and ne…         27        414        6.52     1.26 
+##  5 Pakistan         Maternal and ne…        113       1810        6.24     1.21 
+##  6 Philippines      Respiratory inf…         58        246       23.6      4.95 
+##  7 Tanzania         Respiratory inf…         23        104       22.1      4.97 
+##  8 Peru             Chronic respira…         22        215       10.2      2.35 
+##  9 Turkey (Türkiye) Maternal and ne…        304       6343        4.79     1.11 
+## 10 Indonesia        Respiratory inf…         82        435       18.9      4.94 
+## # ℹ 63 more rows
+## # ℹ 2 more variables: enrichment &lt;dbl&gt;, pct_point_diff &lt;dbl&gt;</code></pre>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("section-TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#section-TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
