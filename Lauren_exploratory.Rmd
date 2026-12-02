@@ -10,8 +10,6 @@ runtime: shiny
 library(tidyverse)
 library(lubridate)
 library(countrycode)
-library(sf)
-library(rnaturalearth)
 library(plotly)
 library(scales)
 library(shiny)
@@ -40,26 +38,32 @@ scale_fill_discrete = scale_fill_viridis_d
 ```{r}
 studies = read_rds("data/studies.rds")
 countries = read_rds("data/countries.rds")
-sponsors = read_rds("data/sponsors.rds")
-conditions = read_rds("data/conditions.rds")
-browse_conditions = read_rds("data/browse_conditions.rds")
-browse_interventions = read_rds("data/browse_interventions.rds")
-baseline_counts = read_rds("data/baseline_counts.rds")
-eligibilities = read_rds("data/eligibilities.rds")
-designs = read_rds("data/designs.rds")
-
-trials_df = studies |> 
-  mutate(start_year = lubridate::year(start_date)) |> 
-  distinct(nct_id, .keep_all=TRUE)
-```
-
-```{r}
 trials_df = studies |>
   mutate(start_year = lubridate::year(start_date)) |>
   distinct(nct_id, .keep_all = TRUE)
+```
 
+```{r}
 # Define analysis period
-years_keep = 2019:2023
+years_keep = 2010:2023
+analysis_period_label = paste(
+  min(years_keep),
+  max(years_keep),
+  sep = "–"
+)
+
+study_types = studies |>
+  distinct(study_type) |>
+  filter(!is.na(study_type)) |>
+  pull(study_type)
+
+study_type_label = if (
+  length(study_types) == 1L && study_types == "INTERVENTIONAL"
+) {
+  "interventional studies"
+} else {
+  "registered studies"
+}
 
 selected_studies = trials_df |>
   filter(start_year %in% years_keep) |>
@@ -87,17 +91,16 @@ study_disease = trial_cause_df |>
 
 # All GBD analysis categories
 disease_categories = gbd_df |>
-  filter(year == 2023) |>
+  filter(year %in% years_keep) |>
   distinct(analysis_cause) |>
   pull(analysis_cause)
 ```
-
 
 # Number of unique studies per country
 
 ```{r}
 studies_by_country = countries |>
-  semi_join(studies, by = "nct_id") |>
+  semi_join(selected_studies, by = "nct_id") |>
   group_by(country) |>
   summarise(
     n_studies = n_distinct(nct_id),
@@ -122,8 +125,14 @@ studies_by_country |>
   geom_col(fill = "steelblue") +
   scale_x_continuous(labels = scales::comma) +
   labs(
-    title = "Countries With the Most Registered Clinical Studies",
-    subtitle = "ClinicalTrials.gov / AACT",
+    title = paste(
+      "Countries With the Most Registered",
+      str_to_title(study_type_label)
+    ),
+    subtitle = paste(
+      "ClinicalTrials.gov / AACT; study start years",
+      analysis_period_label
+    ),
     x = "Number of unique registered studies",
     y = "Country"
   ) +
@@ -136,7 +145,7 @@ studies_by_country |>
 ```{r}
 studies_by_year = studies |>
   mutate(year = year(start_date)) |>
-  filter(between(year, 2010, 2025)) |>
+  filter(year %in% years_keep) |>
   group_by(year) |>
   summarize(
     n_studies = n_distinct(nct_id),
@@ -147,11 +156,16 @@ studies_by_year |>
   ggplot(aes(x = year, y = n_studies)) +
   geom_line(linewidth = 1) +
   geom_point(size = 2) +
-  scale_x_continuous(breaks = 2010:2025) +
+  scale_x_continuous(breaks = years_keep) +
   scale_y_continuous(labels = scales::comma) +
   labs(
     title = "Clinical Research Activity Over Time",
-    subtitle = "Registered trials, 2010–2025",
+    subtitle = paste(
+      "Registered",
+      study_type_label,
+      "by study start year,",
+      analysis_period_label
+    ),
     x = "Study start year",
     y = "Number of studies"
   ) +
@@ -163,7 +177,7 @@ studies_by_year |>
 
 ```{r}
 
-# One row per study-country, 2019–2023
+# One row per study-country in the selected analysis period
 study_country = countries |>
   semi_join(selected_studies, by = "nct_id") |>
   filter(!is.na(country), country != "") |>
@@ -248,7 +262,10 @@ heatmap_df |>
   ) +
   labs(
     title = "Disease-Specific Clinical Research Across Countries",
-    subtitle = "Top 20 countries and 10 most common disease categories",
+    subtitle = paste(
+      "Top 20 countries and 10 most common disease categories;",
+      analysis_period_label
+    ),
     x = "Disease category",
     y = "Country"
   ) +
@@ -289,7 +306,33 @@ country_counts = study_country_map |>
     .groups = "drop"
   )
 
-# Map data: annual studies per million residents
+# Extract 2023 population estimates
+source("source/read_daly.R")
+
+population_raw = read_daly(2023) |>
+  transmute(
+    country_iso3 = iso3,
+    pop_thousands
+  ) |>
+  filter(
+    !is.na(country_iso3),
+    !is.na(pop_thousands),
+    pop_thousands > 0
+  )
+
+population_check = population_raw |>
+  group_by(country_iso3) |>
+  summarise(
+    n_population_estimates = n_distinct(pop_thousands),
+    .groups = "drop"
+  )
+
+stopifnot(all(population_check$n_population_estimates == 1L))
+
+population_df = population_raw |>
+  distinct(country_iso3, .keep_all = TRUE)
+
+# Map data: total studies and average annual studies per million residents
 map_df = country_counts |>
   mutate(
     country_name = countrycode(
@@ -297,6 +340,11 @@ map_df = country_counts |>
       "iso3c",
       "country.name"
     )
+  ) |>
+  left_join(population_df, by = "country_iso3") |>
+  mutate(
+    annual_studies_per_million = n_studies * 1000 /
+      (pop_thousands * length(years_keep))
   )
 
 # Broad disease classifications
@@ -333,19 +381,38 @@ country_diseases = study_country_mesh |>
     pct_studies = 100 * n_category / n_eligible
   )
 
+study_country_disease_map = study_country_mesh |>
+  inner_join(
+    study_diseases,
+    by = "nct_id",
+    relationship = "many-to-many"
+  ) |>
+  distinct(nct_id, country_iso3, disease_category)
+
 # =====================================================
 # 2. USER INTERFACE
 # =====================================================
 
-ui = fluidPage(
-
-  titlePanel("Global Clinical Research Explorer"),
+ui_distribution = tabPanel(
+  title = "Research Distribution",
+  value = "distribution",
 
   fluidRow(
 
     column(
       7,
-      h4("Registered interventional trials, 2019–2023"),
+      h4(textOutput("distribution_map_title")),
+      radioButtons(
+        inputId = "distribution_measure",
+        label = "Map measure:",
+        choices = c(
+          "Total registered studies" = "total",
+          "Average annual registered studies per million residents" =
+            "density"
+        ),
+        selected = "density",
+        inline = TRUE
+      ),
       plotlyOutput("world_map", height = "600px")
     ),
 
@@ -366,10 +433,12 @@ ui = fluidPage(
       DTOutput("studies_table"),
       br(),
       p(
-        "Dates describe the overall registered study,",
-        "not necessarily its activities within the",
-        "selected country. Completion dates may be",
-        "actual or estimated."
+        paste(
+          "Dates describe the overall registered study, not necessarily",
+          "its activities within the selected country. Studies started",
+          "during", analysis_period_label, "are included. Completion dates",
+          "may be actual or estimated."
+        )
       )
     )
   )
@@ -381,7 +450,7 @@ ui = fluidPage(
 # 3. SERVER
 # =====================================================
 
-server = function(input, output, session) {
+server_distribution = function(input, output, session) {
 
   # Default to USA, if available
   default_country = if (
@@ -395,6 +464,33 @@ server = function(input, output, session) {
   selected_country = reactiveVal(default_country)
   selected_disease = reactiveVal(NULL)
 
+  distribution_map_data = reactive({
+    if (identical(input$distribution_measure, "density")) {
+      map_df |>
+        filter(!is.na(annual_studies_per_million))
+    } else {
+      map_df
+    }
+  })
+
+  output$distribution_map_title = renderText({
+    if (identical(input$distribution_measure, "density")) {
+      paste(
+        "Average annual registered",
+        study_type_label,
+        "per million residents,",
+        analysis_period_label
+      )
+    } else {
+      paste(
+        "Total registered",
+        study_type_label,
+        ",",
+        analysis_period_label
+      )
+    }
+  })
+
 
   # ---------------------------------------------------
   # A. INTERACTIVE WORLD MAP
@@ -402,21 +498,53 @@ server = function(input, output, session) {
 
   output$world_map = renderPlotly({
 
+    density_selected = identical(
+      input$distribution_measure,
+      "density"
+    )
+
+    d = distribution_map_data() |>
+      mutate(
+        map_value = if (density_selected) {
+          annual_studies_per_million
+        } else {
+          n_studies
+        },
+        hover_text = if (density_selected) {
+          paste0(
+            country_name,
+            "<br>Total registered studies: ", scales::comma(n_studies),
+            "<br>Average annual studies per million residents: ",
+            round(annual_studies_per_million, 2)
+          )
+        } else {
+          paste0(
+            country_name,
+            "<br>Total registered studies: ", scales::comma(n_studies)
+          )
+        }
+      )
+
+    map_legend = if (density_selected) {
+      "Average annual studies per million"
+    } else {
+      "Total registered studies"
+    }
+
     p = plot_ly(
-      data = map_df,
+      data = d,
       type = "choropleth",
       locations = ~country_iso3,
       locationmode = "ISO-3",
-      z = ~n_studies,
+      z = ~map_value,
       key = ~country_iso3,
-      source = "world",
-      text = ~paste0(
-        country_name,
-        "<br>Registered trials: ",
-        scales::comma(n_studies)
-      ),
+      source = "distribution_world",
+      text = ~hover_text,
       hoverinfo = "text",
-      colorscale = "Viridis"
+      colorscale = "Viridis",
+      colorbar = list(
+        title = map_legend
+      )
     ) |>
       layout(
         geo = list(
@@ -434,13 +562,15 @@ server = function(input, output, session) {
   observeEvent(
     event_data(
       "plotly_click",
-      source = "world",
+      source = "distribution_world",
       priority = "event"
     ),
     {
+      req(input$main_tab == "distribution")
+
       clicked = event_data(
         "plotly_click",
-        source = "world"
+        source = "distribution_world"
       )
 
       req(nrow(clicked) > 0)
@@ -455,7 +585,7 @@ server = function(input, output, session) {
 
       req(
         !is.null(code),
-        code %in% map_df$country_iso3
+        code %in% distribution_map_data()$country_iso3
       )
 
       selected_country(code)
@@ -482,7 +612,10 @@ server = function(input, output, session) {
       "country.name"
     )
 
-    paste("Disease research profile:", country_name)
+    paste(
+      "Disease research profile:", country_name,
+      "—", analysis_period_label
+    )
   })
 
 
@@ -511,7 +644,7 @@ server = function(input, output, session) {
       x = ~pct_studies,
       y = ~disease_label,
       key = ~disease_category,
-      source = "disease",
+      source = "distribution_disease",
       type = "bar",
       orientation = "h",
       text = ~paste0(
@@ -524,7 +657,10 @@ server = function(input, output, session) {
     ) |>
       layout(
         xaxis = list(
-          title = "% of MeSH-indexed intervational trials",
+          title = paste(
+            "% of MeSH-indexed",
+            study_type_label
+          ),
           range = c(0, 100)
         ),
         yaxis = list(
@@ -542,13 +678,15 @@ server = function(input, output, session) {
   observeEvent(
     event_data(
       "plotly_click",
-      source = "disease",
+      source = "distribution_disease",
       priority = "event"
     ),
     {
+      req(input$main_tab == "distribution")
+
       clicked = event_data(
         "plotly_click",
-        source = "disease"
+        source = "distribution_disease"
       )
 
       req(nrow(clicked) > 0)
@@ -584,15 +722,9 @@ server = function(input, output, session) {
 
     req(selected_country(), selected_disease())
 
-    matching_ids = study_country_map |>
+    matching_ids = study_country_disease_map |>
       filter(country_iso3 == selected_country()) |>
-      semi_join(
-        study_diseases |>
-          filter(
-            disease_category == selected_disease()
-          ),
-        by = "nct_id"
-      ) |>
+      filter(disease_category == selected_disease()) |>
       distinct(nct_id)
 
     matching_ids |>
@@ -635,9 +767,10 @@ server = function(input, output, session) {
   output$studies_heading = renderText({
 
     if (is.null(selected_disease())) {
-      return(
-        "Click a disease category to view individual studies"
-      )
+      return(paste(
+        "Click a disease category to view individual studies started during",
+        analysis_period_label
+      ))
     }
 
     country_name = countrycode(
@@ -650,7 +783,7 @@ server = function(input, output, session) {
       "Studies in ", country_name,
       " — ", selected_disease(),
       " (", scales::comma(nrow(study_details())),
-      " studies)"
+      " studies; ", analysis_period_label, ")"
     )
   })
 
@@ -703,12 +836,6 @@ server = function(input, output, session) {
 }
 
 
-# =====================================================
-# 4. LAUNCH APP
-# =====================================================
-
-shinyApp(ui = ui, server = server)
-
 ```
 
 
@@ -717,13 +844,7 @@ shinyApp(ui = ui, server = server)
 ```{r}
 
 # Count studies in each country-disease category
-country_disease_counts = eligible_studies |>
-  inner_join(
-    study_disease,
-    by = "nct_id",
-    relationship = "many-to-many"
-  ) |>
-  distinct(nct_id, country, disease_category) |>
+country_disease_counts = study_country_disease |>
   count(
     country,
     disease_category,
@@ -832,4 +953,511 @@ top_enrichments |>
   arrange(desc(enrichment))
 ```
 
+```{r enrichmentexplorer, echo=FALSE, message=FALSE, warning=FALSE}
 
+# =====================================================
+# 1. PREPARE ENRICHMENT MAP DATA
+# =====================================================
+
+enrichment_map_df = enrichment_df |>
+  mutate(
+    country_iso3 = countrycode(
+      country, "country.name", "iso3c"
+    )
+  ) |>
+  filter(
+    !is.na(country_iso3),
+    !is.na(disease_category),
+    n_eligible >= 100,
+    expected_n >= 5,
+    is.finite(enrichment),
+    enrichment >= 0
+  ) |>
+  mutate(
+    # Log2 transformation centers the color scale at 1
+    # Cap displayed values between 0.25 and 4
+    log2_enrichment = log2(
+      pmin(pmax(enrichment, 0.25), 4)
+    ),
+
+    hover_text = paste0(
+      "<b>", country, "</b>",
+      "<br>", disease_category,
+      "<br><br>Observed studies: ",
+      scales::comma(n_category),
+      "<br>Expected studies: ",
+      round(expected_n, 1),
+      "<br>Eligible studies: ",
+      scales::comma(n_eligible),
+      "<br><br>Country research percentage: ",
+      round(pct_country, 2), "%",
+      "<br>Other countries: ",
+      round(pct_other, 2), "%",
+      "<br>Percentage point difference: ",
+      round(pct_point_diff, 2),
+      "<br><b>Enrichment ratio: ",
+      round(enrichment, 2), "x</b>",
+      "<br><br>Click to explore this country"
+    )
+  )
+
+enrichment_choices = enrichment_map_df |>
+  distinct(disease_category) |>
+  arrange(disease_category) |>
+  pull(disease_category)
+
+
+# =====================================================
+# 2. USER INTERFACE
+# =====================================================
+
+ui_enrichment = tabPanel(
+  title = "Research Enrichment",
+  value = "enrichment",
+
+  p(
+    paste(
+      "Explore whether countries conduct disproportionately more or less",
+      "research on particular diseases among", study_type_label,
+      "started during", analysis_period_label,
+      "compared with all other countries."
+    )
+  ),
+
+  selectInput(
+    inputId = "selected_category",
+    label = "Select a disease category:",
+    choices = enrichment_choices,
+    selected = if ("eye diseases" %in% enrichment_choices) {
+      "eye diseases"
+    } else {
+      enrichment_choices[1]
+    },
+    width = "100%"
+  ),
+
+  fluidRow(
+
+    column(
+      12,
+      plotlyOutput(
+        "enrichment_map",
+        height = "550px"
+      )
+    )
+
+  ),
+
+  p(
+    tags$b("Interpretation: "),
+    "Red indicates higher relative research concentration;
+    blue indicates lower relative research concentration;
+    white indicates comparable research concentration.
+    Gray indicates unavailable or insufficient data."
+  ),
+
+  p(
+    paste(
+      "Countries must have at least 100 eligible studies and at least",
+      "5 expected studies for the selected disease category to be displayed.",
+      "Analysis period:", analysis_period_label
+    )
+  ),
+
+  hr(),
+
+  fluidRow(
+
+    column(
+      12,
+      h4(textOutput("enrichment_country_title")),
+      plotlyOutput(
+        "country_enrichment_plot",
+        height = "450px"
+      )
+    )
+
+  ),
+
+  hr(),
+
+  fluidRow(
+
+    column(
+      12,
+      h4(paste(
+        "Country-specific research enrichment —",
+        analysis_period_label
+      )),
+      DTOutput("enrichment_table")
+    )
+
+  )
+
+)
+
+
+# =====================================================
+# 3. SERVER
+# =====================================================
+
+server_enrichment = function(input, output, session) {
+
+  # Default selected country
+  default_country = if (
+    "USA" %in% enrichment_map_df$country_iso3
+  ) {
+    "USA"
+  } else {
+    enrichment_map_df$country_iso3[1]
+  }
+
+  selected_enrichment_country = reactiveVal(
+    default_country
+  )
+
+
+  # ---------------------------------------------------
+  # A. INTERACTIVE ENRICHMENT MAP
+  # ---------------------------------------------------
+
+  output$enrichment_map = renderPlotly({
+
+    req(input$selected_category)
+
+    d = enrichment_map_df |>
+      filter(
+        disease_category == input$selected_category
+      )
+
+    validate(
+      need(
+        nrow(d) > 0,
+        "Insufficient data for this disease category."
+      )
+    )
+
+    p = plot_ly(
+      data = d,
+      type = "choropleth",
+      locations = ~country_iso3,
+      locationmode = "ISO-3",
+      z = ~log2_enrichment,
+      key = ~country_iso3,
+      source = "enrichment_world",
+      text = ~hover_text,
+      hoverinfo = "text",
+
+      zmin = -2,
+      zmax = 2,
+
+      colorscale = list(
+        list(0, "#2166AC"),
+        list(0.25, "#67A9CF"),
+        list(0.5, "#F7F7F7"),
+        list(0.75, "#EF8A62"),
+        list(1, "#B2182B")
+      ),
+
+      marker = list(
+        line = list(
+          color = "white",
+          width = 0.4
+        )
+      ),
+
+      colorbar = list(
+        title = list(
+          text = "Enrichment"
+        ),
+        tickvals = c(-2, -1, 0, 1, 2),
+        ticktext = c(
+          "\u2264 0.25x",
+          "0.5x",
+          "1x",
+          "2x",
+          "\u2265 4x"
+        ),
+        len = 0.75
+      )
+
+    ) |>
+      layout(
+        title = list(
+          text = paste(
+            "Research enrichment:",
+            str_to_sentence(input$selected_category),
+            "—", analysis_period_label
+          )
+        ),
+
+        geo = list(
+          showframe = FALSE,
+          showcoastlines = FALSE,
+          showland = TRUE,
+          landcolor = "#D9D9D9",
+          showcountries = TRUE,
+          countrycolor = "white",
+          projection = list(
+            type = "natural earth"
+          )
+        ),
+
+        margin = list(
+          l = 0,
+          r = 0,
+          t = 50,
+          b = 0
+        )
+      )
+
+    event_register(p, "plotly_click")
+
+  })
+
+
+  # ---------------------------------------------------
+  # B. DETECT COUNTRY CLICKS
+  # ---------------------------------------------------
+
+  observeEvent(
+
+    event_data(
+      "plotly_click",
+      source = "enrichment_world",
+      priority = "event"
+    ),
+
+    {
+
+      req(input$main_tab == "enrichment")
+
+      clicked = event_data(
+        "plotly_click",
+        source = "enrichment_world"
+      )
+
+      req(
+        !is.null(clicked),
+        nrow(clicked) > 0
+      )
+
+      code = if ("location" %in% names(clicked)) {
+        as.character(clicked$location[1])
+      } else if ("key" %in% names(clicked)) {
+        as.character(clicked$key[1])
+      } else {
+        NULL
+      }
+
+      req(
+        !is.null(code),
+        code %in% enrichment_map_df$country_iso3
+      )
+
+      selected_enrichment_country(code)
+
+    }
+
+  )
+
+
+  # ---------------------------------------------------
+  # C. SELECTED COUNTRY HEADING
+  # ---------------------------------------------------
+
+  output$enrichment_country_title = renderText({
+
+    country_name = countrycode(
+      selected_enrichment_country(),
+      "iso3c",
+      "country.name"
+    )
+
+    paste(
+      "Most enriched disease categories:",
+      country_name,
+      "—", analysis_period_label
+    )
+
+  })
+
+
+  # ---------------------------------------------------
+  # D. COUNTRY-SPECIFIC ENRICHMENT DATA
+  # ---------------------------------------------------
+
+  selected_country_enrichment = reactive({
+
+    enrichment_map_df |>
+      filter(
+        country_iso3 == selected_enrichment_country()
+      ) |>
+      arrange(desc(enrichment))
+
+  })
+
+
+  # ---------------------------------------------------
+  # E. MOST ENRICHED DISEASE CATEGORIES
+  # ---------------------------------------------------
+
+  output$country_enrichment_plot = renderPlotly({
+
+    d = selected_country_enrichment() |>
+      filter(
+        n_category >= 10,
+        enrichment > 1
+      ) |>
+      slice_max(
+        enrichment,
+        n = 10,
+        with_ties = FALSE
+      ) |>
+      arrange(enrichment) |>
+      mutate(
+
+        disease_label = factor(
+          disease_category,
+          levels = disease_category
+        ),
+
+        bar_hover = paste0(
+          "<b>", disease_category, "</b>",
+          "<br>Enrichment: ",
+          round(enrichment, 2), "x",
+          "<br>Observed studies: ",
+          scales::comma(n_category),
+          "<br>Expected studies: ",
+          round(expected_n, 1),
+          "<br>Country percentage: ",
+          round(pct_country, 2), "%",
+          "<br>Other countries: ",
+          round(pct_other, 2), "%"
+        )
+
+      )
+
+    validate(
+      need(
+        nrow(d) > 0,
+        "No enriched categories meet the minimum study count."
+      )
+    )
+
+    plot_ly(
+      data = d,
+      x = ~enrichment,
+      y = ~disease_label,
+      type = "bar",
+      orientation = "h",
+      text = ~bar_hover,
+      hoverinfo = "text",
+      marker = list(
+        color = "#B2182B"
+      )
+    ) |>
+      layout(
+
+        xaxis = list(
+          title = "Research enrichment ratio",
+          rangemode = "tozero"
+        ),
+
+        yaxis = list(
+          title = "",
+          automargin = TRUE
+        ),
+
+        shapes = list(
+          list(
+            type = "line",
+            x0 = 1,
+            x1 = 1,
+            y0 = 0,
+            y1 = 1,
+            xref = "x",
+            yref = "paper",
+            line = list(
+              color = "black",
+              dash = "dash",
+              width = 1
+            )
+          )
+        ),
+
+        margin = list(
+          l = 250,
+          r = 30,
+          t = 20,
+          b = 60
+        )
+
+      )
+
+  })
+
+
+  # ---------------------------------------------------
+  # F. SEARCHABLE COUNTRY ENRICHMENT TABLE
+  # ---------------------------------------------------
+
+  output$enrichment_table = DT::renderDT({
+
+    d = selected_country_enrichment() |>
+      transmute(
+        `Disease category` = disease_category,
+        `Observed studies` = n_category,
+        `Expected studies` = round(expected_n, 1),
+        `Eligible studies` = n_eligible,
+        `Country (%)` = round(pct_country, 2),
+        `Other countries (%)` = round(pct_other, 2),
+        `Enrichment ratio` = round(enrichment, 2),
+        `Percentage point difference` = round(
+          pct_point_diff, 2
+        )
+      )
+
+    DT::datatable(
+      d,
+      rownames = FALSE,
+      filter = "top",
+      options = list(
+        pageLength = 10,
+        lengthMenu = c(10, 25, 50),
+        scrollX = TRUE,
+        order = list(list(6, "desc"))
+      )
+    )
+
+  }, server = TRUE)
+
+}
+
+
+# =====================================================
+# 4. LAUNCH COMBINED APP
+# =====================================================
+
+ui = navbarPage(
+  title = paste(
+    "Global Clinical Research Explorer —",
+    analysis_period_label
+  ),
+  id = "main_tab",
+  ui_distribution,
+  ui_enrichment
+)
+
+server = function(input, output, session) {
+  server_distribution(input, output, session)
+  server_enrichment(input, output, session)
+}
+
+shiny::shinyApp(
+  ui = ui,
+  server = server,
+  options = list(height = 1600)
+)
+
+```
