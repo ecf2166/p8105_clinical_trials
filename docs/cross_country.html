@@ -329,58 +329,51 @@ div.tocify {
 
 
 
-<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
-  <div class="container">
-    <div class="navbar-header">
-      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-      </button>
-      <a class="navbar-brand" href="index.html">Global Clinical Trial Landscape</a>
-    </div>
-    <div id="navbar" class="navbar-collapse collapse">
-      <ul class="nav navbar-nav">
-        <li>
-  <a href="index.html">Home</a>
-</li>
-<li>
-  <a href="explorer/index.html">Explore the map</a>
-</li>
-<li>
-  <a href="project_proposal.html">Proposal</a>
-</li>
-<li>
-  <a href="report.html">Report</a>
-</li>
-<li class="dropdown">
-  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Analyses
-     
-    <span class="caret"></span>
-  </a>
-  <ul class="dropdown-menu" role="menu">
-    <li>
-      <a href="global_overview.html">Global Research Overview</a>
-    </li>
-    <li>
-      <a href="mismatch.html">Within-Country Mismatch</a>
-    </li>
-    <li>
-      <a href="cross_country.html">Cross-Country Alignment</a>
-    </li>
-    <li>
-      <a href="world_bank.html">World Bank Analysis</a>
-    </li>
-  </ul>
-</li>
-      </ul>
-      <ul class="nav navbar-nav navbar-right">
-        
-      </ul>
-    </div><!--/.nav-collapse -->
-  </div><!--/.container -->
-</div><!--/.navbar -->
+<header class="project-header">
+  <div class="project-nav-inner">
+    <a class="project-title" href="index.html">Global Clinical Trial Landscape</a>
+    <nav class="project-links" aria-label="Main navigation">
+      <a href="index.html">Project home</a>
+      <a href="explorer/index.html">Global alignment</a>
+      <a href="explorer/activity.html">Trial activity</a>
+      <a href="explorer/priorities.html">Country priorities</a>
+      <details><summary>Full analyses</summary><div>
+        <a href="global_overview.html">Global research overview</a>
+        <a href="mismatch.html">Within-country mismatch</a>
+        <a href="cross_country.html">Cross-country alignment</a>
+        <a href="world_bank.html">World Bank analysis</a>
+      </div></details>
+      <details><summary>Map sections</summary><div>
+        <a href="explorer/index.html#countries">Countries</a>
+        <a href="explorer/index.html#income">Income groups</a>
+        <a href="explorer/index.html#methods">Methods</a>
+      </div></details>
+      <a href="report.html">Report</a>
+      <a href="project_proposal.html">Proposal</a>
+    </nav>
+  </div>
+</header>
+<script>
+(function () {
+  var header = document.querySelector('.project-header');
+  // R Markdown inserts its navbar inside the report's content column.
+  if (header.parentElement !== document.body) document.body.prepend(header);
+  var current = location.pathname.replace(/\/$/, '/index.html');
+  header.querySelectorAll('nav a').forEach(function (link) {
+    if (!link.hash && link.pathname === current) link.setAttribute('aria-current', 'page');
+  });
+  function closeMenus(event) {
+    header.querySelectorAll('details[open]').forEach(function (menu) {
+      if (event.key === 'Escape') menu.querySelector('summary').focus();
+      if (event.key === 'Escape' || !menu.contains(event.target) || event.target.closest('a')) menu.open = false;
+    });
+  }
+  document.addEventListener('click', closeMenus);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closeMenus(event);
+  });
+})();
+</script>
 
 <div id="header">
 

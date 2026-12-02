@@ -32,3 +32,24 @@ nav details > div { position: absolute; z-index: 20; min-width: 215px; padding: 
 nav details a { display: block; padding: .3rem; }
 .nav { flex-wrap: wrap; gap: .75rem; }
 @media(max-width:760px){ nav details > div { right:0; } }
+
+/* Use explicit pixel sizes because Bootstrap and the explorer have different root font sizes. */
+body:has(.project-header) { padding-top: 0 !important; }
+.project-header { position: relative; z-index: 50; background: var(--atlas-tint); border-bottom: 1px solid var(--atlas-line); }
+.project-nav-inner { box-sizing: border-box; width: 100%; max-width: 1220px; margin: auto; padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; }
+.project-header .project-title { color: var(--atlas-ink); font: 22px/1.25 Georgia, serif; text-decoration: none; }
+.project-links { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 12px; }
+.project-links a, .project-links summary { display: block; padding: 4px 0; cursor: pointer; color: var(--atlas-ink);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-decoration: none; }
+.project-links summary { display: list-item; }
+.project-links a:hover, .project-links summary:hover, .project-links a[aria-current="page"] { color: var(--atlas-accent); text-decoration: underline; }
+.project-links details { position: relative; }
+.project-links details > div { position: absolute; z-index: 2; left: 0; right: auto; min-width: 210px; padding: 8px 12px;
+  background: white; border: 1px solid var(--atlas-line); border-radius: 6px; }
+@media (max-width: 760px) {
+  .project-nav-inner { padding: 10px 14px; }
+  .project-links { position: relative; }
+  .project-links details { position: static; }
+  .project-links details > div { left: 0; right: 0; }
+}

@@ -3,7 +3,51 @@
 <title>Where do trials take place? · Global Clinical Trial Landscape</title><link rel="stylesheet" href="style.css">
 <script defer src="assets/team-data.js"></script><script defer src="team.js"></script><link rel="stylesheet" href="../atlas-theme.css"></head>
 <body><a class="skip" href="#analysis">Skip to analysis</a>
-<header><div class="wrap nav"><a class="brand" href="index.html"><i class="globe" aria-hidden="true"></i>Global Clinical Trial Landscape</a><nav aria-label="Main"><a href="../index.html">Project home</a><a href="index.html#explore">Global alignment</a><a href="activity.html" aria-current="page">Trial activity</a><a href="priorities.html">Country priorities</a><a href="index.html#countries">Countries</a><a href="index.html#income">Income groups</a><a href="index.html#methods">Methods</a><details><summary>Full analyses</summary><div><a href="../global_overview.html">Global research overview</a><a href="../mismatch.html">Within-country mismatch</a><a href="../cross_country.html">Cross-country alignment</a><a href="../world_bank.html">World Bank analysis</a></div></details><a href="../report.html">Report</a><a href="../project_proposal.html">Proposal</a></nav></div></header>
+<header class="project-header">
+  <div class="project-nav-inner">
+    <a class="project-title" href="../index.html">Global Clinical Trial Landscape</a>
+    <nav class="project-links" aria-label="Main navigation">
+      <a href="../index.html">Project home</a>
+      <a href="index.html">Global alignment</a>
+      <a href="activity.html">Trial activity</a>
+      <a href="priorities.html">Country priorities</a>
+      <details><summary>Full analyses</summary><div>
+        <a href="../global_overview.html">Global research overview</a>
+        <a href="../mismatch.html">Within-country mismatch</a>
+        <a href="../cross_country.html">Cross-country alignment</a>
+        <a href="../world_bank.html">World Bank analysis</a>
+      </div></details>
+      <details><summary>Map sections</summary><div>
+        <a href="index.html#countries">Countries</a>
+        <a href="index.html#income">Income groups</a>
+        <a href="index.html#methods">Methods</a>
+      </div></details>
+      <a href="../report.html">Report</a>
+      <a href="../project_proposal.html">Proposal</a>
+    </nav>
+  </div>
+</header>
+<script>
+(function () {
+  var header = document.querySelector('.project-header');
+  // R Markdown inserts its navbar inside the report's content column.
+  if (header.parentElement !== document.body) document.body.prepend(header);
+  var current = location.pathname.replace(/\/$/, '/index.html');
+  header.querySelectorAll('nav a').forEach(function (link) {
+    if (!link.hash && link.pathname === current) link.setAttribute('aria-current', 'page');
+  });
+  function closeMenus(event) {
+    header.querySelectorAll('details[open]').forEach(function (menu) {
+      if (event.key === 'Escape') menu.querySelector('summary').focus();
+      if (event.key === 'Escape' || !menu.contains(event.target) || event.target.closest('a')) menu.open = false;
+    });
+  }
+  document.addEventListener('click', closeMenus);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closeMenus(event);
+  });
+})();
+</script>
 <main id="analysis" class="wrap"><div class="intro"><div><p class="overline">Trial activity · Lauren Littig</p><h1>Where do trials take place?</h1></div><p class="dek">Follow registered interventional studies by start year, then explore where the studies took place and which conditions they covered.</p></div><p class="full-analysis"><a href="../global_overview.html">See Lauren’s heatmap, interactive world map, and individual study records</a></p><noscript>Enable JavaScript to view these results.</noscript>
 <section><h2>Study starts by year</h2><p id="start-story"></p><div id="annual-chart" class="annual-chart"></div><p class="note">Year of study start in the AACT extract. A multinational study contributes once to this chart.</p></section>
 <section><h2>Countries with the most studies</h2><p>These ten locations participated in the most distinct studies starting in 2019–2023. Each participating location receives one count per study.</p><div id="leaders" class="rank-list"></div></section>

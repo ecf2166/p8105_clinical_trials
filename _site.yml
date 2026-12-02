@@ -1,26 +1,6 @@
 name: "clinical-trials"
 output_dir: "docs"
-navbar:
-  title: "Global Clinical Trial Landscape"
-  left:
-    - text: "Home"
-      href: index.html
-    - text: "Explore the map"
-      href: explorer/index.html
-    - text: "Proposal"
-      href: project_proposal.html
-    - text: "Report"
-      href: report.html
-    - text: "Analyses"
-      menu:
-        - text: "Global Research Overview"
-          href: global_overview.html
-        - text: "Within-Country Mismatch"
-          href: mismatch.html
-        - text: "Cross-Country Alignment"
-          href: cross_country.html
-        - text: "World Bank Analysis"
-          href: world_bank.html
+# Shared navigation is defined in _navbar.html.
 output:
   html_document:
     theme: flatly
