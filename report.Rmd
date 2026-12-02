@@ -29,7 +29,10 @@ Clinical trials are essential to advancing medical knowledge and developing new 
 
 ## Initial Questions
 
-Our primary research questions are:
+Our primary research question is:
+What does the global landscape of clinical research look like?
+
+To answer this question, we developed multiple sub-questions:
 
 1. How is registered clinical trial activity distributed geographically, and how has this changed over time?
 2. Do the diseases studied in a given country reflect that country's own disease burden?
