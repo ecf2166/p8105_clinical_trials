@@ -19,15 +19,15 @@ library(scales)
 
 ---
 
-Clinical trials are essential to advancing medical knowledge, yet the distribution of registered research across countries may not reflect where the greatest health needs lie. This project uses data from [ClinicalTrials.gov (AACT)](https://aact.ctti-clinicaltrials.org/snapshots) and [WHO Global Health Estimates (DALYs)](https://www.who.int/data/gho/data/themes/mortality-and-global-health-estimates/global-health-estimates-leading-causes-of-dalys) to examine whether research activity aligns with disease burden across countries and disease categories.
+Clinical trials are essential to advancing medical knowledge, yet the distribution of registered research across countries may not reflect where the greatest health needs lie. This project uses data from [ClinicalTrials.gov (AACT)](https://aact.ctti-clinicaltrials.org/snapshots) and [IHME Global Burden of Disease 2023 (DALYs)](https://www.healthdata.org/research-analysis/gbd) to examine whether research activity aligns with disease burden across countries and disease categories.
 
-Use the navbar above to explore the proposal, full report, and individual analyses.
+[**Explore the interactive map**](explorer/index.html) to choose a disease and compare two countries. Start with [Nigeria and Kenya for neglected tropical diseases and malaria](explorer/index.html?country=NGA&compare=KEN). Read the [group report](report.html) for the analyses or visit the [project repository](https://github.com/ecf2166/p8105_clinical_trials) for the code.
 
 ---
 
 ## Registered Clinical Trials Worldwide
 
-The map below shows the number of registered interventional trials on ClinicalTrials.gov by country across the full AACT extract. Click a country for details.
+The map below shows the number of registered interventional trials on ClinicalTrials.gov by country across the full AACT extract. Hover over a country for its study count. Open [Lauren’s country explorer](global_overview.html#interactive-country-explorer) to select a country and investigate its disease profile.
 
 ```{r overview-map}
 countries  <- read_rds("data/countries.rds")
@@ -91,5 +91,5 @@ plot_ly(
 ## Data Sources
 
 - **AACT** — Aggregate Analysis of ClinicalTrials.gov; interventional trials with at least one listed country
-- **IHME GBD** — WHO/IHME Global Burden of Disease disability-adjusted life years (DALYs) by country and cause, 2010–2023
-- **World Bank** — Country income classifications and development indicators *(forthcoming)*
+- **IHME GBD** — IHME Global Burden of Disease 2023 disability-adjusted life years (DALYs) by country and cause, 2010–2023
+- **World Bank** — FY2024 income classifications for the [income comparison](explorer/index.html#income). Additional development indicators are planned.

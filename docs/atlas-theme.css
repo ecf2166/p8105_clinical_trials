@@ -1,0 +1,34 @@
+/* Shared colours and type for the narrative pages and the interactive atlas. */
+:root {
+  --atlas-paper: #f6faf5;
+  --atlas-tint: #eaf3eb;
+  --atlas-ink: #17312f;
+  --atlas-accent: #076960;
+  --atlas-line: #ceddd2;
+}
+body { background: var(--atlas-paper); color: var(--atlas-ink); }
+body, .navbar { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+.main-container { font-size: 16px; line-height: 1.6; }
+.main-container h1, .main-container h2, .main-container h3, .navbar-brand {
+  font-family: Georgia, "Times New Roman", serif; color: var(--atlas-ink); }
+.main-container h1.title { font-size: clamp(2.3rem, 4.3vw, 5rem); line-height: 1.08; margin: .65em 0; }
+.main-container h2 { margin-top: 1.25em; }
+.main-container a { color: var(--atlas-accent); }
+.navbar-default, body > header { background: var(--atlas-tint); border-bottom: 1px solid var(--atlas-line); }
+.navbar-default .navbar-brand, .navbar-default .navbar-nav > li > a { color: var(--atlas-ink); }
+.navbar-default .navbar-brand:hover, .navbar-default .navbar-nav > li > a:hover,
+.navbar-default .navbar-nav > li > a:focus, .navbar-default .navbar-nav > .active > a,
+.navbar-default .navbar-nav > .open > a, .navbar-default .navbar-nav > .open > a:focus,
+.navbar-default .navbar-nav > .open > a:hover { background: #d4e9dc; color: #104d41; }
+.navbar-default .navbar-toggle { background-color: var(--atlas-accent); }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
+  background: #14584f; border-color: #14584f; color: white; }
+.main-container table th, .main-container pre { background: var(--atlas-tint); }
+.main-container hr { border-color: var(--atlas-line); }
+nav details { position: relative; }
+nav summary { cursor: pointer; color: var(--atlas-ink); font-size: .92rem; }
+nav details > div { position: absolute; z-index: 20; min-width: 215px; padding: .65rem; background: white;
+  border: 1px solid var(--atlas-line); border-radius: 8px; box-shadow: 0 6px 20px #17312f18; }
+nav details a { display: block; padding: .3rem; }
+.nav { flex-wrap: wrap; gap: .75rem; }
+@media(max-width:760px){ nav details > div { right:0; } }

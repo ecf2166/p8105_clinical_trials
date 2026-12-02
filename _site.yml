@@ -1,10 +1,12 @@
 name: "clinical-trials"
 output_dir: "docs"
 navbar:
-  title: "Clinical Trial Landscape"
+  title: "Global Clinical Trial Landscape"
   left:
     - text: "Home"
       href: index.html
+    - text: "Explore the map"
+      href: explorer/index.html
     - text: "Proposal"
       href: project_proposal.html
     - text: "Report"
@@ -22,6 +24,7 @@ navbar:
 output:
   html_document:
     theme: flatly
+    css: atlas-theme.css
     toc: true
     toc_float: true
     code_folding: hide
