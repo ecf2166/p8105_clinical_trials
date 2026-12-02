@@ -32,6 +32,8 @@ For each country, we compare its **trial mix** (share of classified trials in ea
 
 ---
 
+[Choose a location to compare its trial and burden shares across all 20 categories](explorer/priorities.html). This view also shows how the results change with a zero- to three-year lag. The saved classifications used here include eligible proposed mappings. The [cross-country analysis](cross_country.html) uses approved mappings only.
+
 ## Methods
 
 ```{r functions, echo=TRUE}
@@ -159,8 +161,21 @@ plot_ly(
     ),
     geo = geo_style,
     margin = list(t = 80)
-  )
+  ) |>
+  htmlwidgets::onRender("function(el) {
+    el.on('plotly_click', function(event) {
+      var point = event.points && event.points[0];
+      if (!point || !point.location) return;
+      var link = document.getElementById('mismatch-profile');
+      link.href = 'explorer/priorities.html?country=' + encodeURIComponent(point.location);
+      link.textContent = 'Explore the disease mix for ' + point.location;
+    });
+  }")
 ```
+
+Select a colored location to update the profile link, or choose a country directly on the map.
+
+<a id="mismatch-profile" href="explorer/priorities.html" aria-live="polite">Choose a country and explore its disease mix</a>
 
 ---
 
