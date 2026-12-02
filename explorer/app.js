@@ -12,7 +12,13 @@ const pct = n => n == null ? "—" : n.toFixed(2) + "%";
 const gap = n => n == null ? "—" : (Math.abs(n) < .005 ? "0.00" : (n > 0 ? "+" : "−") + Math.abs(n).toFixed(2));
 const coverage = p => p.eligible ? pct(100*p.approved/p.eligible) : "—";
 const ns = "http://www.w3.org/2000/svg";
-let country = "NGA";
+const requested = new URLSearchParams(window.location.search);
+const requestedPlace = requested.get("country");
+let country = places.has(requestedPlace) ? requestedPlace : "NGA";
+if (requestedPlace && !places.has(requestedPlace)) {
+  byId("atlas-notice").textContent = requestedPlace + " has no matched DALY location. Showing Nigeria.";
+  byId("atlas-notice").hidden = false;
+}
 let measure = "gap";
 let current = new Map();
 let scale = 1, offset = {x:0,y:0}, drag = null, dragged = false;
@@ -22,13 +28,17 @@ const gapBins = {cuts:[-5,-1,-.1,.1,1,5], colors:["#a54220","#d37345","#ebaa87",
 const shareBins = {cuts:[.1,1,5,10,20],colors:["#eef0d7","#cde3c6","#93c9ab","#59a38e","#257c72","#064f51"],
   labels:["< 0.1%","0.1 to < 1%","1 to < 5%","5 to < 10%","10 to < 20%","≥ 20%"]};
 function addOption(select, text, value) {select.add(new Option(text, value));}
-for (const name of categories) addOption(byId("cause"),name,name);
-byId("cause").value = "Neglected tropical diseases and malaria";
+for (const name of categories) {
+  addOption(byId("cause"), name, name);
+  addOption(byId("income-cause"), name, name);
+}
+byId("cause").value = categories.includes(requested.get("cause")) ? requested.get("cause") : "Neglected tropical diseases and malaria";
 addOption(byId("compare"),"Choose a second location","");
 for (const p of orderedPlaces) {
   addOption(byId("place"),p.name,p.iso3);
   addOption(byId("compare"),p.name,p.iso3);
 }
+if (places.has(requested.get("compare"))) byId("compare").value = requested.get("compare");
 byId("scope").textContent = start+"–"+end+"  ·  "+locations.length+" locations  ·  "+categories.length+" disease categories";
 
 function totals(rows) {
@@ -43,6 +53,7 @@ function shares(row, all) {
 }
 function updateDisease() {
   const name = byId("cause").value;
+  byId("income-cause").value = name;
   const rows = records.filter(r => r.cause === name);
   const all = totals(rows);
   current = new Map(rows.map(r => [r.iso3,{...r,...shares(r,all)}]));
@@ -50,6 +61,8 @@ function updateDisease() {
   updateMap(); updateProfile(); updateIncome(rows); updateDirectory();
 }
 function updateProfile() {
+  byId("activity-link").href = "activity.html?country=" + encodeURIComponent(country);
+  byId("priorities-link").href = "priorities.html?country=" + encodeURIComponent(country);
   byId("place").value=country;
   const p=places.get(country), r=current.get(country);
   byId("profile").innerHTML='<div class="metric"><div class="big '+(r.gap<0?"negative":"positive")+'">'+gap(r.gap)+' <small>pp</small></div><div class="note">Trial share minus burden share</div></div>';
@@ -138,6 +151,10 @@ function updateDirectory(){
   }
 }
 byId("cause").onchange=updateDisease;
+byId("income-cause").onchange = event => {
+  byId("cause").value = event.target.value;
+  updateDisease();
+};
 byId("place").onchange=e=>choose(e.target.value);
 byId("compare").onchange=updateComparison;
 byId("measures").onclick=e=>{
