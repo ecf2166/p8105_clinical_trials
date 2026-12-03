@@ -9,21 +9,22 @@ output:
 ---
 
 **Alexa Burko · Emma Fanuele · Lauren Littig · Sanyu Takirambudde**
+
 *Columbia University P8105 Data Science I, Fall 2026*
 
 ---
 
 ## Motivation
 
-*[Full motivation section — to be completed.]*
-
-Clinical trials are essential to advancing medical knowledge and developing new treatments, yet the distribution of clinical research across diseases and geographic regions may not reflect different populations' health needs. This report examines whether registered clinical trial activity aligns with country-level disease burden as measured by disability-adjusted life years (DALYs).
+Clinical trials are essential to advancing medical knowledge and developing new treatments, yet the distribution of clinical research across diseases and geographic regions may not reflect different populations' health needs. Understanding whether clinical research priorities align with the conditions responsible for the greatest disease burden could reveal geographic disparities in research activity and potential gaps in global health research. This report examines whether registered clinical trial activity aligns with country-level disease burden as measured by disability-adjusted life years (DALYs).
 
 ---
 
 ## Related Work
 
-*[Literature review and related work — to be completed.]*
+We examined a variety of websites and data sets while brainstorming the topic for this project. The main inspiration for the project was this [website](https://isitsafetotravel.org/en/). We liked that the website was user-friendly, had interactive elements, detailed information, and appealing visualizations. 
+
+This helped us determine that we wanted our project to have a global scope. We weighed the idea of a few different topics before deciding on the global landscape of clinical trial activity and disease burden. 
 
 ---
 
@@ -37,7 +38,7 @@ To answer this question, we developed multiple sub-questions:
 1. How is registered clinical trial activity distributed geographically, and how has this changed over time?
 2. Do the diseases studied in a given country reflect that country's own disease burden?
 3. For a given disease, do countries carrying more of the global burden also account for more of the research activity?
-4. How do income level and development indicators relate to research-burden alignment?
+4. How does income level relate to research-burden alignment?
 
 ---
 
@@ -49,15 +50,30 @@ We use the [Aggregate Analysis of ClinicalTrials.gov (AACT)](https://aact.ctti-c
 
 ### IHME Global Burden of Disease
 
-Disease burden is measured using disability-adjusted life years (DALYs) from the [IHME Global Burden of Disease](https://www.healthdata.org/research-analysis/gbd) study, available by country, cause, age, sex, and year. We aggregate to 20 broad GBD analysis categories and pool years 2010–2023 to match the trial cohort.
-
-### MeSH–GBD Crosswalk
-
-To link AACT trials to GBD disease categories, we developed a manual crosswalk mapping ClinicalTrials.gov MeSH condition terms to GBD analysis categories. Each approved term links to one GBD analysis category. Some terms still await review. The country-profile and within-country analyses also use eligible proposed mappings, while the primary cross-country analysis uses approved mappings only. Trials without any mapped MeSH terms are excluded from burden-alignment analyses.
+Disease burden is measured using disability-adjusted life years (DALYs) from the [IHME Global Burden of Disease](https://www.healthdata.org/research-analysis/gbd) study, available by country, cause, age, sex, and year. We aggregate to 20 broad GBD analysis categories and pool years 2009–2023 to match the trial cohort. We included data from 2009 to allow for a lagged analysis. 
 
 ### World Bank
 
-*[World Bank income group and indicator data — to be completed by Alexa.]*
+Income group is measured using World Bank income group designations for each country from the [IHME Global Burden of Disease](https://www.healthdata.org/research-analysis/gbd) study. We pool years 2010–2023 to match the trial cohort.
+
+
+## Data import, cleaning, and merging
+
+We downloaded a zip file from AACT that contained dozens of data sets. These data sets contained data on different aspects of the registered trials, including the countries involved in the trial, the conditions that are the focus of the trial, and the origin of the trial's funding. The data sets that were relevant to our analyses were imported and merged.
+
+We downloaded 30 data sets from the IHME Global Burden of Disease study. 15 of the data sets contained population estimates and DALY estimates for country for each year from 2009 to 2023. The other 15 data sets contained World Bank income group designations for country for each year from 2009 to 2023. These data sets were imported and merged.
+
+### MeSH–GBD Crosswalk
+
+ClinicalTrials.gov uses MeSH (Medical Subject Headings) terms to categorize trials by the conditions investigated. To link AACT trials to GBD disease categories, we developed a manual crosswalk mapping ClinicalTrials.gov MeSH terms to GBD analysis categories. Each approved term links to one GBD analysis category. 
+
+### Restrictions
+
+We restricted our analyses to clinical trials initiated between 2010 and 2023. Trials with a start date earlier than 2010 were excluded to allow five years for international trial registration to become more established after ClinicalTrials.gov expanded its global coverage in 2005. Trials with a start date later than 2023 were excluded to align with available DALY data. 
+
+We excluded observational studies from all analyses. While all interventional clinical trials are required to be registered on ClinicalTrials.gov, observational studies are not. Therefore, including observational studies in our analyses may have introduced bias if certain countries or disease types were more likely to have registered observational studies. 
+
+All analyses use approved mappings only. Trials without any MeSH terms (accounting for 23% of trials in the AACT data) and are excluded from all analyses. Trials with MeSH terms that were unable to be mapped (accounting for x% of trials in the AACT data) are excluded from analyses of DALYs. 
 
 ---
 
@@ -83,8 +99,6 @@ See individual analysis pages for full results:
 ---
 
 ## Limitations
-
-*[Limitations section — to be completed.]*
 
 Key limitations include:
 
