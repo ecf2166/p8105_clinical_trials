@@ -18,12 +18,15 @@ library(scales)
 ```
 
 ```{r load-data}
-daly_df        <- read_rds("data/tidy/daly.rds")
-trial_cause_df <- read_rds("data/tidy/trial_cause.rds")
-countries      <- read_rds("data/countries.rds")
+daly_df = read_rds("data/tidy/daly.rds")
+trial_cause_df = read_rds("data/tidy/trial_cause.rds")
+countries = read_rds("data/countries.rds")
 
-lag_years  <- 1
-min_trials <- 30
+# using a lag because we anticipate that due to the long process of getting trials approved, there is a gap between when the burden is measured and when trials are started. The lag can be adjusted to see how the results change.
+lag_years = 1
+
+# we also set a minimum number of trials for the mismatch calculations because it relies on percents and with a small number of trials the proportion that is mismatched may be misleading
+min_trials = 30
 ```
 
 **Research question:** Do countries run trials in the diseases that make up most of their own burden?
@@ -37,7 +40,7 @@ For each country, we compare its **trial mix** (share of classified trials in ea
 ## Methods
 
 ```{r functions, echo=TRUE}
-trial_country <- countries |>
+trial_country = countries |>
   mutate(
     iso3 = countrycode(country, "country.name", "iso3c", warn = FALSE),
     iso3 = if_else(country == "Serbia and Montenegro", NA_character_, iso3)
@@ -45,71 +48,22 @@ trial_country <- countries |>
   filter(!is.na(iso3)) |>
   distinct(nct_id, iso3)
 
-matched_years <- function(lag) {
-  burden_years <- sort(unique(daly_df$year))
-  burden_years[(burden_years + lag) %in% unique(trial_cause_df$start_year)]
-}
+# function for matching the burden years to the trial start years, given a lag
+source("source/matched_years.R")
 
-build_comparison <- function(lag) {
-  burden_years <- matched_years(lag)
-  trial_years  <- burden_years + lag
+# function for building the comparison table, which contains one row per country x analysis cause, pooling all matched years
+source("source/build_comparison.R")
 
-  burden <- daly_df |>
-    filter(year %in% burden_years, !is.na(iso3)) |>
-    group_by(iso3, analysis_cause_id, analysis_cause) |>
-    summarize(location = first(location), daly = sum(daly), .groups = "drop") |>
-    group_by(iso3) |>
-    mutate(daly_share = daly / sum(daly)) |>
-    ungroup()
+# function for calculating the Spearman correlation to measure the alignment between trial and burden shares
+source("source/safe_spearman.R")
 
-  trials <- trial_cause_df |>
-    filter(start_year %in% trial_years) |>
-    transmute(nct_id, analysis_cause_id, weight = 1 / n_analysis_causes) |>
-    inner_join(trial_country, by = "nct_id", relationship = "many-to-many") |>
-    group_by(iso3, analysis_cause_id) |>
-    summarize(trial_weight = sum(weight), n_trials = n_distinct(nct_id), .groups = "drop")
-
-  burden |>
-    left_join(trials, by = c("iso3", "analysis_cause_id")) |>
-    mutate(across(c(trial_weight, n_trials), \(x) replace_na(x, 0))) |>
-    group_by(iso3) |>
-    mutate(
-      n_classified_trials = round(sum(trial_weight)),
-      trial_share         = trial_weight / sum(trial_weight),
-      trial_share_smoothed = (trial_weight + 0.5) / (sum(trial_weight) + 0.5 * n()),
-      log2_ratio          = log2(trial_share_smoothed / daly_share)
-    ) |>
-    ungroup() |>
-    mutate(
-      lag    = lag,
-      window = paste0("DALYs ", min(burden_years), "–", max(burden_years),
-                      " vs trials starting ", min(trial_years), "–", max(trial_years))
-    )
-}
-
-safe_spearman <- function(x, y) {
-  if (sd(x) == 0 || sd(y) == 0) return(NA_real_)
-  cor(x, y, method = "spearman")
-}
-
-summarize_alignment <- function(comparison, min_trials) {
-  comparison |>
-    filter(n_classified_trials >= min_trials) |>
-    group_by(iso3, location) |>
-    summarize(
-      n_classified_trials = first(n_classified_trials),
-      mismatch  = 0.5 * sum(abs(trial_share - daly_share)),
-      spearman  = safe_spearman(trial_share, daly_share),
-      top_burden   = analysis_cause[which.max(daly_share)],
-      top_research = analysis_cause[which.max(trial_share)],
-      .groups = "drop"
-    )
-}
+# function for summarizing the alignment between trial and burden shares, including the mismatch percentage
+source("source/summarize_alignment.R")
 ```
 
 ```{r build}
-comparison <- build_comparison(lag_years)
-alignment  <- summarize_alignment(comparison, min_trials)
+comparison = build_comparison(lag_years)
+alignment = summarize_alignment(comparison, min_trials)
 ```
 
 **Analysis window:** `r distinct(comparison, window)$window`
@@ -121,26 +75,25 @@ Mismatch is the share of a country's classified trials that would have to be rea
 ## Map: Trial–Burden Mismatch by Country
 
 ```{r map-mismatch}
-geo_style <- list(
-  showframe      = FALSE,
+geo_style = list(
+  showframe = FALSE,
   showcoastlines = FALSE,
-  showland       = TRUE,
-  landcolor      = "#e5e5e5",
-  showcountries  = TRUE,
-  countrycolor   = "white",
-  projection     = list(type = "natural earth")
+  showland = TRUE,
+  landcolor = "#e5e5e5",
+  showcountries = TRUE,
+  countrycolor = "white",
+  projection = list(type = "natural earth")
 )
 
 plot_ly(
-  data         = alignment,
-  type         = "choropleth",
-  locations    = ~iso3,
+  data = alignment,
+  type = "choropleth",
+  locations = ~iso3,
   locationmode = "ISO-3",
-  z            = ~100 * mismatch,
-  colorscale   = "Viridis",
-  reversescale = TRUE,
-  colorbar     = list(title = "Mismatch (%)"),
-  text         = ~paste0(
+  z = ~100 * mismatch,
+  colorscale = "Viridis",
+  colorbar = list(title = "Mismatch (%)"),
+  text = ~paste0(
     "<b>", location, "</b>",
     "<br>Classified trials: ", comma(n_classified_trials),
     "<br>Mismatch: ", round(100 * mismatch), "% of trials",
@@ -184,24 +137,24 @@ Select a colored location to update the profile link, or choose a country direct
 The map below shows, for one disease category (Neoplasms), how each country's share of classified trials compares to its share of DALYs. Values above 1× mean more research than burden; below 1× means less.
 
 ```{r map-focus}
-focus_cause <- "Neoplasms"
+focus_cause = "Neoplasms"
 
-focus_df <- comparison |>
+focus_df = comparison |>
   filter(analysis_cause == focus_cause, n_classified_trials >= min_trials) |>
   mutate(ratio_capped = pmin(pmax(log2_ratio, -3), 3))
 
 plot_ly(
-  data         = focus_df,
-  type         = "choropleth",
-  locations    = ~iso3,
+  data = focus_df,
+  type = "choropleth",
+  locations = ~iso3,
   locationmode = "ISO-3",
-  z            = ~ratio_capped,
+  z = ~ratio_capped,
   zmin = -3, zmax = 3, zmid = 0,
-  colorscale   = "Viridis",
-  colorbar     = list(
-    title     = "Trial / DALY share",
-    tickvals  = -3:3,
-    ticktext  = c("1/8×", "1/4×", "1/2×", "1×", "2×", "4×", "8×")
+  colors = "Spectral",
+  colorbar = list(
+    title = "Trial / DALY share",
+    tickvals = -3:3,
+    ticktext = c("1/8×", "1/4×", "1/2×", "1×", "2×", "4×", "8×")
   ),
   text = ~paste0(
     "<b>", location, "</b>",
@@ -221,7 +174,7 @@ plot_ly(
       ),
       font = list(size = 15)
     ),
-    geo    = geo_style,
+    geo = geo_style,
     margin = list(t = 80)
   )
 ```
@@ -233,14 +186,14 @@ plot_ly(
 Each point is a country. The dashed line marks where trial share equals DALY share. Points above it receive more research than their burden share; below, less.
 
 ```{r scatter, fig.width=11, fig.height=11}
-plot_df <- comparison |> filter(n_classified_trials >= min_trials)
+plot_df = comparison |> filter(n_classified_trials >= min_trials)
 
-cause_cor <- plot_df |>
+cause_cor = plot_df |>
   group_by(analysis_cause) |>
   summarize(rho = safe_spearman(daly_share, trial_share), .groups = "drop") |>
   mutate(label = paste0("rho = ", round(rho, 2)))
 
-panel_limits <- plot_df |>
+panel_limits = plot_df |>
   group_by(analysis_cause) |>
   summarize(lim = max(daly_share, trial_share), .groups = "drop") |>
   reframe(daly_share = c(0, lim), trial_share = c(0, lim), .by = analysis_cause)
