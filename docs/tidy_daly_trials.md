@@ -191,8 +191,8 @@ trial_terms_df |>
 |:-------------------|-------:|
 | excluded_proposed  |   5652 |
 | excluded_reviewed  |  48868 |
-| mapped_provisional |   9453 |
-| mapped_reviewed    | 192825 |
+| mapped_provisional |   8440 |
+| mapped_reviewed    | 193838 |
 | needs_review       | 129119 |
 
 ``` r
