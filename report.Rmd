@@ -54,7 +54,7 @@ Disease burden is measured using disability-adjusted life years (DALYs) from the
 
 ### World Bank
 
-Income group is measured using World Bank income group designations for each country from the [IHME Global Burden of Disease](https://www.healthdata.org/research-analysis/gbd) study. We pool years 2010–2023 to match the trial cohort.
+Income group is measured using World Bank income group designations for each country from the [IHME Global Burden of Disease](https://www.healthdata.org/research-analysis/gbd) study. The income groups include low income, lower middle income, upper middle income, and high income. We pool years 2010–2023 to match the trial cohort.
 
 
 ## Data import, cleaning, and merging
@@ -63,9 +63,20 @@ We downloaded a zip file from AACT that contained dozens of data sets. These dat
 
 We downloaded 30 data sets from the IHME Global Burden of Disease study. 15 of the data sets contained population estimates and DALY estimates for country for each year from 2009 to 2023. The other 15 data sets contained World Bank income group designations for country for each year from 2009 to 2023. These data sets were imported and merged.
 
+### Identify participating countries
+
+A trial can list multiple sites in one country and sites in multiple countries. We reduced the location records to one row per study and country.
+
+### Standardize Geography
+
+We converted country names to three-letter country codes in order to match them to locations in the DALY data. This prevents differences in country naming from breaking the join.
+
+### Get the indexed conditions for each trial
+AACT provides Medical Subject Headings, or MeSH terms. One trial can have several terms, and several terms can describe the same disease category. Some trials have no MeSH terms.
+
 ### MeSH–GBD Crosswalk
 
-ClinicalTrials.gov uses MeSH (Medical Subject Headings) terms to categorize trials by the conditions investigated. To link AACT trials to GBD disease categories, we developed a manual crosswalk mapping ClinicalTrials.gov MeSH terms to GBD analysis categories. Each approved term links to one GBD analysis category. 
+To link AACT trials to GBD disease categories, we developed a manual crosswalk mapping ClinicalTrials.gov MeSH terms to GBD analysis categories. Each approved term links to one GBD analysis category. 
 
 ### Restrictions
 
@@ -75,26 +86,81 @@ We excluded observational studies from all analyses. While all interventional cl
 
 All analyses use approved mappings only. Trials without any MeSH terms (accounting for 23% of trials in the AACT data) and are excluded from all analyses. Trials with MeSH terms that were unable to be mapped (accounting for x% of trials in the AACT data) are excluded from analyses of DALYs. 
 
+
+
 ---
 
 ## Exploratory Analysis
 
-*[Summary of key exploratory findings — to be completed.]*
+### Trial Analysis
+ i feel like this page (trial activity) should go before the "global alignment" page on the website
+**Time Trend:**
+We created a bar graph that shows the number of registered clinical trials by start year from 2010 to 2025 (shouldnt this be 2010 to 2023?).
 
-The [interactive map](explorer/index.html) connects these analyses through a country profile. For example, readers can compare [Kenya’s registered study activity](explorer/activity.html?country=KEN), [its local disease priorities](explorer/priorities.html?country=KEN), and [its share of global research for a selected disease](explorer/index.html?country=KEN).
 
-See individual analysis pages for full results:
+**Country Participation:** 
+We created a bar graph that shows the 10 countries with the greatest number of registered clinical trials from 2019 to 2023 (shouldnt this be 2010 to 2023?). 
 
-- [Global Research Overview](global_overview.html) — geographic distribution and temporal trends
-- [Within-Country Mismatch](mismatch.html) — do countries study their own diseases?
-- [Cross-Country Alignment](cross_country.html) — research vs. burden shares by disease
-- [World Bank Analysis](world_bank.html) — income group patterns
+
+**Conditions Studied:**
+We created an interactive table where readers can select a country and learn about the number of trials that started in that country from 2019 to 2023 (shouldnt this be 2010 to 2023?), the types of diseases that the trials were investigating, the number of trials that investigated that type of disease, and the proportion of the total trials that disease category takes up. 
+
+We also created a heatmap that shows what share of a country’s MeSH-indexed interventional trials from 2019–2023 (shouldnt this be 2010 to 2023?) fall into each of the top 10 disease categories globally. 
+
+
+**Country Explorer:** 
+We created an interactive map in which readers can select a country and move from an aggregate count to disease-specific activity and, where available, individual study examples. 
+
+
+### Disease Burden Analysis
+
+**Trial-Burden Alignment:**
+We created an interactive map in which readers can select a disease category and a country and see information on the corresponding trial-burden alignment. This information includes the trial share (the global proportion of trials in that disease category and country), the burden share (the global proportion of burden in that disease category and country), trial participation (the number of trials in that disease category and country), [i dont understand what "eligible trials, all causes" means or what "mapping coverage" means] and the alignment gap (the share of trials in that disease category in that country minus the share of burden in that disease category in that country). Readers can also select a second country to compare measures with.
+
+**Country Directory:**
+We created an interactive table that contains the same information as in the trial-burden alignment map. The interactive table allows readers to sort the countries alphabetically, by largest negative alignment gap, the largest positive alignment gap, and the most trial participations. Readers can also directly search for a country by name. Finally, readers can restrict the table to countries with a minimum of 10, 30, or 100 trials in that disease category. 
+
+(maybe you should give the option in this table to change the disease category like was done in the other elements on this page)
+
+
+### Income-group Analysis
+
+We created an interactive plot in which readers can select a disease category and learn about what proportion of the global burden attributable to that disease category is associated with each income group and what proportion of the trials studying that disease category is associated with each income group. Countries are categorized as low, lower-middle, upper-middle, and high income using FY2024 World Bank membership. Using one fixed membership gives a consistent grouping across the pooled period (the project is not tracking countries as they move between income groups). 
+
+
+### Trial Mix and Burden Mix Analysis
+We created an interactive table and bar graph that compares the share of a country's trials that are devoted to each disease category with the share of that country's healthy years lost to that disease category. The disease categories shown are country-specific, as the table shows the disease categories that constitute the top five largest causes of local burden in that country. The table compares DALYs from 2009–2022 to trials starting in 2010–2023. We lagged the trial data by 1 year to preserve the temporality in the relationship between DALYs and trials. The table is restricted to countries with at least 30 classified trials, which amounts to 112 countries. 
+
+We also created another table below that shows the local DALY share, the local trial share, and the difference between the two for all 20 disease categories for the selected country. 
+
+Finally, we examined if different lags between the DALY data and the trial data altered the results. We created a table that compares the number of eligible countries, the median trial-burden mismatch, and the median correlation for a lag of 0, 1, 2, and 3 years. The trial-burden mismatch is half the sum of absolute differences between trial and burden shares across all categories. Spearman’s correlation summarizes agreement in the rankings
+
+
+Are we using the visualizations in the "Full analyses" part?
+### Does a country’s research mix reflect its own burden?
+
+We created an interactive map of trial-burden mismatch by country. The map compares a country's trial mix (the share of classified trials in each GBD analysis category) with its burden mix (the share of DALYs in each category). 
+
 
 ---
 
 ## Discussion
 
-*[Discussion of key findings and their interpretation — to be completed.]*
+### Trial Analysis
+We found that the number of new registered studies globally increases with every subsequent year, with the exception of 2020 and 2022. We expected that the number of new registered studies globally would increase with time, and it is understandable why 2020 was an exception to this due to the COVID-19 pandemic. However, it is unclear why the number of new registered studies slightly decreased in 2022. 
+
+The top 3 countries with the greatest number of registered clinical trials from 2019 to 2023 (shouldnt this be 2010 to 2023?) are the United States (with over x studies), China (with over x studies), and France (with over x studies). 
+
+We found that trials on neoplasms make up the greatest share of the interventional trials of most of the 20 countries with the greatest number of registered trials. 
+
+This analysis shows that registered research activity is concentrated by country and disease category. That gives us a reason to investigate alignment. 
+
+### Disease Burden Analysis
+
+### Income-group Analysis
+
+### Trial Mix and Burden Mix Analysis
+
 
 ---
 
