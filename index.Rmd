@@ -84,7 +84,7 @@ plot_ly(
 | [Global Research Overview](global_overview.html) | How is clinical research distributed across countries and disease categories? | Lauren |
 | [Within-Country Mismatch](mismatch.html) | Do countries run trials in the diseases that make up most of their own burden? | Emma |
 | [Cross-Country Alignment](cross_country.html) | For a given disease, do countries carrying more burden also account for more research? | Sanyu |
-| [World Bank Analysis](world_bank.html) | How do income group and development indicators relate to trial activity and burden gaps? | Alexa |
+| [World Bank Analysis](world_bank.html) | How do shares of disease burden and trial participation compare across income groups? | Alexa |
 
 ---
 
@@ -92,4 +92,4 @@ plot_ly(
 
 - **AACT** — Aggregate Analysis of ClinicalTrials.gov; interventional trials with at least one listed country
 - **IHME GBD** — IHME Global Burden of Disease 2023 disability-adjusted life years (DALYs) by country and cause, 2010–2023
-- **World Bank** — FY2024 income classifications for the [income comparison](explorer/index.html#income). Additional development indicators are planned.
+- **World Bank** — FY2024 income classifications for the [income comparison](explorer/index.html#income).
