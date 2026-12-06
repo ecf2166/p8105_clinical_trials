@@ -93,17 +93,19 @@ All analyses use approved mappings only. Trials without any MeSH terms (accounti
 ## Exploratory Analysis
 
 ### Trial Analysis
- i feel like this page (trial activity) should go before the "global alignment" page on the website
+
 **Time Trend:**
 We created a bar graph that shows the number of registered clinical trials by start year from 2010 to 2025 (shouldnt this be 2010 to 2023?).
 
 
 **Country Participation:** 
-We created a bar graph that shows the 10 countries with the greatest number of registered clinical trials from 2019 to 2023 (shouldnt this be 2010 to 2023?). 
+We created a map that visualizes the number of registered clinical trials that started between 2010 and 2023 in each country. Hovering over a country shows the country name and the number of registered clinical trials in that country.
+
+We also created a bar graph that shows the 10 countries with the greatest number of registered clinical trials from 2019 to 2023 (shouldnt this be 2010 to 2023?). 
 
 
 **Conditions Studied:**
-We created an interactive table where readers can select a country and learn about the number of trials that started in that country from 2019 to 2023 (shouldnt this be 2010 to 2023?), the types of diseases that the trials were investigating, the number of trials that investigated that type of disease, and the proportion of the total trials that disease category takes up. 
+We created an interactive table where readers can select a country and learn about the number of trials that were started in that country from 2019 to 2023 (shouldnt this be 2010 to 2023?), the types of diseases that the trials were investigating, the number of trials that investigated that type of disease, and the proportion of the total trials that disease category takes up. 
 
 We also created a heatmap that shows what share of a country’s MeSH-indexed interventional trials from 2019–2023 (shouldnt this be 2010 to 2023?) fall into each of the top 10 disease categories globally. 
 
@@ -115,10 +117,10 @@ We created an interactive map in which readers can select a country and move fro
 ### Disease Burden Analysis
 
 **Trial-Burden Alignment:**
-We created an interactive map in which readers can select a disease category and a country and see information on the corresponding trial-burden alignment. This information includes the trial share (the global proportion of trials in that disease category and country), the burden share (the global proportion of burden in that disease category and country), trial participation (the number of trials in that disease category and country), [i dont understand what "eligible trials, all causes" means or what "mapping coverage" means] and the alignment gap (the share of trials in that disease category in that country minus the share of burden in that disease category in that country). Readers can also select a second country to compare measures with.
+We created an interactive map in which readers can select a disease category and a country and see information on the corresponding trial-burden alignment. This information includes the trial share (the global proportion of trials in that disease category and country), the burden share (the global proportion of burden in that disease category and country), trial participation (the number of trials in that disease category and country), eligible trials - all causes (the number of all the trials in that country), mapping coverage (the fraction of eligible trials in that country with at least one approved mapping), and the alignment gap (the share of trials in that disease category in that country minus the share of burden in that disease category in that country). Readers can also select a second country to compare measures with.
 
 **Country Directory:**
-We created an interactive table that contains the same information as in the trial-burden alignment map. The interactive table allows readers to sort the countries alphabetically, by largest negative alignment gap, the largest positive alignment gap, and the most trial participations. Readers can also directly search for a country by name. Finally, readers can restrict the table to countries with a minimum of 10, 30, or 100 trials in that disease category. 
+We created an interactive table that contains the same information as in the trial-burden alignment map. The interactive table allows readers to sort the countries alphabetically, by largest negative alignment gap, by largest positive alignment gap, and by most trial participations. Readers can also directly search for a country by name. Finally, readers can restrict the table to countries with a minimum of 10, 30, or 100 trials in that disease category. 
 
 (maybe you should give the option in this table to change the disease category like was done in the other elements on this page)
 
@@ -136,17 +138,12 @@ We also created another table below that shows the local DALY share, the local t
 Finally, we examined if different lags between the DALY data and the trial data altered the results. We created a table that compares the number of eligible countries, the median trial-burden mismatch, and the median correlation for a lag of 0, 1, 2, and 3 years. The trial-burden mismatch is half the sum of absolute differences between trial and burden shares across all categories. Spearman’s correlation summarizes agreement in the rankings
 
 
-Are we using the visualizations in the "Full analyses" part?
-### Does a country’s research mix reflect its own burden?
-
-We created an interactive map of trial-burden mismatch by country. The map compares a country's trial mix (the share of classified trials in each GBD analysis category) with its burden mix (the share of DALYs in each category). 
-
-
 ---
 
 ## Discussion
 
 ### Trial Analysis
+
 We found that the number of new registered studies globally increases with every subsequent year, with the exception of 2020 and 2022. We expected that the number of new registered studies globally would increase with time, and it is understandable why 2020 was an exception to this due to the COVID-19 pandemic. However, it is unclear why the number of new registered studies slightly decreased in 2022. 
 
 The top 3 countries with the greatest number of registered clinical trials from 2019 to 2023 (shouldnt this be 2010 to 2023?) are the United States (with over x studies), China (with over x studies), and France (with over x studies). 
@@ -157,9 +154,21 @@ This analysis shows that registered research activity is concentrated by country
 
 ### Disease Burden Analysis
 
+The United States has the largest positive alignment gap for every disease category except for Enteric infections. Other countries with consistently large positive alignment gaps include Canada, the United Kingdom, Germany, France, and Spain.
+
+India has the largest negative alignment gap for every disease category except for HIV/AIDs and sexually transmitted infections, musculoskeletal disorders, neglected tropical diseases and malaria, neoplasms, neurological disorders, sense organ diseases, skin and subcutaneous diseases, and substance use disorders. China has the largest negative alignment gap for 6 of the previous 8 disease categories not led by India. Other countries with consistently large negative alignment gaps include Indonesia, Pakistan, 
+Russian Federation, Nigeria, and Democratic Republic of the Congo. 
+
+
 ### Income-group Analysis
 
+For the majority of the 20 disease categories, low income, lower middle income, and upper middle income countries contribute more to the disease burden than to the trial participation. Contrastingly, for all 20 disease categories, high income countries contribute more to the trial participation than the disease burden 
+
 ### Trial Mix and Burden Mix Analysis
+
+Among 112 countries with at least 30 classified trials, the median within-country mismatch was 37.5%. Disease categories with greater burden generally ranked higher in countries’ trial portfolios, although the shares devoted to those categories often differed substantially from their shares of DALYs.
+
+Across lags of zero to three years, median mismatch ranged from 37.1% to 38.1%. The three-year analysis included 109 countries and a different matched time window. The median was similar across these specifications.
 
 
 ---
