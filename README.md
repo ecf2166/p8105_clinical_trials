@@ -11,16 +11,6 @@ This P8105 group project compares the geography of registered interventional tri
 | Within a disease, how do countries' research and burden shares compare? | `cross_country.Rmd` |
 | How do those shares compare across FY2024 income groups? | `world_bank.Rmd` |
 
-## Rebuild a page
-
-Open the RStudio project at the repository root. With R Markdown, Pandoc, and the packages loaded by the selected page installed, run the following in the R console. This renders one page into the configured website directory, `docs/`.
-
-```r
-rmarkdown::render_site("world_bank.Rmd")
-```
-
-The income page reads the pooled country data in `explorer/assets/data.js`. The homepage reads `data/studies.rds` and `data/countries.rds`. Other analysis pages read their inputs from `data/` and `data/tidy/`.
-
 ## Trace the data
 
 - `_raw_data_import.Rmd` documents the AACT import. `tidy_daly_trials.Rmd` prepares the DALY and trial classification tables.
