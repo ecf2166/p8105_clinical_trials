@@ -3,15 +3,7 @@
 library(tidyverse)
 library(countrycode)
 
-# Emma's notebook defines the lag, minimum count, fractional trial weights,
-# and mismatch statistic. Execute the original definitions, skipping its plots.
-report = readLines("mismatch.Rmd")
-for (label in c("setup", "load-data", "functions")) {
-  first = grep(paste0("^```\\{r ", label, "[,}]"), report)
-  stopifnot(length(first) == 1)
-  last = which(seq_along(report) > first & report == "```")[1]
-  eval(parse(text = report[(first + 1):(last - 1)]))
-}
+source("source/mismatch_inputs.R", local = TRUE)
 comparison = build_comparison(lag_years)
 country_mix = summarize_alignment(comparison, min_trials)
 mix_rows = comparison |>
