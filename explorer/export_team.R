@@ -24,13 +24,14 @@ lag_summary = map_dfr(0:3, function(lag) {
          mismatch = median(eligible$mismatch), rho = median(eligible$spearman, na.rm = TRUE))
 })
 
-# Lauren uses start years for the overall trend. Her country explorer uses the
-# five-year subset, deduplicating the same trial within each country.
+# Lauren uses the shared analysis window, deduplicating the same trial within
+# each country.
+years_keep = 2010L:2023L
 studies = read_rds("data/studies.rds") |>
   transmute(nct_id, year = lubridate::year(start_date)) |>
   distinct(nct_id, .keep_all = TRUE)
-starts = studies |> filter(between(year, 2010L, 2025L)) |> count(year)
-recent = studies |> filter(between(year, 2019L, 2023L))
+starts = studies |> filter(year %in% years_keep) |> count(year)
+recent = studies |> filter(year %in% years_keep)
 sites = trial_country |> semi_join(recent, by = "nct_id")
 mesh_ids = read_rds("data/tidy/trial_terms.rds") |> distinct(nct_id)
 mesh_sites = sites |> semi_join(mesh_ids, by = "nct_id")
@@ -52,7 +53,8 @@ payload = list(starts = starts, activity = activity, activity_causes = activity_
                categories = sort(unique(trial_cause_df$analysis_cause)),
                mix = country_mix, mix_rows = mix_rows, sensitivity = lag_summary,
                window = first(comparison$window), minimum = min_trials,
-               proposals = unique(trial_cause_df$proposed_mappings_allowed))
+               proposals = unique(trial_cause_df$proposed_mappings_allowed),
+               activity_years = years_keep)
 stopifnot(length(payload$proposals) == 1L)
 writeLines(paste0("window.teamResults = ", jsonlite::toJSON(payload, digits = 8,
            auto_unbox = TRUE, na = "null"), ";"), "explorer/assets/team-data.js")

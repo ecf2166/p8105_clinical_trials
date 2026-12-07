@@ -38,8 +38,10 @@ function placePicker(control, places, render) {
 }
 
 function showActivity() {
+  const activityYears = results.activity_years || [2010, 2023];
+  const activityPeriod = activityYears[0] + "–" + activityYears[activityYears.length - 1];
   const peak = results.starts.reduce((best, row) => row.n > best.n ? row : best);
-  get("start-story").textContent = "Across 2010–2025, the largest number of studies in this extract started in " +
+  get("start-story").textContent = "Across " + activityPeriod + ", the largest number of studies in this extract started in " +
     peak.year + " (" + formatCount(peak.n) + " studies).";
   const bars = element("div", null, "annual-bars");
   for (const row of results.starts) {
@@ -66,7 +68,7 @@ function showActivity() {
     const counts = new Map(results.activity_causes.filter(row => row.iso3 === iso)
       .map(row => [row.analysis_cause, row.studies]));
     get("activity-story").textContent = place.location + " participated in " + formatCount(place.studies) +
-      " studies starting in 2019–2023. Of these, " + formatCount(place.with_mesh) +
+      " studies starting in " + activityPeriod + ". Of these, " + formatCount(place.with_mesh) +
       " had a direct MeSH condition term.";
     const body = get("activity-rows");
     body.replaceChildren();

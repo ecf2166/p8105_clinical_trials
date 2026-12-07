@@ -1,11 +1,10 @@
 ---
-title: "Global Research Overview"
+title: "Trial Activity and Global Overview"
 author: "Lauren Littig"
 output:
   html_document:
     theme: flatly
-    toc: true
-    toc_float: true
+    toc: false
     css: atlas-theme.css
 ---
 
@@ -34,10 +33,10 @@ trials_df <- studies |>
   mutate(start_year = year(start_date)) |>
   distinct(nct_id, .keep_all = TRUE)
 
-years_keep       <- 2019:2023
+years_keep       <- 2010:2023
 analysis_period_label <- paste(min(years_keep), max(years_keep), sep = "–")
-trend_years <- 2010:2025
-trend_period_label <- paste(min(trend_years), max(trend_years), sep = "–")
+trend_years <- years_keep
+trend_period_label <- analysis_period_label
 study_types <- sort(unique(na.omit(studies$study_type)))
 study_type_label <- if (
   length(study_types) == 1L && study_types == "INTERVENTIONAL"
@@ -50,6 +49,22 @@ study_type_label <- if (
 selected_studies <- trials_df |>
   filter(start_year %in% years_keep) |>
   distinct(nct_id)
+
+active_statuses <- c(
+  "RECRUITING",
+  "NOT_YET_RECRUITING",
+  "ENROLLING_BY_INVITATION",
+  "ACTIVE_NOT_RECRUITING"
+)
+
+active_studies <- trials_df |>
+  filter(start_year %in% years_keep, overall_status %in% active_statuses) |>
+  distinct(nct_id)
+
+active_status_label <- "currently active studies"
+active_status_description <- paste(
+  "recruiting, not yet recruiting, enrolling by invitation, or active, not recruiting"
+)
 
 period_country_count <- countries |>
   semi_join(selected_studies, by = "nct_id") |>
@@ -69,9 +84,9 @@ cat(paste0(
   '<section class="overview-hero" aria-labelledby="overview-hero-title">',
   '<h2 id="overview-hero-title">Where clinical trials are concentrated</h2>',
   '<p>This page summarizes how ', htmltools::htmlEscape(study_type_label),
-  ' are distributed across countries and disease categories. The primary comparison window is <strong>',
+  ' are distributed across countries and disease categories. The analysis window is <strong>',
   htmltools::htmlEscape(analysis_period_label),
-  '</strong>. The time trend and full-extract country map include all available start years.</p>',
+  '</strong>. All views use studies with start dates in this window.</p>',
   '</section>'
 ))
 ```
@@ -79,7 +94,7 @@ cat(paste0(
 
 ## Interactive Country Explorer
 
-Click a country on the map to see its disease research profile. Then click a disease bar to browse individual registered studies. The map uses the full extract; the disease profile and study table use the primary window.
+Click a country on the map to see its disease research profile. Then click a disease bar to browse individual registered studies. The map uses the `r analysis_period_label` analysis window; the disease profile and study table use `r active_status_label` within the same window (statuses: `r active_status_description`).
 
 ```{r overview-analysis-data, include=FALSE}
 mesh_ids <- trial_terms_df |>
@@ -120,32 +135,42 @@ top_10_diseases <- study_disease |>
   count(disease_category, sort = TRUE) |>
   slice_head(n = 10) |>
   pull(disease_category)
+
+mesh_ids_active <- trial_terms_df |>
+  semi_join(active_studies, by = "nct_id") |>
+  distinct(nct_id)
+
+study_disease_active <- trial_cause_df |>
+  semi_join(active_studies, by = "nct_id") |>
+  transmute(nct_id, disease_category = analysis_cause) |>
+  distinct()
 ```
 
 ```{r explorer-data}
-# Country counts for the choropleth (full extract)
+# Country counts for the choropleth (analysis window)
 map_counts <- countries |>
+  semi_join(selected_studies, by = "nct_id") |>
   filter(!is.na(country), country != "") |>
   mutate(iso3 = countrycode(country, "country.name", "iso3c", warn = FALSE)) |>
   filter(!is.na(iso3)) |>
   group_by(iso3) |>
   summarise(n_studies = n_distinct(nct_id), country_name = first(country), .groups = "drop")
 
-# Country-disease percentages for the disease chart (primary window, iso3)
+# Country-disease percentages for the disease chart (active studies, iso3)
 trial_countries_iso3 <- countries |>
-  semi_join(selected_studies, by = "nct_id") |>
+  semi_join(active_studies, by = "nct_id") |>
   filter(!is.na(country), country != "") |>
   mutate(iso3 = countrycode(country, "country.name", "iso3c", warn = FALSE)) |>
   filter(!is.na(iso3)) |>
   distinct(nct_id, iso3)
 
 country_totals_iso3 <- trial_countries_iso3 |>
-  semi_join(mesh_ids, by = "nct_id") |>
+  semi_join(mesh_ids_active, by = "nct_id") |>
   count(iso3, name = "n_eligible")
 
 country_disease_iso3 <- trial_countries_iso3 |>
-  semi_join(mesh_ids, by = "nct_id") |>
-  inner_join(study_disease, by = "nct_id", relationship = "many-to-many") |>
+  semi_join(mesh_ids_active, by = "nct_id") |>
+  inner_join(study_disease_active, by = "nct_id", relationship = "many-to-many") |>
   distinct(nct_id, iso3, disease_category)
 
 country_disease_pcts_iso3 <- country_disease_iso3 |>
@@ -163,7 +188,7 @@ disease_lookup <- lapply(
   function(df) df[order(df$pct), ]
 )
 
-# Study details: top 25 countries, primary window, max 50 per country+disease
+# Study details: top 25 countries, active studies, max 50 per country+disease
 top_25_iso3 <- country_totals_iso3 |>
   slice_max(n_eligible, n = 25, with_ties = FALSE) |>
   pull(iso3)
@@ -254,7 +279,7 @@ function(el, x) {
       {
         margin: { l: 220, r: 30, t: 20, b: 50 },
         xaxis: {
-          title: '% of MeSH-indexed interventional trials',
+          title: '% of active MeSH-indexed studies',
           range: [0, Math.min(100, maxPct * 1.3 + 2)]
         },
         yaxis: { automargin: true, tickfont: { size: 10 } },
@@ -326,7 +351,8 @@ plot_ly(
       text = paste(
         "Registered",
         study_type_label,
-        "by country — 2010-2023"
+        "by country — ",
+        analysis_period_label
       ),
       x = 0.02,
       xanchor = "left"
@@ -355,9 +381,9 @@ HTML(paste0(
   '</div>',
   '<p id="explorer-no-select" class="overview-selection-note">',
   'The map shows all ', htmltools::htmlEscape(study_type_label),
-  ' in the available extract (', trend_period_label, '). ',
-  'Click any country for its disease research breakdown in ',
-  htmltools::htmlEscape(analysis_period_label), '.',
+  ' in the analysis window (', analysis_period_label, '). ',
+  'Click any country for its disease research breakdown among ',
+  htmltools::htmlEscape(active_status_label), '.',
   '</p>',
   '<div id="explorer-disease-section" style="display:none;">',
   '<div class="row">',
@@ -379,12 +405,47 @@ HTML(paste0(
   '</div>',
   '<p class="overview-table-note">',
   'Up to 50 most recent studies are shown. Click an NCT ID to view the record on ClinicalTrials.gov. ',
-  'The table covers the top 25 countries by classified study volume.',
+  'The table covers the top 25 countries by classified active-study volume.',
   '</p>',
   '</div>',
   '</div>',
   '</div>',
   '</section>'
+))
+```
+
+## Trial Activity Details
+
+The original Trial Activity views are included here so the study-start trend, country ranking, and location-specific disease table remain on the same page as the interactive map and active-study profiles.
+
+```{r trial-activity-details, results='asis', echo=FALSE}
+cat(paste0(
+  '<section id="trial-activity-details" class="overview-activity-panel">',
+  '<div class="overview-activity-card">',
+  '<h3>Study starts by year</h3>',
+  '<p id="start-story"></p>',
+  '<div id="annual-chart" class="annual-chart"></div>',
+  '<p class="overview-activity-note">Year of study start in the AACT extract. A multinational study contributes once to this chart.</p>',
+  '</div>',
+  '<div class="overview-activity-card">',
+  '<h3>Countries with the most studies</h3>',
+  '<p class="overview-activity-note">These ten locations participated in the most distinct studies starting in ',
+  htmltools::htmlEscape(analysis_period_label),
+  '. Each participating location receives one count per study.</p>',
+  '<div id="leaders" class="rank-list"></div>',
+  '</div>',
+  '<div class="overview-activity-card">',
+  '<h3>Which conditions were studied?</h3>',
+  '<label>Location<select id="activity-place"></select></label>',
+  '<p class="result-story" id="activity-story" aria-live="polite"></p>',
+  '<div class="scroll"><table><thead><tr>',
+  '<th>Disease category</th><th>Distinct studies</th><th>Share of studies with MeSH terms</th>',
+  '</tr></thead><tbody id="activity-rows"></tbody></table></div>',
+  '<p class="overview-activity-note">The denominator includes studies at this location with a direct MeSH condition term. A study can have several categories, and some terms remain unmapped. The percentages can sum above or below 100%. <span class="mapping"></span></p>',
+  '</div>',
+  '</section>',
+  '<script src="explorer/assets/team-data.js"></script>',
+  '<script src="explorer/team.js"></script>'
 ))
 ```
 
@@ -394,11 +455,11 @@ HTML(paste0(
 <div class="overview-figure-grid">
 <div class="overview-figure-card">
 <h3>Countries with the Most Registered Studies</h3>
-<p class="overview-figure-caption">Top 20 countries across the full available extract.</p>
+<p class="overview-figure-caption">Top 20 countries in the `r analysis_period_label` analysis window.</p>
 
-```{r top-countries, fig.alt="Horizontal bar chart ranking the 20 countries with the most registered studies in the full extract.", fig.width=9, fig.height=7, fig.asp=NULL}
+```{r top-countries, fig.alt="Horizontal bar chart ranking the 20 countries with the most registered studies in the analysis window.", fig.width=9, fig.height=7, fig.asp=NULL}
 studies_by_country <- countries |>
-  semi_join(studies, by = "nct_id") |>
+  semi_join(selected_studies, by = "nct_id") |>
   group_by(country) |>
   summarise(n_studies = n_distinct(nct_id), .groups = "drop") |>
   arrange(desc(n_studies))
@@ -420,7 +481,7 @@ studies_by_country |>
   labs(
     x = "Number of unique registered studies",
     y = NULL,
-    subtitle = paste("Available start years:", trend_period_label)
+    subtitle = paste("Analysis window:", analysis_period_label)
   ) +
   theme_minimal(base_size = 12) +
   theme(
@@ -435,7 +496,7 @@ studies_by_country |>
 <h3>Clinical Research Activity Over Time</h3>
 <p class="overview-figure-caption">Unique registered studies by start year.</p>
 
-```{r time-trend, fig.alt="Line chart showing the number of registered studies by start year across the full extract.", fig.width=9, fig.height=5.5, fig.asp=NULL}
+```{r time-trend, fig.alt="Line chart showing the number of registered studies by start year across the analysis window.", fig.width=9, fig.height=5.5, fig.asp=NULL}
 studies_by_year <- studies |>
   mutate(year = year(start_date)) |>
   filter(year %in% trend_years) |>
@@ -451,7 +512,7 @@ studies_by_year |>
   labs(
     x = "Study start year",
     y = "Number of studies",
-    subtitle = paste("Full available extract:", trend_period_label)
+    subtitle = paste("Analysis window:", analysis_period_label)
   ) +
   theme_minimal(base_size = 12) +
   theme(
@@ -483,7 +544,7 @@ country_disease |>
   labs(
     x = NULL,
     y = NULL,
-    subtitle = paste("Primary comparison window:", analysis_period_label)
+    subtitle = paste("Analysis window:", analysis_period_label)
   ) +
   theme_minimal(base_size = 11) +
   theme(

@@ -6,14 +6,6 @@ output:
     toc: false
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
-library(tidyverse)
-library(plotly)
-library(countrycode)
-library(scales)
-```
-
 **Alexa Burko · Emma Fanuele · Lauren Littig · Sanyu Takirambudde**
 *Columbia University P8105 Data Science I, Fall 2026*
 
@@ -21,59 +13,13 @@ library(scales)
 
 Clinical trials are essential to advancing medical knowledge, yet the distribution of registered research across countries may not reflect where the greatest health needs lie. This project uses data from [ClinicalTrials.gov (AACT)](https://aact.ctti-clinicaltrials.org/snapshots) and [IHME Global Burden of Disease 2023 (DALYs)](https://www.healthdata.org/research-analysis/gbd) to examine whether research activity aligns with disease burden across countries and disease categories.
 
-[**Explore the interactive map**](explorer/index.html) to choose a disease and compare two countries. Start with [Nigeria and Kenya for neglected tropical diseases and malaria](explorer/index.html?country=NGA&compare=KEN). Read the [group report](report.html) for the analyses or visit the [project repository](https://github.com/ecf2166/p8105_clinical_trials) for the code.
+[**Explore the combined trial activity and global overview**](global_overview.html) to see the analysis-period map, research trends, disease profiles, and individual study records. For disease-burden alignment, use the [global alignment map](explorer/index.html) or start with [Nigeria and Kenya for neglected tropical diseases and malaria](explorer/index.html?country=NGA&compare=KEN). Read the [group report](report.html) for the analyses or visit the [project repository](https://github.com/ecf2166/p8105_clinical_trials) for the code.
 
 ---
 
-## Registered Clinical Trials Worldwide
+## Explore trial activity
 
-The map below shows the number of registered interventional trials on ClinicalTrials.gov by country across the full AACT extract. Hover over a country for its study count. Open [Lauren’s country explorer](global_overview.html#interactive-country-explorer) to select a country and investigate its disease profile.
-
-```{r overview-map}
-countries  <- read_rds("data/countries.rds")
-studies    <- read_rds("data/studies.rds")
-
-country_counts <- countries |>
-  semi_join(studies, by = "nct_id") |>
-  filter(!is.na(country), country != "") |>
-  mutate(iso3 = countrycode(country, "country.name", "iso3c", warn = FALSE)) |>
-  filter(!is.na(iso3)) |>
-  group_by(iso3) |>
-  summarise(
-    n_studies    = n_distinct(nct_id),
-    country_name = first(country),
-    .groups = "drop"
-  )
-
-plot_ly(
-  data         = country_counts,
-  type         = "choropleth",
-  locations    = ~iso3,
-  locationmode = "ISO-3",
-  z            = ~n_studies,
-  colorscale   = "Viridis",
-  text         = ~paste0("<b>", country_name, "</b>",
-                         "<br>Registered trials: ", comma(n_studies)),
-  hoverinfo    = "text",
-  colorbar     = list(title = "Registered trials")
-) |>
-  layout(
-    title = list(
-      text = "Registered Clinical Trials by Country — ClinicalTrials.gov / AACT",
-      font = list(size = 15)
-    ),
-    geo = list(
-      showframe      = FALSE,
-      showcoastlines = FALSE,
-      showland       = TRUE,
-      landcolor      = "#e8e8e8",
-      showcountries  = TRUE,
-      countrycolor   = "white",
-      projection     = list(type = "natural earth")
-    ),
-    margin = list(t = 60)
-  )
-```
+The [combined trial activity and global overview](global_overview.html) page brings the project’s country map, annual activity trend, top-country ranking, active-study disease profiles, and searchable ClinicalTrials.gov records into one place. All of these views use the shared 2010–2023 analysis window.
 
 ---
 
@@ -81,7 +27,7 @@ plot_ly(
 
 | Analysis | Question | Lead |
 |---|---|---|
-| [Global Research Overview](global_overview.html) | How is clinical research distributed across countries and disease categories? | Lauren |
+| [Trial Activity and Global Overview](global_overview.html) | How is clinical research distributed across countries and disease categories? | Lauren |
 | [Within-Country Mismatch](mismatch.html) | Do countries run trials in the diseases that make up most of their own burden? | Emma |
 | [Cross-Country Alignment](cross_country.html) | For a given disease, do countries carrying more burden also account for more research? | Sanyu |
 | [World Bank Analysis](world_bank.html) | How do shares of disease burden and trial participation compare across income groups? | Alexa |
