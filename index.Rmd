@@ -23,6 +23,7 @@ Clinical trials are essential to advancing medical knowledge, yet the distributi
 | Analysis | Question |
 |---|---|
 | [Trial Activity and Global Overview](global_overview.html) | How is clinical research distributed across countries and disease categories? |
+| [Global Alignment](explorer/index.html) | For a given disease, do countries carrying more burden also account for more research? |
 | [Within-Country Mismatch](mismatch.html) | Do countries run trials in the diseases that make up most of their own burden? |
 
 ---
