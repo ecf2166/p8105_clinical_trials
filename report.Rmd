@@ -61,7 +61,7 @@ Income group is measured using World Bank income group designations for each cou
 
 We downloaded a zip file from AACT that contained dozens of data sets. These data sets contained data on different aspects of the registered trials, including the countries involved in the trial, the conditions that are the focus of the trial, and the origin of the trial's funding. The data sets that were relevant to our analyses were imported and merged.
 
-We downloaded 30 data sets from the IHME Global Burden of Disease study. 15 of the data sets contained population estimates and DALY estimates for country for each year from 2009 to 2023. The other 15 data sets contained World Bank income group designations for country for each year from 2009 to 2023. These data sets were imported and merged.
+We downloaded 16 data sets from the IHME Global Burden of Disease study. 15 of the data sets contained population estimates and DALY estimates for country for each year from 2009 to 2023. The other data set contained World Bank income group designations for country for each year from 2009 to 2023. These data sets were imported and merged.
 
 ### Identify participating countries
 
