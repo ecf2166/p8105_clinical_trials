@@ -33,9 +33,41 @@ min_trials = 30
 
 For each country, we compare its **trial mix** (share of classified trials in each GBD analysis category) with its **burden mix** (share of DALYs in each category). DALYs come from year *t* and trials from year *t + 1*.
 
----
+The country profile below compares all 20 categories for a selected location and shows how the results change with a zero- to three-year lag. The saved classifications used here include eligible proposed mappings.
 
-[Choose a location to compare its trial and burden shares across all 20 categories](explorer/priorities.html). This view also shows how the results change with a zero- to three-year lag. The saved classifications used here include eligible proposed mappings.
+<section id="country-priorities" class="country-priorities-panel">
+<p class="country-priorities-kicker">Country priorities</p>
+<h2>Which diseases does a country study?</h2>
+<p class="country-priorities-dek">Within one country, compare the share of its trials devoted to each disease with the share of its healthy years lost to that disease.</p>
+
+<div class="country-priorities-card">
+<h3>Trial mix and burden mix</h3>
+<p id="mix-window"></p>
+<label>Location<select id="mix-place"></select></label>
+<p id="mix-story" class="result-story" aria-live="polite"></p>
+<div class="country-priorities-grid">
+<div>
+<h4>Five largest causes of local burden</h4>
+<div id="mix-bars"></div>
+</div>
+<div>
+<h4>All disease categories</h4>
+<div class="scroll"><table><thead><tr><th>Disease category</th><th>Local DALY share</th><th>Local trial share</th><th>Difference (pp)</th></tr></thead><tbody id="mix-rows"></tbody></table></div>
+</div>
+</div>
+<p class="note">Categories are ordered by local burden. A trial spanning two categories contributes half to each, so the trial shares sum to 100% within the country. <span class="mapping"></span></p>
+</div>
+
+<div class="country-priorities-card">
+<h3>Does the timing change the result?</h3>
+<p>Mismatch is half the sum of absolute differences between trial and burden shares across all categories. A smaller value means the two distributions are closer. Spearman’s correlation summarizes agreement in the rankings.</p>
+<div class="scroll"><table><thead><tr><th>Lag (years)</th><th>Years compared</th><th>Locations</th><th>Median mismatch</th><th>Median correlation</th></tr></thead><tbody id="lag-rows"></tbody></table></div>
+</div>
+
+<p class="country-priorities-link"><a href="explorer/index.html#explore">Explore the global alignment map for one disease</a></p>
+</section>
+<script defer src="explorer/assets/team-data.js"></script>
+<script defer src="explorer/team.js"></script>
 
 ## Methods
 
@@ -49,16 +81,16 @@ trial_country = countries |>
   distinct(nct_id, iso3)
 
 # function for matching the burden years to the trial start years, given a lag
-source("source/matched_years.R")
+source("source/matched_years.R", local = TRUE)
 
 # function for building the comparison table, which contains one row per country x analysis cause, pooling all matched years
-source("source/build_comparison.R")
+source("source/build_comparison.R", local = TRUE)
 
 # function for calculating the Spearman correlation to measure the alignment between trial and burden shares
-source("source/safe_spearman.R")
+source("source/safe_spearman.R", local = TRUE)
 
 # function for summarizing the alignment between trial and burden shares, including the mismatch percentage
-source("source/summarize_alignment.R")
+source("source/summarize_alignment.R", local = TRUE)
 ```
 
 ```{r build}
@@ -120,7 +152,7 @@ plot_ly(
       var point = event.points && event.points[0];
       if (!point || !point.location) return;
       var link = document.getElementById('mismatch-profile');
-      link.href = 'explorer/priorities.html?country=' + encodeURIComponent(point.location);
+      link.href = 'mismatch.html?country=' + encodeURIComponent(point.location);
       link.textContent = 'Explore the disease mix for ' + point.location;
     });
   }")
@@ -128,7 +160,7 @@ plot_ly(
 
 Select a colored location to update the profile link, or choose a country directly on the map.
 
-<a id="mismatch-profile" href="explorer/priorities.html" aria-live="polite">Choose a country and explore its disease mix</a>
+<a id="mismatch-profile" href="mismatch.html#country-priorities" aria-live="polite">Choose a country and explore its disease mix</a>
 
 ---
 

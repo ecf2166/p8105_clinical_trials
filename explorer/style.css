@@ -35,3 +35,130 @@ nav a[aria-current="page"] { font-weight: 700; color: var(--accent); }
 footer a {color:#e2eee9} footer p {margin-bottom:.5rem}
 
 .full-analysis { padding: .75rem 1rem; background: var(--atlas-tint); border-left: 3px solid var(--accent); }
+
+:root {
+  --paper: #f6faf5;
+  --line: #ceddd2;
+  --ocean: #eaf3eb;
+  --shadow: 0 12px 30px rgba(23, 49, 47, .07);
+}
+
+body {
+  background: radial-gradient(circle at top left, #ffffff 0%, var(--paper) 46%, #edf5ef 100%);
+}
+
+.wrap {
+  width: min(1220px, calc(100% - 48px));
+}
+
+.intro {
+  position: relative;
+  overflow: hidden;
+  margin: 30px 0 24px;
+  padding: 34px 40px 32px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(135deg, #eaf3eb 0%, #ffffff 78%);
+  box-shadow: var(--shadow);
+}
+
+.intro::after {
+  position: absolute;
+  right: -72px;
+  bottom: -116px;
+  width: 260px;
+  height: 260px;
+  border: 1px solid rgba(7, 105, 96, .12);
+  border-radius: 50%;
+  content: "";
+}
+
+.intro h1 {
+  position: relative;
+  z-index: 1;
+  max-width: 820px;
+  font-size: clamp(2.7rem, 5.5vw, 5rem);
+}
+
+.intro .dek {
+  position: relative;
+  z-index: 1;
+  max-width: 390px;
+  color: #355650;
+}
+
+.panel {
+  border-color: var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.tools {
+  padding: 16px 22px;
+  background: rgba(255, 255, 255, .82);
+}
+
+.map-pane {
+  background: var(--ocean);
+}
+
+main.wrap > section:not(#explore),
+#analysis > section {
+  margin: 24px 0;
+  padding: 26px 30px 28px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, .88);
+  box-shadow: 0 8px 22px rgba(23, 49, 47, .045);
+}
+
+main.wrap > section:not(#explore) + section,
+#analysis > section + section {
+  border-top: 1px solid var(--line);
+}
+
+main.wrap > section:not(#explore) > h2,
+#analysis > section > h2 {
+  margin-top: 0;
+  font-size: clamp(1.8rem, 3vw, 2.45rem);
+  letter-spacing: -.025em;
+}
+
+#analysis .intro + .full-analysis {
+  margin: -8px 0 24px;
+  border-radius: 5px;
+  box-shadow: 0 4px 12px rgba(23, 49, 47, .035);
+}
+
+#analysis .result-story {
+  border-radius: 5px;
+}
+
+#analysis .scroll,
+#analysis .annual-chart {
+  margin-top: 16px;
+}
+
+.study-links article {
+  border-color: var(--line);
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(23, 49, 47, .04);
+}
+
+footer {
+  margin-top: 42px;
+}
+
+@media(max-width:760px) {
+  .wrap {
+    width: min(100% - 28px, 1220px);
+  }
+  .intro {
+    margin-top: 16px;
+    padding: 28px 24px 26px;
+  }
+  main.wrap > section:not(#explore),
+  #analysis > section {
+    padding: 20px 18px 22px;
+  }
+}
