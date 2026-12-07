@@ -36,22 +36,22 @@ For each country, we compare its **trial mix** (share of classified trials in ea
 The country profile below compares all 20 categories for a selected location and shows how the results change with a zero- to three-year lag. The saved classifications used here include eligible proposed mappings.
 
 <section id="country-priorities" class="country-priorities-panel">
-<p class="country-priorities-kicker">Country priorities</p>
-<h2>Which diseases does a country study?</h2>
+<p class="country-priorities-kicker">Country Priorities</p>
+<h2>Which Diseases Does a Country Study?</h2>
 <p class="country-priorities-dek">Within one country, compare the share of its trials devoted to each disease with the share of its healthy years lost to that disease.</p>
 
 <div class="country-priorities-card">
-<h3>Trial mix and burden mix</h3>
+<h3>Trial Mix and Burden Mix</h3>
 <p id="mix-window"></p>
 <label>Location<select id="mix-place"></select></label>
 <p id="mix-story" class="result-story" aria-live="polite"></p>
 <div class="country-priorities-grid">
 <div>
-<h4>Five largest causes of local burden</h4>
+<h4>Five Largest Causes of Local Burden</h4>
 <div id="mix-bars"></div>
 </div>
 <div>
-<h4>All disease categories</h4>
+<h4>All Disease Categories</h4>
 <div class="scroll"><table><thead><tr><th>Disease category</th><th>Local DALY share</th><th>Local trial share</th><th>Difference (pp)</th></tr></thead><tbody id="mix-rows"></tbody></table></div>
 </div>
 </div>
@@ -59,7 +59,7 @@ The country profile below compares all 20 categories for a selected location and
 </div>
 
 <div class="country-priorities-card">
-<h3>Does the timing change the result?</h3>
+<h3>Does the Timing Change the Result?</h3>
 <p>Mismatch is half the sum of absolute differences between trial and burden shares across all categories. A smaller value means the two distributions are closer. Spearman’s correlation summarizes agreement in the rankings.</p>
 <div class="scroll"><table><thead><tr><th>Lag (years)</th><th>Years compared</th><th>Locations</th><th>Median mismatch</th><th>Median correlation</th></tr></thead><tbody id="lag-rows"></tbody></table></div>
 </div>

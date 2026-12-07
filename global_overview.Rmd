@@ -1,5 +1,5 @@
 ---
-title: "Trial Activity and Global Overview"
+title: "Global Trial Activity"
 output:
   html_document:
     theme: flatly
@@ -79,8 +79,8 @@ period_disease_count <- trial_cause_df |>
 ```{r overview-hero, results='asis', echo=FALSE}
 cat(paste0(
   '<section class="overview-hero" aria-labelledby="overview-hero-title">',
-  '<p class="overview-eyebrow">Global clinical research</p>',
-  '<h2 id="overview-hero-title">Where clinical trials are concentrated</h2>',
+  '<p class="overview-eyebrow">Global Clinical Research</p>',
+  '<h2 id="overview-hero-title">Where Clinical Trials Are Concentrated</h2>',
   '<p>', htmltools::htmlEscape(str_to_sentence(study_type_label)),
   ' by country and disease category, <strong>',
   htmltools::htmlEscape(analysis_period_label),
@@ -253,7 +253,7 @@ function(el, x) {
     document.getElementById('explorer-no-select').style.display    = 'none';
     document.getElementById('explorer-disease-section').style.display = 'block';
     document.getElementById('explorer-study-heading').textContent =
-      'Click a disease bar to view individual studies';
+      'Click a Disease Bar to View Individual Studies';
     document.getElementById('explorer-study-tbody').innerHTML = '';
 
     // Build disease chart
@@ -388,12 +388,12 @@ HTML(paste0(
   '<div id="explorer-disease-section" style="display:none;">',
   '<div class="row">',
   '<div class="col-md-6">',
-  '<h3 id="explorer-panel-title" class="overview-subpanel-title">Disease profile</h3>',
+  '<h3 id="explorer-panel-title" class="overview-subpanel-title">Disease Profile</h3>',
   '<div id="explorer-disease-chart" class="overview-disease-chart"></div>',
   '</div>',
   '<div class="col-md-6">',
   '<h3 id="explorer-study-heading" class="overview-subpanel-title" aria-live="polite">',
-  'Click a disease bar to view individual studies',
+  'Click a Disease Bar to View Individual Studies',
   '</h3>',
   '<div class="overview-study-scroll">',
   '<table class="table table-hover overview-study-table">',
@@ -422,20 +422,20 @@ The companion views below add temporal context, a country ranking, and a locatio
 cat(paste0(
   '<section id="trial-activity-details" class="overview-activity-panel">',
   '<div class="overview-activity-card">',
-  '<h3>Study starts by year</h3>',
+  '<h3>Study Starts by Year</h3>',
   '<p id="start-story"></p>',
   '<div id="annual-chart" class="annual-chart"></div>',
   '<p class="overview-activity-note">Year of study start in the AACT extract. A multinational study contributes once to this chart.</p>',
   '</div>',
   '<div class="overview-activity-card">',
-  '<h3>Countries with the most studies</h3>',
+  '<h3>Countries With the Most Studies</h3>',
   '<p class="overview-activity-note">These ten locations participated in the most distinct studies starting in ',
   htmltools::htmlEscape(analysis_period_label),
   '. Each participating location receives one count per study.</p>',
   '<div id="leaders" class="rank-list"></div>',
   '</div>',
   '<div class="overview-activity-card">',
-  '<h3>Which conditions were studied?</h3>',
+  '<h3>Which Conditions Were Studied?</h3>',
   '<label>Location<select id="activity-place"></select></label>',
   '<p class="result-story" id="activity-story" aria-live="polite"></p>',
   '<div class="scroll"><table><thead><tr>',
@@ -450,7 +450,7 @@ cat(paste0(
 ```
 
 <section class="overview-summary-section" aria-labelledby="overview-heatmap-title">
-<h2 id="overview-heatmap-title">Where disease-specific research is concentrated</h2>
+<h2 id="overview-heatmap-title">Where Disease-Specific Research Is Concentrated</h2>
 <p class="overview-figure-caption">Share of eligible study-country records in the 10 most common disease categories during `r analysis_period_label`.</p>
 
 <div class="overview-figure-card overview-figure-card-wide">
