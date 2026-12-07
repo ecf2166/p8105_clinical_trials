@@ -1,6 +1,5 @@
 ---
 title: "Within-Country Mismatch"
-author: "Emma Fanuele"
 output:
   html_document:
     theme: flatly
@@ -15,6 +14,21 @@ library(tidyverse)
 library(countrycode)
 library(plotly)
 library(scales)
+```
+
+```{css, echo=FALSE}
+/* The site theme puts a bordered box around both .html-widget and the .plotly
+   div inside it, so plotly maps get a box inside a box and spill onto the text below. */
+.main-container .html-widget .plotly { margin: 0; padding: 0; border: 0; }
+
+/* Bar chart in the country profile. These styles live in explorer/style.css,
+   which this page doesn't load, so without them the bars show as plain text. */
+#mix-bars .mix-line { border-top: 1px solid #d1dbd5; padding: .45rem 0; }
+#mix-bars .mix-pair { display: grid; grid-template-columns: 55px 1fr 55px; align-items: center; gap: 8px; font-size: .85rem; }
+#mix-bars .mix-track { background: #e2ebe6; height: .5rem; }
+#mix-bars .mix-track i { display: block; height: 100%; }
+#mix-bars .daly_share { background: #bd542e; }
+#mix-bars .trial_share { background: #076960; }
 ```
 
 ```{r load-data}
@@ -69,9 +83,7 @@ The country profile below compares all 20 categories for a selected location and
 <script defer src="explorer/assets/team-data.js"></script>
 <script defer src="explorer/team.js"></script>
 
-## Methods
-
-```{r functions, echo=TRUE}
+```{r functions}
 trial_country = countries |>
   mutate(
     iso3 = countrycode(country, "country.name", "iso3c", warn = FALSE),
@@ -114,7 +126,8 @@ geo_style = list(
   landcolor = "#e5e5e5",
   showcountries = TRUE,
   countrycolor = "white",
-  projection = list(type = "natural earth")
+  projection = list(type = "natural earth"),
+  lataxis = list(range = c(-58, 85))   # crop off Antarctica
 )
 
 plot_ly(
@@ -147,26 +160,30 @@ plot_ly(
     geo = geo_style,
     margin = list(t = 80)
   ) |>
+  # Clicking a country switches the Location dropdown above to that country and scrolls up to it
   htmlwidgets::onRender("function(el) {
     el.on('plotly_click', function(event) {
       var point = event.points && event.points[0];
       if (!point || !point.location) return;
-      var link = document.getElementById('mismatch-profile');
-      link.href = 'mismatch.html?country=' + encodeURIComponent(point.location);
-      link.textContent = 'Explore the disease mix for ' + point.location;
+      var picker = document.getElementById('mix-place');
+      if (!picker) return;
+      picker.value = point.location;
+      if (picker.value !== point.location) return;
+      picker.dispatchEvent(new Event('change'));
+      document.getElementById('country-priorities').scrollIntoView({behavior: 'smooth'});
     });
   }")
 ```
 
-Select a colored location to update the profile link, or choose a country directly on the map.
-
-<a id="mismatch-profile" href="mismatch.html#country-priorities" aria-live="polite">Choose a country and explore its disease mix</a>
+Click a country on the map to see its full disease profile above.
 
 ---
 
-## Map: Research Relative to Burden — Neoplasms
+## Map: Research Relative to Burden by Disease
 
-The map below shows, for one disease category (Neoplasms), how each country's share of classified trials compares to its share of DALYs. Values above 1× mean more research than burden; below 1× means less.
+For each country, compare its share of classified trials with its share of DALYs for the selected disease. Values above 1× mean more research than burden; below 1× means less.
+
+<label>Disease <select id="focus-cause"></select></label>
 
 ```{r map-focus}
 focus_cause = "Neoplasms"
@@ -208,7 +225,11 @@ plot_ly(
     ),
     geo = geo_style,
     margin = list(t = 80)
-  )
+  ) |>
+  htmlwidgets::onRender("function(el) {
+    window._focusMapEl = el;
+    if (window._focusMapReady) window._focusMapReady();
+  }")
 ```
 
 ---
@@ -217,7 +238,7 @@ plot_ly(
 
 Each point is a country. The dashed line marks where trial share equals DALY share. Points above it receive more research than their burden share; below, less.
 
-```{r scatter, fig.width=11, fig.height=11}
+```{r scatter, fig.width=11, fig.asp=1}
 plot_df = comparison |> filter(n_classified_trials >= min_trials)
 
 cause_cor = plot_df |>
