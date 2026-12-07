@@ -16,7 +16,7 @@ comparison = build_comparison(lag_years)
 country_mix = summarize_alignment(comparison, min_trials)
 mix_rows = comparison |>
   semi_join(country_mix, by = "iso3") |>
-  select(iso3, analysis_cause, daly_share, trial_share)
+  select(iso3, analysis_cause, daly_share, trial_share, log2_ratio, n_trials)
 lag_summary = map_dfr(0:3, function(lag) {
   result = build_comparison(lag)
   eligible = summarize_alignment(result, min_trials)

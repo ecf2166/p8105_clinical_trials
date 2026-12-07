@@ -120,6 +120,65 @@ function showPriorities() {
   }
 }
 
+function showFocusMap() {
+  const select = get("focus-cause");
+  const locationNames = new Map(results.mix.map(r => [r.iso3, r.location]));
+  const geoStyle = {
+    showframe: false, showcoastlines: false,
+    showland: true, landcolor: "#e5e5e5",
+    showcountries: true, countrycolor: "white",
+    projection: {type: "natural earth"},
+    lataxis: {range: [-58, 85]}
+  };
+
+  for (const cat of results.categories) {
+    select.add(new Option(cat, cat));
+  }
+  select.value = "Neoplasms";
+
+  function update(cause) {
+    const el = window._focusMapEl;
+    if (!el) return;
+    const rows = results.mix_rows
+      .filter(r => r.analysis_cause === cause)
+      .map(r => ({ ...r, location: locationNames.get(r.iso3) || r.iso3 }));
+    Plotly.react(el, [{
+      type: "choropleth",
+      locations: rows.map(r => r.iso3),
+      locationmode: "ISO-3",
+      z: rows.map(r => Math.min(Math.max(r.log2_ratio, -3), 3)),
+      zmin: -3, zmax: 3, zmid: 0,
+      colorscale: "Spectral",
+      colorbar: {
+        title: "Trial / DALY share",
+        tickvals: [-3, -2, -1, 0, 1, 2, 3],
+        ticktext: ["1/8×", "1/4×", "1/2×", "1×", "2×", "4×", "8×"]
+      },
+      text: rows.map(r =>
+        "<b>" + r.location + "</b>" +
+        "<br>" + cause +
+        "<br>Share of DALYs: " + percent(r.daly_share) +
+        "<br>Share of trials: " + percent(r.trial_share) +
+        " (" + formatCount(r.n_trials) + " trials)" +
+        "<br>Ratio: " + Math.pow(2, r.log2_ratio).toFixed(2) + "×"
+      ),
+      hoverinfo: "text"
+    }], {
+      title: {
+        text: cause + ": share of trials vs share of burden<br><sup>" + results.window + "</sup>",
+        font: {size: 15}
+      },
+      geo: geoStyle,
+      margin: {t: 80},
+      autosize: true
+    });
+  }
+
+  select.addEventListener("change", () => update(select.value));
+  window._focusMapReady = () => update(select.value);
+  if (window._focusMapEl) update(select.value);
+}
+
 for (const note of document.querySelectorAll(".mapping")) {
   note.textContent = results.proposals
     ? "These disease assignments include approved and eligible proposed MeSH mappings."
@@ -127,3 +186,4 @@ for (const note of document.querySelectorAll(".mapping")) {
 }
 if (get("activity-place")) showActivity();
 if (get("mix-place")) showPriorities();
+if (get("focus-cause")) showFocusMap();
