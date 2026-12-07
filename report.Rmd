@@ -92,26 +92,24 @@ All analyses use approved mappings only. Trials without any MeSH terms (accounti
 
 ## Exploratory Analysis
 
-### Trial Analysis
+### **Trial Analysis**
 
-**Time Trend:**
-We created a bar graph that shows the number of registered clinical trials by start year from 2010 to 2023.
+**Country Explorer:** 
+
+We created an interactive map that visualizes the number of registered clinical trials that started between 2010 and 2023 in each country. Hovering over a country shows the country name and the number of registered clinical trials in that country. Selecting a country brings up the "disease research profile" of that country, including a bar graph that illustrates the percentage of that country's active MeSH-indexed trials that fall into each disease category. Clicking on any of the bars brings up a table with individual study examples from that country and disease category.
 
 
-**Country Participation:** 
-We created a map that visualizes the number of registered clinical trials that started between 2010 and 2023 in each country. Hovering over a country shows the country name and the number of registered clinical trials in that country.
+**Trial Activity Details:**
 
-We also created a bar graph that shows the 10 countries with the greatest number of registered clinical trials from 2010 to 2023.
+We created a bar graph that shows the number of registered clinical trials globally by start year from 2010 to 2023. For this graph, we made it so a multinational study only contributes once. 
+
+We created another bar graph that shows the 10 countries with the greatest number of registered clinical trials from 2010 to 2023 and the number of trials from that country.
 
 
 **Conditions Studied:**
 We created an interactive table where readers can select a country and learn about the number of trials that were started in that country from 2010 to 2023, the types of diseases that the trials were investigating, the number of trials that investigated that type of disease, and the proportion of the total trials that disease category takes up. 
 
 We also created a heatmap that shows what share of a country’s MeSH-indexed interventional trials from 2010–2023 fall into each of the top 10 disease categories globally. 
-
-
-**Country Explorer:** 
-We created an interactive map in which readers can select a country and move from an aggregate count to disease-specific activity and, where available, individual study examples. 
 
 
 ### Disease Burden Analysis
