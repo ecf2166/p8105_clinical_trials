@@ -63,6 +63,7 @@ if (window.hljs) {
 
 
 
+<link rel="stylesheet" href="atlas-theme.css" type="text/css" />
 
 
 
@@ -291,7 +292,6 @@ div.tocify {
 
 
 
-<link rel="stylesheet" href="atlas-theme.css" type="text/css" />
 </head>
 
 <body>
@@ -308,7 +308,6 @@ div.tocify {
 </div>
 
 <div class="toc-content col-xs-12 col-sm-8 col-md-9">
-
 
 
 
@@ -376,50 +375,79 @@ div.tocify {
 </div>
 
 
-<p><strong>Research question:</strong> How do income group and
-development indicators relate to trial activity and research–burden
-alignment?</p>
-<p><a href="explorer/index.html#income">Compare disease burden and trial
-participation by income group</a>. Select a disease to compare the four
-groups. This pooled view uses World Bank FY2024 membership for both
-measures and includes locations with a known classification.</p>
-<hr />
-<div id="overview" class="section level2">
-<h2>Overview</h2>
-<p>This page will examine how the patterns identified in the <a
-href="mismatch.html">within-country mismatch</a> and <a
-href="cross_country.html">cross-country alignment</a> analyses vary
-across World Bank income groups (low, lower-middle, upper-middle, high
-income) and country-level development indicators.</p>
-<p>Planned analyses include:</p>
-<ul>
-<li><strong>Trial volume by income group</strong> — Are registered
-trials disproportionately concentrated in high-income countries?</li>
-<li><strong>Research–burden gap by income group</strong> — Do low-income
-countries systematically show larger negative gaps (more burden, less
-research)?</li>
-<li><strong>Development indicators and alignment</strong> — Do GDP per
-capita, health expenditure, and research infrastructure predict how well
-a country’s trial portfolio matches its disease burden?</li>
-<li><strong>Temporal trends by income group</strong> — Has the gap
-between high- and low-income countries widened or narrowed over
-time?</li>
-</ul>
-<hr />
+<p>How does a disease’s share of recorded trial participation compare
+with its share of health loss across the four World Bank income
+groups?</p>
+<div id="cardiovascular-diseases" class="section level2">
+<h2>Cardiovascular diseases</h2>
+<p>Across locations with known income classifications, high-income
+locations accounted for <strong>79.9% of cardiovascular trial
+participations</strong> and <strong>15.5% of cardiovascular
+DALYs</strong> in 2010–2023. The table shows how the remaining
+participations and burden were distributed. A negative gap means the
+group accounted for a greater share of health loss than of recorded
+trial participation.</p>
+<table>
+<colgroup>
+<col width="24%" />
+<col width="13%" />
+<col width="32%" />
+<col width="29%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Income group</th>
+<th align="left">DALY share</th>
+<th align="left">Trial participation share</th>
+<th align="right">Gap (percentage points)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Low income</td>
+<td align="left">5.1%</td>
+<td align="left">0.1%</td>
+<td align="right">-4.9</td>
+</tr>
+<tr class="even">
+<td align="left">Lower middle income</td>
+<td align="left">38.9%</td>
+<td align="left">3.7%</td>
+<td align="right">-35.2</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper middle income</td>
+<td align="left">40.6%</td>
+<td align="left">16.3%</td>
+<td align="right">-24.3</td>
+</tr>
+<tr class="even">
+<td align="left">High income</td>
+<td align="left">15.5%</td>
+<td align="left">79.9%</td>
+<td align="right">64.4</td>
+</tr>
+</tbody>
+</table>
+<p>High-income locations had a positive gap in <strong>20 of 20 disease
+categories</strong>. Individual countries within a group can have
+different gaps. <a href="explorer/index.html#income">Compare the four
+groups for another disease</a>.</p>
 </div>
-<div id="data-sources" class="section level2">
-<h2>Data Sources</h2>
-<ul>
-<li><strong>Income groups for the map</strong> — <a
+<div id="how-we-calculated-the-shares" class="section level2">
+<h2>How we calculated the shares</h2>
+<p>For each disease, we summed IHME DALYs across countries in each group
+and divided by total DALYs for that disease across all locations with a
+known group. We repeated the calculation using AACT trial-country
+participations with approved disease mappings. A multinational trial
+contributes once per participating country within a disease category.
+The gap subtracts the DALY share from the participation share.</p>
+<p>We applied FY2024 income groups throughout the pooled period. This
+lets readers compare the same set of locations for both measures. The
+analysis describes geographic differences and cannot establish how
+changes in national income affect research activity. <a
 href="https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country">World
-Bank historical classifications</a>, using the FY2024 column. The
-project also collected IHME income-group DALY aggregates.</li>
-<li><strong>World Bank development indicators</strong> — <em>(to be
-incorporated)</em></li>
-<li><strong>Trial and burden data</strong> — consistent with other
-analyses (AACT + IHME GBD)</li>
-</ul>
-<hr />
+Bank historical classifications</a></p>
 </div>
 
 
