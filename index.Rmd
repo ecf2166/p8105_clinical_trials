@@ -7,30 +7,23 @@ output:
 ---
 
 **Alexa Burko · Emma Fanuele · Lauren Littig · Sanyu Takirambudde**
+
 *Columbia University P8105 Data Science I, Fall 2026*
 
 ---
 
 Clinical trials are essential to advancing medical knowledge, yet the distribution of registered research across countries may not reflect where the greatest health needs lie. This project uses data from [ClinicalTrials.gov (AACT)](https://aact.ctti-clinicaltrials.org/snapshots) and [IHME Global Burden of Disease 2023 (DALYs)](https://www.healthdata.org/research-analysis/gbd) to examine whether research activity aligns with disease burden across countries and disease categories.
 
-[**Explore the combined trial activity and global overview**](global_overview.html) to see the analysis-period map, research trends, disease profiles, and individual study records. For disease-burden alignment, use the [global alignment map](explorer/index.html) or start with [Nigeria and Kenya for neglected tropical diseases and malaria](explorer/index.html?country=NGA&compare=KEN). Read the [group report](report.html) for the analyses or visit the [project repository](https://github.com/ecf2166/p8105_clinical_trials) for the code.
-
----
-
-## Explore trial activity
-
-The [combined trial activity and global overview](global_overview.html) page brings the project’s country map, annual activity trend, top-country ranking, active-study disease profiles, and searchable ClinicalTrials.gov records into one place. All of these views use the shared 2010–2023 analysis window.
+[**Explore the combined trial activity and global overview**](global_overview.html) to see the analysis-period map, research trends, disease profiles, and individual study records. For disease-burden alignment, use the [global alignment map](explorer/index.html). Read the [group report](report.html) for the analyses or visit the [project repository](https://github.com/ecf2166/p8105_clinical_trials) for the code.
 
 ---
 
 ## What We're Investigating
 
-| Analysis | Question | Lead |
-|---|---|---|
-| [Trial Activity and Global Overview](global_overview.html) | How is clinical research distributed across countries and disease categories? | Lauren |
-| [Within-Country Mismatch](mismatch.html) | Do countries run trials in the diseases that make up most of their own burden? | Emma |
-| [Cross-Country Alignment](cross_country.html) | For a given disease, do countries carrying more burden also account for more research? | Sanyu |
-| [World Bank Analysis](world_bank.html) | How do shares of disease burden and trial participation compare across income groups? | Alexa |
+| Analysis | Question |
+|---|---|
+| [Trial Activity and Global Overview](global_overview.html) | How is clinical research distributed across countries and disease categories? |
+| [Within-Country Mismatch](mismatch.html) | Do countries run trials in the diseases that make up most of their own burden? |
 
 ---
 
@@ -38,4 +31,4 @@ The [combined trial activity and global overview](global_overview.html) page bri
 
 - **AACT** — Aggregate Analysis of ClinicalTrials.gov; interventional trials with at least one listed country
 - **IHME GBD** — IHME Global Burden of Disease 2023 disability-adjusted life years (DALYs) by country and cause, 2010–2023
-- **World Bank** — FY2024 income classifications for the [income comparison](explorer/index.html#income).
+- **World Bank** — FY2024 income classifications for the income comparison.

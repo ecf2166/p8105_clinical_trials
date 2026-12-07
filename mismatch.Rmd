@@ -35,7 +35,7 @@ For each country, we compare its **trial mix** (share of classified trials in ea
 
 ---
 
-[Choose a location to compare its trial and burden shares across all 20 categories](explorer/priorities.html). This view also shows how the results change with a zero- to three-year lag. The saved classifications used here include eligible proposed mappings. The [cross-country analysis](cross_country.html) uses approved mappings only.
+[Choose a location to compare its trial and burden shares across all 20 categories](explorer/priorities.html). This view also shows how the results change with a zero- to three-year lag. The saved classifications used here include eligible proposed mappings.
 
 ## Methods
 

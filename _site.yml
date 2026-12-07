@@ -7,7 +7,6 @@ output:
     css: atlas-theme.css
     toc: true
     toc_float: true
-    code_folding: hide
 exclude:
   - cleaning.Rmd
   - mesh_gbd_crosswalk.Rmd
