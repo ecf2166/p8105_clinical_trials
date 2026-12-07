@@ -1,6 +1,5 @@
 ---
 title: "Trial Activity and Global Overview"
-author: "Lauren Littig"
 output:
   html_document:
     theme: flatly
@@ -35,8 +34,6 @@ trials_df <- studies |>
 
 years_keep       <- 2010:2023
 analysis_period_label <- paste(min(years_keep), max(years_keep), sep = "–")
-trend_years <- years_keep
-trend_period_label <- analysis_period_label
 study_types <- sort(unique(na.omit(studies$study_type)))
 study_type_label <- if (
   length(study_types) == 1L && study_types == "INTERVENTIONAL"
@@ -82,6 +79,7 @@ period_disease_count <- trial_cause_df |>
 ```{r overview-hero, results='asis', echo=FALSE}
 cat(paste0(
   '<section class="overview-hero" aria-labelledby="overview-hero-title">',
+  '<p class="overview-eyebrow">Global clinical research</p>',
   '<h2 id="overview-hero-title">Where clinical trials are concentrated</h2>',
   '<p>This page summarizes how ', htmltools::htmlEscape(study_type_label),
   ' are distributed across countries and disease categories. The analysis window is <strong>',
@@ -90,11 +88,10 @@ cat(paste0(
   '</section>'
 ))
 ```
----
 
 ## Interactive Country Explorer
 
-Click a country on the map to see its disease research profile. Then click a disease bar to browse individual registered studies. The map uses the `r analysis_period_label` analysis window; the disease profile and study table use `r active_status_label` within the same window (statuses: `r active_status_description`).
+Click a country on the map to see its disease research profile. Then click a disease bar to browse individual registered studies. The map uses the `r analysis_period_label` analysis window; the disease profile and study table use `r active_status_label` within the same window.
 
 ```{r overview-analysis-data, include=FALSE}
 mesh_ids <- trial_terms_df |>
@@ -231,6 +228,10 @@ tags$script(HTML(paste0(
 )))
 ```
 
+
+<div class="overview-map-card">
+<p class="overview-panel-kicker">Global distribution</p>
+<p class="overview-map-caption">Click a country to open its active-study disease profile and browse the linked study records below.</p>
 
 ```{r explorer-map}
 js_click_handler <- "
@@ -416,7 +417,7 @@ HTML(paste0(
 
 ## Trial Activity Details
 
-The original Trial Activity views are included here so the study-start trend, country ranking, and location-specific disease table remain on the same page as the interactive map and active-study profiles.
+The companion views below add temporal context, a country ranking, and a location-level disease profile to the interactive map.
 
 ```{r trial-activity-details, results='asis', echo=FALSE}
 cat(paste0(
@@ -449,84 +450,11 @@ cat(paste0(
 ))
 ```
 
-### These three views provide a compact summary of where registered studies are concentrated, how activity changes over time, and which disease categories appear most often across countries
-
-
-<div class="overview-figure-grid">
-<div class="overview-figure-card">
-<h3>Countries with the Most Registered Studies</h3>
-<p class="overview-figure-caption">Top 20 countries in the `r analysis_period_label` analysis window.</p>
-
-```{r top-countries, fig.alt="Horizontal bar chart ranking the 20 countries with the most registered studies in the analysis window.", fig.width=9, fig.height=7, fig.asp=NULL}
-studies_by_country <- countries |>
-  semi_join(selected_studies, by = "nct_id") |>
-  group_by(country) |>
-  summarise(n_studies = n_distinct(nct_id), .groups = "drop") |>
-  arrange(desc(n_studies))
-
-studies_by_country |>
-  slice_max(n_studies, n = 20) |>
-  ggplot(aes(x = n_studies, y = reorder(country, n_studies))) +
-  geom_col(fill = "#076960", width = 0.72) +
-  geom_text(
-    aes(label = comma(n_studies)),
-    hjust = -0.1,
-    size = 3.2,
-    color = "#17312f"
-  ) +
-  scale_x_continuous(
-    labels = comma,
-    expand = expansion(mult = c(0, 0.1))
-  ) +
-  labs(
-    x = "Number of unique registered studies",
-    y = NULL,
-    subtitle = paste("Analysis window:", analysis_period_label)
-  ) +
-  theme_minimal(base_size = 12) +
-  theme(
-    panel.grid.major.y = element_blank(),
-    plot.subtitle = element_text(color = "#526b67"),
-    plot.margin = margin(5.5, 35, 5.5, 5.5)
-  )
-```
-
-</div>
-<div class="overview-figure-card">
-<h3>Clinical Research Activity Over Time</h3>
-<p class="overview-figure-caption">Unique registered studies by start year.</p>
-
-```{r time-trend, fig.alt="Line chart showing the number of registered studies by start year across the analysis window.", fig.width=9, fig.height=5.5, fig.asp=NULL}
-studies_by_year <- studies |>
-  mutate(year = year(start_date)) |>
-  filter(year %in% trend_years) |>
-  group_by(year) |>
-  summarize(n_studies = n_distinct(nct_id), .groups = "drop")
-
-studies_by_year |>
-  ggplot(aes(x = year, y = n_studies)) +
-  geom_line(linewidth = 1, color = "#2c7bb6") +
-  geom_point(size = 2, color = "#2c7bb6") +
-  scale_x_continuous(breaks = trend_years) +
-  scale_y_continuous(labels = comma) +
-  labs(
-    x = "Study start year",
-    y = "Number of studies",
-    subtitle = paste("Analysis window:", analysis_period_label)
-  ) +
-  theme_minimal(base_size = 12) +
-  theme(
-    axis.text.x = element_text(angle = 45, hjust = 1),
-    plot.subtitle = element_text(color = "#526b67")
-  )
-```
-
-</div>
-</div>
+<section class="overview-summary-section" aria-labelledby="overview-heatmap-title">
+<h2 id="overview-heatmap-title">Where disease-specific research is concentrated</h2>
+<p class="overview-figure-caption">Share of eligible study-country records in the 10 most common disease categories during `r analysis_period_label`.</p>
 
 <div class="overview-figure-card overview-figure-card-wide">
-<h3>Disease-Specific Clinical Trials Across Countries</h3>
-<p class="overview-figure-caption">Share of eligible study-country records in the 10 most common disease categories during `r analysis_period_label`.</p>
 
 ```{r disease-heatmap, fig.alt="Heatmap showing the percentage of eligible study-country records in the top 20 countries across the 10 most common disease categories.", fig.width=12, fig.height=7.5, fig.asp=NULL}
 country_disease |>
@@ -554,3 +482,4 @@ country_disease |>
 ```
 
 </div>
+ </section>
