@@ -81,17 +81,17 @@ cat(paste0(
   '<section class="overview-hero" aria-labelledby="overview-hero-title">',
   '<p class="overview-eyebrow">Global clinical research</p>',
   '<h2 id="overview-hero-title">Where clinical trials are concentrated</h2>',
-  '<p>This page summarizes how ', htmltools::htmlEscape(study_type_label),
-  ' are distributed across countries and disease categories. The analysis window is <strong>',
+  '<p>', htmltools::htmlEscape(str_to_sentence(study_type_label)),
+  ' by country and disease category, <strong>',
   htmltools::htmlEscape(analysis_period_label),
-  '</strong>. All views use studies with start dates in this window.</p>',
+  '</strong>.</p>',
   '</section>'
 ))
 ```
 
-## Interactive Country Explorer
+## Country Explorer
 
-Click a country on the map to see its disease research profile. Then click a disease bar to browse individual registered studies. The map uses the `r analysis_period_label` analysis window; the disease profile and study table use `r active_status_label` within the same window.
+The map shows all `r study_type_label` in `r analysis_period_label`. Click a country, then a disease bar, to browse `r active_status_label` in the same window.
 
 ```{r overview-analysis-data, include=FALSE}
 mesh_ids <- trial_terms_df |>
@@ -231,7 +231,6 @@ tags$script(HTML(paste0(
 
 <div class="overview-map-card">
 <p class="overview-panel-kicker">Global distribution</p>
-<p class="overview-map-caption">Click a country to open its active-study disease profile and browse the linked study records below.</p>
 
 ```{r explorer-map}
 js_click_handler <- "
