@@ -38,7 +38,6 @@ To answer this question, we developed multiple sub-questions:
 1. How is registered clinical trial activity distributed geographically, and how has this changed over time?
 2. Do the diseases studied in a given country reflect that country's own disease burden?
 3. For a given disease, do countries carrying more of the global burden also account for more of the research activity?
-4. How does income level relate to research-burden alignment?
 
 ---
 
@@ -136,7 +135,20 @@ The table shows the local DALY share, the local trial share, and the difference 
 
 Finally, we examined if different lags between the DALY data and the trial data altered the results. We created a table that compares the number of eligible countries, the median trial-burden mismatch, and the median correlation for a lag of 0, 1, 2, and 3 years. The trial-burden mismatch is half the sum of absolute differences between trial and burden shares across all categories. Spearman’s correlation summarizes agreement in the rankings
 
-need to do rest of this page
+
+**Map: Trial–Burden Mismatch by Country:**
+We created a map that shows the percent mismatch between trial mix and burden mix. Hovering over a country shows the country name, the number of classified trials in that country, the percent mismatch, the Spearman rho, the disease category with the greatest local burden, and the disease category that is most studied in that country. This map uses DALYs from 2009–2022 and trials starting in 2010–2023 and is restricted to countries with at least 30 classified trials.
+
+
+**Map: Research Relative to Burden by Disease:**
+We created an interactive map in which readers can select a disease category and, for each country, compare its share of classified trials with its share of DALYs for the selected disease. Values above 1× means the country contributes more to the research in that disease category than to the burden. Values below 1× means the country contributes less to the research in that disease category than to the burden. This map uses DALYs from 2009–2022 and trials starting in 2010–2023.
+
+
+**Scatter: Trial Share vs DALY Share, by Category:**
+We created 20 scatters plots (one for each disease category) that illustrate the distribution of trial-burden mismatch for countries with at least 30 classified trials. A diagonal dashed line through the plots marks where trial share equals DALY share.
+Countries that fall on the left side of the dashed line contribute more to the research in the disease category than to the burden, while countries that fall on the right side of the dashed line contribute more to the burden in the disease category than to the research. The Spearman row is also shown for each scatter plot. This map uses DALYs from 2009–2022 and trials starting in 2010–2023.
+
+
 ---
 
 ## Discussion
@@ -145,7 +157,7 @@ need to do rest of this page
 
 We found that the number of new registered studies globally increases with every subsequent year, with the exception of 2020 and 2022. We expected that the number of new registered studies globally would increase with time, and it is understandable why 2020 was an exception to this due to the COVID-19 pandemic. However, it is unclear why the number of new registered studies slightly decreased in 2022. 
 
-The top 3 countries with the greatest number of registered clinical trials from 2019 to 2023 (shouldnt this be 2010 to 2023?) are the United States (with over x studies), China (with over x studies), and France (with over x studies). 
+The top 3 countries with the greatest number of registered clinical trials from 2010 to 2023 are the United States (with over 100,000 studies), China (with over 25,000 studies), and France (with almost 20,000 studies). 
 
 We found that trials on neoplasms make up the greatest share of the interventional trials of most of the 20 countries with the greatest number of registered trials. 
 
@@ -158,13 +170,16 @@ The United States has the largest positive alignment gap for every disease categ
 India has the largest negative alignment gap for every disease category except for HIV/AIDs and sexually transmitted infections, musculoskeletal disorders, neglected tropical diseases and malaria, neoplasms, neurological disorders, sense organ diseases, skin and subcutaneous diseases, and substance use disorders. China has the largest negative alignment gap for 6 of the previous 8 disease categories not led by India. Other countries with consistently large negative alignment gaps include Indonesia, Pakistan, 
 Russian Federation, Nigeria, and Democratic Republic of the Congo. 
 
-For the majority of the 20 disease categories, low income, lower middle income, and upper middle income countries contribute more to the disease burden than to the trial participation. Contrastingly, for all 20 disease categories, high income countries contribute more to the trial participation than the disease burden 
+For the majority of the 20 disease categories, low income, lower middle income, and upper middle income countries contribute more to the disease burden than to the trial participation. Contrastingly, for all 20 disease categories, high income countries contribute more to the trial participation than the disease burden.
 
 ### **Within-Country Mismatch**
 
-Among 112 countries with at least 30 classified trials, the median within-country mismatch was 37.5%. Disease categories with greater burden generally ranked higher in countries’ trial portfolios, although the shares devoted to those categories often differed substantially from their shares of DALYs.
+Among 112 countries with at least 30 classified trials, the median within-country mismatch was 37.5%. Disease categories with greater burden generally ranked higher in countries’ trial portfolios, although the shares devoted to those categories often differed substantially from their shares of DALYs. Across lags of zero to three years, median mismatch ranged from 37.1% to 38.1%. The three-year analysis included 109 countries and a different matched time window. The median was similar across these specifications.
 
-Across lags of zero to three years, median mismatch ranged from 37.1% to 38.1%. The three-year analysis included 109 countries and a different matched time window. The median was similar across these specifications.
+Countries in North America, South America, and Europe tend to have lower rates of mismatch between trial mix and burden mix than countries in Asia, Africa, and Oceania.
+
+Countries tend to contribute more to research in diabetes and kidney diseases, HIV/AIDs and sexually transmitted infections, neoplasms, and skin and subcutaneous diseases than to the burden of those disease categories. On the other hand, countries tend to contribute less to research in cardiovascular diseases, enteric infections, injuries, maternal and neonatal disorders, nutritional deficiencies, sense organ diseases, and substance use disorders.
+
 
 
 ---
@@ -182,4 +197,8 @@ Key limitations include:
 
 ## Conclusion
 
-*[Conclusions — to be completed.]*
+Global clinical trial activity from 2010 to 2023 reveals substantial geographic and disease-level disparities between where medical research occurs and where health needs are greatest. Although annual registered interventional trials generally grew over this period, research remains heavily concentrated in a small number of mostly high-income nations, led by the United States, China, and France, and disproportionately focused on specific conditions such as neoplasms.
+
+Across all disease categories, high-income countries account for a greater share of clinical trial participation than their share of global disease burden, whereas low- and middle-income countries, particularly populous nations such as India, China, Indonesia, Pakistan, Nigeria, and the Democratic Republic of the Congo, bear a disproportionate share of DALYs relative to their trial activity. Within individual countries, research portfolios diverge from health priorities, yielding a median within-country mismatch of 37.5%. Higher misalignment is observed across Asia, Africa, and Oceania, alongside under-representation of trials in high-burden areas like cardiovascular diseases, maternal and neonatal disorders, injuries, and enteric infections.
+
+While readers should consider the registry coverage biases toward U.S.-based and industry-sponsored studies and constraints in MeSH-to-GBD condition mapping, these findings highlight a persistent misalignment in the global research ecosystem. Addressing these gaps will require expanding clinical trial infrastructure, strengthening international registries, and incentivizing research investments that better reflect local and global disease burdens.
