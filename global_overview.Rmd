@@ -76,19 +76,6 @@ period_disease_count <- trial_cause_df |>
   nrow()
 ```
 
-```{r overview-hero, results='asis', echo=FALSE}
-cat(paste0(
-  '<section class="overview-hero" aria-labelledby="overview-hero-title">',
-  '<p class="overview-eyebrow">Global Clinical Research</p>',
-  '<h2 id="overview-hero-title">Where Clinical Trials Are Concentrated</h2>',
-  '<p>', htmltools::htmlEscape(str_to_sentence(study_type_label)),
-  ' by country and disease category, <strong>',
-  htmltools::htmlEscape(analysis_period_label),
-  '</strong>.</p>',
-  '</section>'
-))
-```
-
 ## Country Explorer
 
 The map shows all `r study_type_label` in `r analysis_period_label`. Click a country, then a disease bar, to browse `r active_status_label` in the same window.
@@ -375,7 +362,7 @@ plot_ly(
 
 ```{r explorer-ui, results='asis'}
 HTML(paste0(
-  '<section class="overview-explorer-panel" aria-labelledby="explorer-panel-title">',
+  '<section class="overview-explorer-panel" aria-labelledby="explorer-country-title">',
   '<div id="explorer-country-title" class="overview-selection-title" aria-live="polite">',
   'Click a country on the map to begin',
   '</div>',
@@ -388,7 +375,6 @@ HTML(paste0(
   '<div id="explorer-disease-section" style="display:none;">',
   '<div class="row">',
   '<div class="col-md-6">',
-  '<h3 id="explorer-panel-title" class="overview-subpanel-title">Disease Profile</h3>',
   '<div id="explorer-disease-chart" class="overview-disease-chart"></div>',
   '</div>',
   '<div class="col-md-6">',
@@ -415,8 +401,6 @@ HTML(paste0(
 ```
 
 ## Trial Activity Details
-
-The companion views below add temporal context, a country ranking, and a location-level disease profile to the interactive map.
 
 ```{r trial-activity-details, results='asis', echo=FALSE}
 cat(paste0(
