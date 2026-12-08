@@ -15,9 +15,6 @@ library(lubridate)
 library(countrycode)
 library(plotly)
 library(scales)
-library(jsonlite)
-library(htmltools)
-library(htmlwidgets)
 ```
 
 ```{r load-data}
@@ -76,22 +73,9 @@ period_disease_count <- trial_cause_df |>
   nrow()
 ```
 
-```{r overview-hero, results='asis', echo=FALSE}
-cat(paste0(
-  '<section class="overview-hero" aria-labelledby="overview-hero-title">',
-  '<p class="overview-eyebrow">Global Clinical Research</p>',
-  '<h2 id="overview-hero-title">Where Clinical Trials Are Concentrated</h2>',
-  '<p>', htmltools::htmlEscape(str_to_sentence(study_type_label)),
-  ' by country and disease category, <strong>',
-  htmltools::htmlEscape(analysis_period_label),
-  '</strong>.</p>',
-  '</section>'
-))
-```
-
 ## Country Explorer
 
-The map shows all `r study_type_label` in `r analysis_period_label`. Click a country, then a disease bar, to browse `r active_status_label` in the same window.
+The map shows all `r study_type_label` in `r analysis_period_label`. Hover over a country to see its study count. Search the tables below by country or disease to explore active studies.
 
 ```{r overview-analysis-data, include=FALSE}
 mesh_ids <- trial_terms_df |>
@@ -175,278 +159,75 @@ country_disease_pcts_iso3 <- country_disease_iso3 |>
   left_join(country_totals_iso3, by = "iso3") |>
   mutate(pct = round(100 * n_studies / n_eligible, 1))
 
-# Disease lookup: named list by iso3
-disease_lookup <- lapply(
-  split(
-    country_disease_pcts_iso3 |>
-      select(disease = disease_category, n = n_studies, pct),
-    country_disease_pcts_iso3$iso3
-  ),
-  function(df) df[order(df$pct), ]
-)
+# Keep up to 50 recent examples per country and disease in the 25 largest active portfolios.
+top_25 <- country_totals_iso3 |>
+  slice_max(n_eligible, n = 25, with_ties = FALSE)
 
-# Study details: top 25 countries, active studies, max 50 per country+disease
-top_25_iso3 <- country_totals_iso3 |>
-  slice_max(n_eligible, n = 25, with_ties = FALSE) |>
-  pull(iso3)
-
-study_js_df <- country_disease_iso3 |>
-  filter(iso3 %in% top_25_iso3) |>
-  left_join(
-    trials_df |> select(nct_id, brief_title, overall_status, start_date),
-    by = "nct_id"
-  ) |>
-  mutate(
-    key = paste0(iso3, "___", disease_category),
-    id  = nct_id,
-    t   = str_trunc(coalesce(brief_title, ""), 110),
-    s   = coalesce(overall_status, ""),
-    d   = coalesce(format(as.Date(start_date), "%Y-%m-%d"), "")
-  ) |>
-  arrange(key, desc(d)) |>
-  group_by(key) |>
+examples <- country_disease_iso3 |>
+  semi_join(top_25, by = "iso3") |>
+  inner_join(trials_df |> select(nct_id, brief_title, overall_status, start_date), by = "nct_id") |>
+  arrange(desc(start_date), nct_id) |>
+  group_by(iso3, disease_category) |>
   slice_head(n = 50) |>
-  ungroup()
-
-study_lookup <- lapply(
-  split(
-    study_js_df |> select(id, t, s, d),
-    study_js_df$key
-  ),
-  function(df) df
-)
+  ungroup() |>
+  left_join(map_counts |> select(iso3, country_name), by = "iso3")
 ```
 
-```{r inject-js-data, results='asis'}
-# Inject data as JavaScript globals before the widgets render
-tags$script(HTML(paste0(
-  "window._diseaseByCountry = ",
-  toJSON(disease_lookup, auto_unbox = TRUE, null = "null"),
-  ";\nwindow._studiesByKey = ",
-  toJSON(study_lookup,   auto_unbox = TRUE, null = "null"),
-  ";"
-)))
+```{r activity-map}
+plot_ly(map_counts, type = "choropleth", locations = ~iso3, z = ~n_studies,
+        text = ~paste(country_name, comma(n_studies), "studies"), hoverinfo = "text",
+        colors = c("#eaf3eb", "#076960"), colorbar = list(title = "Studies"))
 ```
 
+### Active studies by country and condition
 
-<div class="overview-map-card">
-<p class="overview-panel-kicker">Global distribution</p>
+Percentages use active studies in each country with a direct MeSH term. A study can appear in several categories.
 
-```{r explorer-map}
-js_click_handler <- "
-function(el, x) {
-  el.on('plotly_click', function(eventData) {
-    if (!eventData || !eventData.points || !eventData.points.length) return;
-    var pt = eventData.points[0];
-    var iso3 = pt.location;
-    if (!iso3 || !window._diseaseByCountry) return;
-
-    window._selectedIso3 = iso3;
-
-    // Extract country name from hover text '<b>Name</b><br>...'
-    var rawText = Array.isArray(pt.text) ? pt.text[0] : (pt.text || '');
-    var countryName = rawText.split('<br>')[0].replace(/<[^>]+>/g, '') || iso3;
-    window._selectedCountryName = countryName;
-
-    document.getElementById('explorer-country-title').textContent =
-      'Disease research profile: ' + countryName;
-    document.getElementById('explorer-no-select').style.display    = 'none';
-    document.getElementById('explorer-disease-section').style.display = 'block';
-    document.getElementById('explorer-study-heading').textContent =
-      'Click a Disease Bar to View Individual Studies';
-    document.getElementById('explorer-study-tbody').innerHTML = '';
-
-    // Build disease chart
-    var diseases = (window._diseaseByCountry[iso3] || []).slice();
-    diseases.sort(function(a, b) { return a.pct - b.pct; });
-
-    var maxPct = diseases.length > 0
-      ? Math.max.apply(null, diseases.map(function(d) { return d.pct; }))
-      : 10;
-
-    Plotly.react(
-      'explorer-disease-chart',
-      [{
-        type: 'bar',
-        orientation: 'h',
-        x: diseases.map(function(d) { return d.pct; }),
-        y: diseases.map(function(d) { return d.disease; }),
-        customdata: diseases.map(function(d) { return [d.disease, d.n]; }),
-        hovertemplate: '<b>%{y}</b><br>%{x:.1f}%% — %{customdata[1]} studies' +
-                       '<br><i>Click to view studies</i><extra></extra>',
-        marker: { color: '#2c7bb6' }
-      }],
-      {
-        margin: { l: 220, r: 30, t: 20, b: 50 },
-        xaxis: {
-          title: '% of active MeSH-indexed studies',
-          range: [0, Math.min(100, maxPct * 1.3 + 2)]
-        },
-        yaxis: { automargin: true, tickfont: { size: 10 } },
-        height: 460
-      }
-    );
-
-    // Register disease-chart click (remove any previous handler first)
-    var dDiv = document.getElementById('explorer-disease-chart');
-    dDiv.removeAllListeners('plotly_click');
-
-    dDiv.on('plotly_click', function(d2) {
-      if (!d2 || !d2.points || !d2.points.length) return;
-      var disease = d2.points[0].customdata[0];
-      if (!disease) return;
-
-      var key     = iso3 + '___' + disease;
-      var studies = window._studiesByKey[key] || [];
-
-      document.getElementById('explorer-study-heading').textContent =
-        studies.length > 0
-          ? studies.length + (studies.length === 50 ? '+' : '') +
-            ' studies in ' + countryName + ' — ' + disease
-          : 'No individual study records displayed for this selection';
-
-      var rows = studies.map(function(s) {
-        var link  = '<a href=\"https://clinicaltrials.gov/study/' + s.id +
-                    '\" target=\"_blank\" rel=\"noopener\">' + s.id + '</a>';
-        var title  = (s.t || '—')
-          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        var status = (s.s || '—').replace(/_/g, ' ');
-        return '<tr>' +
-          '<td style=\"white-space:nowrap;font-family:monospace;font-size:.82em\">' + link + '</td>' +
-          '<td style=\"font-size:.85em\">'   + title  + '</td>' +
-          '<td style=\"white-space:nowrap;font-size:.8em\"><small>' + status + '</small></td>' +
-          '<td style=\"white-space:nowrap;font-size:.85em\">' + (s.d || '—') + '</td>' +
-          '</tr>';
-      });
-
-      document.getElementById('explorer-study-tbody').innerHTML =
-        rows.length > 0 ? rows.join('') :
-        '<tr><td colspan=\"4\" class=\"text-muted text-center\">No studies found.</td></tr>';
-    });
-  });
-}
-"
-
-plot_ly(
-  data         = map_counts,
-  type         = "choropleth",
-  locations    = ~iso3,
-  locationmode = "ISO-3",
-  z            = ~n_studies,
-  colorscale   = "Viridis",
-  text         = ~paste0(
-    "<b>", country_name, "</b><br>",
-    str_to_sentence(paste("Registered", study_type_label)),
-    ": ", comma(n_studies)
-  ),
-  hoverinfo    = "text",
-  colorbar     = list(
-    title = list(
-      text = paste("Registered", study_type_label)
-    )
-  )
-) |>
-  layout(
-    title = list(
-      text = paste(
-        "Registered",
-        study_type_label,
-        "by country — ",
-        analysis_period_label
-      ),
-      x = 0.02,
-      xanchor = "left"
-    ),
-    geo = list(
-      showframe      = FALSE,
-      showcoastlines = FALSE,
-      showland       = TRUE,
-      landcolor      = "#e8e8e8",
-      showcountries  = TRUE,
-      countrycolor   = "white",
-      projection     = list(type = "natural earth")
-    ),
-    margin = list(t = 45, b = 5, l = 0, r = 0),
-    paper_bgcolor = "#ffffff"
-  ) |>
-  htmlwidgets::onRender(js_click_handler)
+```{r active-profile}
+country_disease_pcts_iso3 |>
+  left_join(map_counts |> select(iso3, country_name), by = "iso3") |>
+  select(Country = country_name, Category = disease_category, Studies = n_studies,
+         `Eligible studies` = n_eligible, `Share (%)` = pct) |>
+  DT::datatable(filter = "top", rownames = FALSE)
 ```
-</div>
 
-```{r explorer-ui, results='asis'}
-HTML(paste0(
-  '<section class="overview-explorer-panel" aria-labelledby="explorer-panel-title">',
-  '<div id="explorer-country-title" class="overview-selection-title" aria-live="polite">',
-  'Click a country on the map to begin',
-  '</div>',
-  '<p id="explorer-no-select" class="overview-selection-note">',
-  'The map shows all ', htmltools::htmlEscape(study_type_label),
-  ' in the analysis window (', analysis_period_label, '). ',
-  'Click any country for its disease research breakdown among ',
-  htmltools::htmlEscape(active_status_label), '.',
-  '</p>',
-  '<div id="explorer-disease-section" style="display:none;">',
-  '<div class="row">',
-  '<div class="col-md-6">',
-  '<h3 id="explorer-panel-title" class="overview-subpanel-title">Disease Profile</h3>',
-  '<div id="explorer-disease-chart" class="overview-disease-chart"></div>',
-  '</div>',
-  '<div class="col-md-6">',
-  '<h3 id="explorer-study-heading" class="overview-subpanel-title" aria-live="polite">',
-  'Click a Disease Bar to View Individual Studies',
-  '</h3>',
-  '<div class="overview-study-scroll">',
-  '<table class="table table-hover overview-study-table">',
-  '<thead><tr>',
-  '<th>NCT ID</th><th>Title</th><th>Status</th><th>Start</th>',
-  '</tr></thead>',
-  '<tbody id="explorer-study-tbody"></tbody>',
-  '</table>',
-  '</div>',
-  '<p class="overview-table-note">',
-  'Up to 50 most recent studies are shown. Click an NCT ID to view the record on ClinicalTrials.gov. ',
-  'The table covers the top 25 countries by classified active-study volume.',
-  '</p>',
-  '</div>',
-  '</div>',
-  '</div>',
-  '</section>'
-))
+### Individual study examples
+
+The table includes up to 50 recent active studies per country and category in the 25 countries with the most active MeSH-indexed studies.
+
+```{r study-examples}
+examples |>
+  select(Country = country_name, Category = disease_category, ID = nct_id,
+         Title = brief_title, Status = overall_status, Start = start_date) |>
+  DT::datatable(filter = "top", rownames = FALSE)
 ```
 
 ## Trial Activity Details
 
-The companion views below add temporal context, a country ranking, and a location-level disease profile to the interactive map.
+Each multinational study contributes once to the annual count and once to each participating country.
 
-```{r trial-activity-details, results='asis', echo=FALSE}
-cat(paste0(
-  '<section id="trial-activity-details" class="overview-activity-panel">',
-  '<div class="overview-activity-card">',
-  '<h3>Study Starts by Year</h3>',
-  '<p id="start-story"></p>',
-  '<div id="annual-chart" class="annual-chart"></div>',
-  '<p class="overview-activity-note">Year of study start in the AACT extract. A multinational study contributes once to this chart.</p>',
-  '</div>',
-  '<div class="overview-activity-card">',
-  '<h3>Countries With the Most Studies</h3>',
-  '<p class="overview-activity-note">These ten locations participated in the most distinct studies starting in ',
-  htmltools::htmlEscape(analysis_period_label),
-  '. Each participating location receives one count per study.</p>',
-  '<div id="leaders" class="rank-list"></div>',
-  '</div>',
-  '<div class="overview-activity-card">',
-  '<h3>Which Conditions Were Studied?</h3>',
-  '<label>Location<select id="activity-place"></select></label>',
-  '<p class="result-story" id="activity-story" aria-live="polite"></p>',
-  '<div class="scroll"><table><thead><tr>',
-  '<th>Disease category</th><th>Distinct studies</th><th>Share of studies with MeSH terms</th>',
-  '</tr></thead><tbody id="activity-rows"></tbody></table></div>',
-  '<p class="overview-activity-note">The denominator includes studies at this location with a direct MeSH condition term. A study can have several categories, and some terms remain unmapped. The percentages can sum above or below 100%. <span class="mapping"></span></p>',
-  '</div>',
-  '</section>',
-  '<script src="explorer/assets/team-data.js"></script>',
-  '<script src="explorer/team.js"></script>'
-))
+```{r starts}
+trials_df |>
+  filter(start_year %in% years_keep) |>
+  count(start_year) |>
+  ggplot(aes(start_year, n)) +
+  geom_col(fill = "#076960") + labs(x = "Start year", y = "Study starts") + theme_minimal()
+```
+
+```{r leaders}
+map_counts |>
+  slice_max(n_studies, n = 10, with_ties = FALSE) |>
+  ggplot(aes(n_studies, reorder(country_name, n_studies))) +
+  geom_col(fill = "#076960") + labs(x = "Studies", y = NULL) + theme_minimal()
+```
+
+### Conditions studied across the full period
+
+```{r period-profile}
+country_disease |>
+  transmute(Country = country, Category = disease_category, Studies = n_studies,
+            `Eligible studies` = n_eligible, `Share (%)` = round(pct_studies, 1)) |>
+  DT::datatable(filter = "top", rownames = FALSE)
 ```
 
 <section class="overview-summary-section" aria-labelledby="overview-heatmap-title">

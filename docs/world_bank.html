@@ -36,6 +36,19 @@
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet" />
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<link href="site_libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet" />
+<script src="site_libs/datatables-binding-0.34.0/datatables.js"></script>
+<link href="site_libs/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet" />
+<link href="site_libs/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet" />
+<script src="site_libs/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
+<link href="site_libs/nouislider-7.0.10/jquery.nouislider.min.css" rel="stylesheet" />
+<script src="site_libs/nouislider-7.0.10/jquery.nouislider.min.js"></script>
+<link href="site_libs/selectize-0.12.0/selectize.bootstrap3.css" rel="stylesheet" />
+<script src="site_libs/selectize-0.12.0/selectize.min.js"></script>
+<link href="site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
 
 <style type="text/css">
   code{white-space: pre-wrap;}
@@ -96,80 +109,6 @@ pre code {
 </style>
 
 
-<style type="text/css">
-.dropdown-submenu {
-  position: relative;
-}
-.dropdown-submenu>.dropdown-menu {
-  top: 0;
-  left: 100%;
-  margin-top: -6px;
-  margin-left: -1px;
-  border-radius: 0 6px 6px 6px;
-}
-.dropdown-submenu:hover>.dropdown-menu {
-  display: block;
-}
-.dropdown-submenu>a:after {
-  display: block;
-  content: " ";
-  float: right;
-  width: 0;
-  height: 0;
-  border-color: transparent;
-  border-style: solid;
-  border-width: 5px 0 5px 5px;
-  border-left-color: #cccccc;
-  margin-top: 5px;
-  margin-right: -10px;
-}
-.dropdown-submenu:hover>a:after {
-  border-left-color: #adb5bd;
-}
-.dropdown-submenu.pull-left {
-  float: none;
-}
-.dropdown-submenu.pull-left>.dropdown-menu {
-  left: -100%;
-  margin-left: 10px;
-  border-radius: 6px 0 6px 6px;
-}
-</style>
-
-<script type="text/javascript">
-// manage active state of menu based on current page
-$(document).ready(function () {
-  // active menu anchor
-  href = window.location.pathname
-  href = href.substr(href.lastIndexOf('/') + 1)
-  if (href === "")
-    href = "index.html";
-  var menuAnchor = $('a[href="' + href + '"]');
-
-  // mark the anchor link active (and if it's in a dropdown, also mark that active)
-  var dropdown = menuAnchor.closest('li.dropdown');
-  if (window.bootstrap) { // Bootstrap 4+
-    menuAnchor.addClass('active');
-    dropdown.find('> .dropdown-toggle').addClass('active');
-  } else { // Bootstrap 3
-    menuAnchor.parent().addClass('active');
-    dropdown.addClass('active');
-  }
-
-  // Navbar adjustments
-  var navHeight = $(".navbar").first().height() + 15;
-  var style = document.createElement('style');
-  var pt = "padding-top: " + navHeight + "px; ";
-  var mt = "margin-top: -" + navHeight + "px; ";
-  var css = "";
-  // offset scroll position for anchor links (for fixed navbar)
-  for (var i = 1; i <= 6; i++) {
-    css += ".section h" + i + "{ " + pt + mt + "}\n";
-  }
-  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
-  document.head.appendChild(style);
-});
-</script>
 
 <!-- tabsets -->
 
@@ -313,7 +252,7 @@ div.tocify {
     <nav class="project-links" aria-label="Main navigation">
       <a href="index.html">Project Home</a>
       <a href="global_overview.html">Global Trial Activity</a>
-      <a href="explorer/index.html">Compare Countries</a>
+      <a href="cross_country.html">Compare Countries</a>
       <a href="mismatch.html">Compare Diseases</a>
       <a href="report.html">Report</a>
       <a href="project_proposal.html">Proposal</a>
@@ -323,17 +262,6 @@ div.tocify {
     </nav>
   </div>
 </header>
-<script>
-(function () {
-  var header = document.querySelector('.project-header');
-  // R Markdown inserts its navbar inside the report's content column.
-  if (header.parentElement !== document.body) document.body.prepend(header);
-  var current = location.pathname.replace(/\/$/, '/index.html');
-  header.querySelectorAll('nav a').forEach(function (link) {
-    if (!link.hash && link.pathname === current) link.setAttribute('aria-current', 'page');
-  });
-})();
-</script>
 
 <div id="header">
 
@@ -400,8 +328,12 @@ trial participation.</p>
 </table>
 <p>High-income locations had a positive gap in <strong>20 of 20 disease
 categories</strong>. Individual countries within a group can have
-different gaps. <a href="explorer/index.html#income">Compare the four
-groups for another disease</a>.</p>
+different gaps.</p>
+</div>
+<div id="all-disease-categories" class="section level2">
+<h2>All disease categories</h2>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-e729188a4cb731f575cc" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-e729188a4cb731f575cc">{"x":{"filter":"top","vertical":false,"filterHTML":"<tr>\n  <td data-type=\"character\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"character\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"0.5\" data-max=\"66.1\" data-scale=\"1\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"0\" data-max=\"94.3\" data-scale=\"1\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"-52\" data-max=\"71\" data-scale=\"1\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n<\/tr>","data":[["Cardiovascular diseases","Cardiovascular diseases","Cardiovascular diseases","Cardiovascular diseases","Chronic respiratory diseases","Chronic respiratory diseases","Chronic respiratory diseases","Chronic respiratory diseases","Diabetes and kidney diseases","Diabetes and kidney diseases","Diabetes and kidney diseases","Diabetes and kidney diseases","Digestive diseases","Digestive diseases","Digestive diseases","Digestive diseases","Enteric infections","Enteric infections","Enteric infections","Enteric infections","HIV/AIDS and sexually transmitted infections","HIV/AIDS and sexually transmitted infections","HIV/AIDS and sexually transmitted infections","HIV/AIDS and sexually transmitted infections","Injuries","Injuries","Injuries","Injuries","Maternal and neonatal disorders","Maternal and neonatal disorders","Maternal and neonatal disorders","Maternal and neonatal disorders","Mental disorders","Mental disorders","Mental disorders","Mental disorders","Musculoskeletal disorders","Musculoskeletal disorders","Musculoskeletal disorders","Musculoskeletal disorders","Neglected tropical diseases and malaria","Neglected tropical diseases and malaria","Neglected tropical diseases and malaria","Neglected tropical diseases and malaria","Neoplasms","Neoplasms","Neoplasms","Neoplasms","Neurological disorders","Neurological disorders","Neurological disorders","Neurological disorders","Nutritional deficiencies","Nutritional deficiencies","Nutritional deficiencies","Nutritional deficiencies","Other infectious diseases","Other infectious diseases","Other infectious diseases","Other infectious diseases","Other non-communicable diseases","Other non-communicable diseases","Other non-communicable diseases","Other non-communicable diseases","Respiratory infections and tuberculosis","Respiratory infections and tuberculosis","Respiratory infections and tuberculosis","Respiratory infections and tuberculosis","Sense organ diseases","Sense organ diseases","Sense organ diseases","Sense organ diseases","Skin and subcutaneous diseases","Skin and subcutaneous diseases","Skin and subcutaneous diseases","Skin and subcutaneous diseases","Substance use disorders","Substance use disorders","Substance use disorders","Substance use disorders"],["High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income","High income","Low income","Lower middle income","Upper middle income"],[15.5,5.1,38.9,40.6,17.3,4.5,45.1,33.1,17.6,6,40.3,36.1,16.6,8.1,41.2,34,1,26.2,66.09999999999999,6.8,1.6,25.2,49.9,23.3,14.1,12.5,37.3,36.1,2.3,22.7,63.5,11.5,19.6,7.6,37.8,35.1,25.6,4.3,32.5,37.6,0.5,39,53.9,6.6,26.9,5.5,25.2,42.4,26.6,5.9,30.5,37,4.2,18.6,61.5,15.7,1.3,32,58.2,8.5,12.4,13.3,45.3,29,6.1,18.7,55.9,19.3,15.8,4.8,36.9,42.5,12.8,9.800000000000001,39.9,37.5,37.1,3.7,24.1,35.2],[79.90000000000001,0.1,3.7,16.3,76.2,0,4.7,19,77.5,0.1,5.4,17,77.09999999999999,0.1,5.4,17.4,45.7,13,39.1,2.2,62.6,6.5,11.2,19.7,85.09999999999999,0.2,4.6,10.1,64,0.9,15.3,19.8,81.3,0.3,3.5,14.9,72.2,0,6,21.8,28.7,24.1,28.6,18.6,80.5,0,2,17.4,85.3,0,2.3,12.4,63.6,5.9,15.6,14.9,71,1.3,6.2,21.5,66.3,0.4,12.7,20.6,62.9,1.9,10,25.1,82.5,0.1,4.9,12.5,82.40000000000001,0.1,4,13.5,94.3,0.4,1.4,3.8],[64.40000000000001,-4.9,-35.2,-24.3,58.9,-4.5,-40.4,-14.1,59.9,-5.9,-35,-19.1,60.5,-8,-35.9,-16.6,44.7,-13.1,-26.9,-4.6,61,-18.7,-38.7,-3.6,71,-12.3,-32.8,-26,61.8,-21.8,-48.2,8.199999999999999,61.7,-7.2,-34.3,-20.2,46.6,-4.3,-26.5,-15.8,28.2,-14.9,-25.3,12.1,53.6,-5.4,-23.2,-25,58.7,-5.9,-28.2,-24.6,59.3,-12.7,-45.9,-0.7,69.7,-30.7,-52,13,53.9,-12.9,-32.5,-8.4,56.9,-16.8,-45.9,5.8,66.7,-4.7,-32.1,-30,69.7,-9.800000000000001,-35.9,-24,57.3,-3.3,-22.6,-31.4]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>Category<\/th>\n      <th>Group<\/th>\n      <th>Burden (%)<\/th>\n      <th>Trial participation (%)<\/th>\n      <th>Gap (pp)<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"columnDefs":[{"className":"dt-right","targets":[2,3,4]},{"name":"Category","targets":0},{"name":"Group","targets":1},{"name":"Burden (%)","targets":2},{"name":"Trial participation (%)","targets":3},{"name":"Gap (pp)","targets":4}],"order":[],"autoWidth":false,"orderClasses":false,"orderCellsTop":true}},"evals":[],"jsHooks":[]}</script>
 </div>
 <div id="how-we-calculated-the-shares" class="section level2">
 <h2>How we calculated the shares</h2>

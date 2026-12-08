@@ -97,80 +97,6 @@ pre code {
 </style>
 
 
-<style type="text/css">
-.dropdown-submenu {
-  position: relative;
-}
-.dropdown-submenu>.dropdown-menu {
-  top: 0;
-  left: 100%;
-  margin-top: -6px;
-  margin-left: -1px;
-  border-radius: 0 6px 6px 6px;
-}
-.dropdown-submenu:hover>.dropdown-menu {
-  display: block;
-}
-.dropdown-submenu>a:after {
-  display: block;
-  content: " ";
-  float: right;
-  width: 0;
-  height: 0;
-  border-color: transparent;
-  border-style: solid;
-  border-width: 5px 0 5px 5px;
-  border-left-color: #cccccc;
-  margin-top: 5px;
-  margin-right: -10px;
-}
-.dropdown-submenu:hover>a:after {
-  border-left-color: #adb5bd;
-}
-.dropdown-submenu.pull-left {
-  float: none;
-}
-.dropdown-submenu.pull-left>.dropdown-menu {
-  left: -100%;
-  margin-left: 10px;
-  border-radius: 6px 0 6px 6px;
-}
-</style>
-
-<script type="text/javascript">
-// manage active state of menu based on current page
-$(document).ready(function () {
-  // active menu anchor
-  href = window.location.pathname
-  href = href.substr(href.lastIndexOf('/') + 1)
-  if (href === "")
-    href = "index.html";
-  var menuAnchor = $('a[href="' + href + '"]');
-
-  // mark the anchor link active (and if it's in a dropdown, also mark that active)
-  var dropdown = menuAnchor.closest('li.dropdown');
-  if (window.bootstrap) { // Bootstrap 4+
-    menuAnchor.addClass('active');
-    dropdown.find('> .dropdown-toggle').addClass('active');
-  } else { // Bootstrap 3
-    menuAnchor.parent().addClass('active');
-    dropdown.addClass('active');
-  }
-
-  // Navbar adjustments
-  var navHeight = $(".navbar").first().height() + 15;
-  var style = document.createElement('style');
-  var pt = "padding-top: " + navHeight + "px; ";
-  var mt = "margin-top: -" + navHeight + "px; ";
-  var css = "";
-  // offset scroll position for anchor links (for fixed navbar)
-  for (var i = 1; i <= 6; i++) {
-    css += ".section h" + i + "{ " + pt + mt + "}\n";
-  }
-  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
-  document.head.appendChild(style);
-});
-</script>
 
 <!-- tabsets -->
 
@@ -314,7 +240,7 @@ div.tocify {
     <nav class="project-links" aria-label="Main navigation">
       <a href="index.html">Project Home</a>
       <a href="global_overview.html">Global Trial Activity</a>
-      <a href="explorer/index.html">Compare Countries</a>
+      <a href="cross_country.html">Compare Countries</a>
       <a href="mismatch.html">Compare Diseases</a>
       <a href="report.html">Report</a>
       <a href="project_proposal.html">Proposal</a>
@@ -324,17 +250,6 @@ div.tocify {
     </nav>
   </div>
 </header>
-<script>
-(function () {
-  var header = document.querySelector('.project-header');
-  // R Markdown inserts its navbar inside the report's content column.
-  if (header.parentElement !== document.body) document.body.prepend(header);
-  var current = location.pathname.replace(/\/$/, '/index.html');
-  header.querySelectorAll('nav a').forEach(function (link) {
-    if (!link.hash && link.pathname === current) link.setAttribute('aria-current', 'page');
-  });
-})();
-</script>
 
 <div id="header">
 
@@ -500,18 +415,18 @@ result[[&quot;trial_audit&quot;]] |&gt;
 <tbody>
 <tr class="odd">
 <td align="left">mapped_no_unresolved_terms</td>
-<td align="right">112707</td>
-<td align="right">38.5</td>
+<td align="right">107426</td>
+<td align="right">36.7</td>
 </tr>
 <tr class="even">
 <td align="left">mapped_with_unresolved_terms</td>
-<td align="right">36505</td>
-<td align="right">12.5</td>
+<td align="right">36462</td>
+<td align="right">12.4</td>
 </tr>
 <tr class="odd">
 <td align="left">no_mapped_direct_term</td>
-<td align="right">79226</td>
-<td align="right">27.0</td>
+<td align="right">84550</td>
+<td align="right">28.8</td>
 </tr>
 <tr class="even">
 <td align="left">no_mesh</td>
@@ -540,16 +455,12 @@ result[[&quot;trial_audit&quot;]] |&gt;
 <td align="right">48868</td>
 </tr>
 <tr class="odd">
-<td align="left">mapped_provisional</td>
-<td align="right">8440</td>
-</tr>
-<tr class="even">
 <td align="left">mapped_reviewed</td>
 <td align="right">193838</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">needs_review</td>
-<td align="right">129119</td>
+<td align="right">137559</td>
 </tr>
 </tbody>
 </table>
@@ -582,7 +493,7 @@ result[[&quot;trial_audit&quot;]] |&gt;
 </tr>
 <tr class="even">
 <td align="left">trial_cause.rds</td>
-<td align="right">156757</td>
+<td align="right">150725</td>
 </tr>
 </tbody>
 </table>
