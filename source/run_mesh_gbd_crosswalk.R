@@ -3,9 +3,6 @@
 # Default: interventional studies starting 2010-2023.
 
 # load packages and functions
-library(dplyr)
-library(readr)
-library(tools)
 source("source/mesh_gbd_crosswalk.R")
 
 # default start and end year (can be changed)
@@ -34,16 +31,16 @@ cohort = crosswalk_cohort(studies, start_year, end_year)
 
 # read previous review decisions file (if it exists, otherwise set to NULL)
 review_path = file.path(base, "mesh_gbd_review.csv")
-old = if (file.exists(review_path)) read_csv(review_path,
-  col_types = cols(review_decision = col_character(),
-    reviewer = col_character(), review_note = col_character(),
-    reviewed_gbd_cause_id = col_integer()), show_col_types = FALSE) else NULL
+old = NULL
+if (file.exists(review_path)) {
+  old = read_mesh_review(review_path)
+}
 
 # rebuild the review dataframe with any new terms, preserving old decisions
 review = build_mesh_review(browse, cohort, hierarchy, proposed_rules, old)
 
 # backup and save review table
-if (!is.null(old) && any(old$review_decision != "pending")) {
+if (!is.null(old) && any(pull(old, review_decision) != "pending")) {
   file.copy(review_path, file.path(out, paste0("review_backup_", format(Sys.time(), "%Y%m%d_%H%M%S"), ".csv")))
 }
 write_csv(review, review_path, na = "")
@@ -64,13 +61,13 @@ write_csv(
 result = apply_mesh_crosswalk(
   browse, cohort, review, hierarchy, 
   allow_proposed = TRUE)
-saveRDS(result$trial_causes, 
+saveRDS(result[["trial_causes"]],
   file.path(out, "trial_causes_PROVISIONAL.rds"), compress = "gzip")
-saveRDS(result$trial_audit, 
+saveRDS(result[["trial_audit"]],
         file.path(out, "trial_mapping_audit.rds"), compress = "gzip")
 
 # summarize coverage and save the summary and unresolved/proposed mappings
-coverage = result$trial_audit |> 
+coverage = result[["trial_audit"]] |>
   count(coverage_status, name = "n_trials") |>
   mutate(percent = 100 * n_trials / sum(n_trials))
 write_csv(coverage, file.path(out, "coverage_summary.csv"))
@@ -79,22 +76,22 @@ write_csv(coverage, file.path(out, "coverage_summary.csv"))
 # note: these counts are not unique trials, as a trial can have multiple terms and multiple categories
 # however, the counts are useful for prioritizing review of high-frequency terms and categories
 # and trial-category rows are deduplicated so a trial counts once within a category
-write_csv(result$trial_causes |> 
+write_csv(result[["trial_causes"]] |>
             count(analysis_cause_id, analysis_cause, name = "n_trials"),
           file.path(out, "category_counts_PROVISIONAL.csv"))
 
 # save unresolved terms and proposed mappings for review
-write_csv(result$resolved_crosswalk |> 
+write_csv(result[["resolved_crosswalk"]] |>
             filter(mapping_status == "needs_review") |>
             arrange(desc(n_trials_in_cohort)), 
           file.path(out, "unresolved_terms.csv"), na = "")
-write_csv(result$resolved_crosswalk |> 
+write_csv(result[["resolved_crosswalk"]] |>
             filter(mapping_status == "mapped_provisional") |>
             arrange(desc(n_trials_in_cohort)), 
           file.path(out, "proposed_mappings_to_check.csv"), na = "")
 
 # save a few example trials for each unresolved term to help with review and context
-examples = result$trial_terms |> 
+examples = result[["trial_terms"]] |>
   filter(mapping_status == "needs_review") |>
   arrange(mesh_term, nct_id) |> 
   group_by(mesh_term) |> 
@@ -107,9 +104,8 @@ write_csv(examples, file.path(out, "unresolved_trial_examples.csv"), na = "")
 
 # Check unique trial-category rows and that coverage counts account for every cohort trial
 stopifnot(
-  !anyDuplicated(result$trial_causes[c("nct_id", "analysis_cause_id")]
-  ),
-  sum(coverage$n_trials) == nrow(cohort)
+  !anyDuplicated(result[["trial_causes"]][c("nct_id", "analysis_cause_id")]),
+  sum(pull(coverage, n_trials)) == nrow(cohort)
 )
 
 
@@ -118,8 +114,8 @@ write_csv(tibble(
   study_types = "INTERVENTIONAL", 
   n_cohort = nrow(cohort),
   n_review_terms = nrow(review), 
-  n_mapped_trials = n_distinct(result$trial_causes$nct_id),
-  n_approved_terms = sum(review$review_decision == "approve"),
+  n_mapped_trials = n_distinct(pull(result[["trial_causes"]], nct_id)),
+  n_approved_terms = sum(pull(review, review_decision) == "approve"),
   run_time = format(Sys.time(), tz = "America/New_York", usetz = TRUE)),
   file.path(out, "run_summary.csv"))
 

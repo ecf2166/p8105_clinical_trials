@@ -607,15 +607,14 @@ padding-top: 0px;
 <code>mesh-list</code> condition terms in our AACT extract. The proposed
 MeSH-to-GBD mappings are <strong>tentative</strong> and still require
 review.</p>
-<p>The example cohort is interventional studies starting in 2010–2023.
-This is adjustable and not final as we can extend it to include more
-years.</p>
+<p>The final analysis includes interventional studies starting in
+2010–2023.</p>
 <h2 id="what-we-are-mapping">What we are mapping</h2>
 <p>MeSH condition term → GBD cause → broader GBD category</p>
 <p>We first link a <strong>MeSH condition term</strong> to a compatible
 GBD cause ID, then follow GBD’s parent IDs to its Level 2 category.
 <code>source/tidy_gbd.R</code> combines the three injury Level 2 groups
-into <code>Injuries</code>, so this crosswalk uses that same 20
+into <code>Injuries</code>, so this crosswalk uses the same 20
 categories for analysis</p>
 <p>A MeSH tree branch is not equivalent to a GBD cause group. For
 example, organ system headings can contain infections, cancer,
@@ -662,8 +661,8 @@ want.</li>
 assigned a disease cause. Add initials/name. Add reason if you want.
 This excludes the term, not the entire trial.</li>
 </ul>
-<h2 id="difficult-decisionsambiguious-terms">Difficult
-decisions/ambiguious terms</h2>
+<h2 id="difficult-decisionsambiguous-terms">Difficult
+decisions/ambiguous terms</h2>
 <p>For an unmapped term, one option is to look for its concept in GBD’s
 cause hierarchy/definitions and then use a compatible parent cause when
 the subtype can’t be identified. If the term crosses Level 2 causes, we
@@ -726,26 +725,21 @@ how that affects the analysis denominator.</p>
 <h2 id="reviewed-mappings-to-be-used-in-the-analysis">Reviewed mappings
 to be used in the analysis</h2>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>hierarchy <span class="ot">=</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/crosswalk/gbd_2023_cause_hierarchy.csv&quot;</span>)</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>review <span class="ot">=</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/crosswalk/mesh_gbd_review.csv&quot;</span>,</span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">review_decision =</span> <span class="fu">col_character</span>(),</span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>    <span class="at">reviewed_gbd_cause_id =</span> <span class="fu">col_integer</span>(), <span class="at">reviewer =</span> <span class="fu">col_character</span>(),</span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>    <span class="at">review_note =</span> <span class="fu">col_character</span>()))</span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>studies <span class="ot">=</span> <span class="fu">read_rds</span>(<span class="st">&quot;data/studies.rds&quot;</span>)</span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>browse <span class="ot">=</span> <span class="fu">read_rds</span>(<span class="st">&quot;data/browse_conditions.rds&quot;</span>)</span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>cohort <span class="ot">=</span> <span class="fu">crosswalk_cohort</span>(studies, <span class="dv">2010</span>, <span class="dv">2023</span>)</span>
-<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a></span>
-<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co"># FALSE is the default so only approved mappings are used.</span></span>
-<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>result <span class="ot">=</span> <span class="fu">apply_mesh_crosswalk</span>(browse, cohort, review, hierarchy,</span>
-<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>                             <span class="at">allow_proposed =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>trial_causes <span class="ot">=</span> result<span class="sc">$</span>trial_causes</span>
-<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>trial_audit <span class="ot">=</span> result<span class="sc">$</span>trial_audit</span></code></pre></div>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>review <span class="ot">=</span> <span class="fu">read_mesh_review</span>()</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>studies <span class="ot">=</span> <span class="fu">read_rds</span>(<span class="st">&quot;data/studies.rds&quot;</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>browse <span class="ot">=</span> <span class="fu">read_rds</span>(<span class="st">&quot;data/browse_conditions.rds&quot;</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>cohort <span class="ot">=</span> <span class="fu">crosswalk_cohort</span>(studies, <span class="dv">2010</span>, <span class="dv">2023</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co"># FALSE is the default so only approved mappings are used.</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>result <span class="ot">=</span> <span class="fu">apply_mesh_crosswalk</span>(browse, cohort, review, hierarchy,</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>                             <span class="at">allow_proposed =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>trial_causes <span class="ot">=</span> result[[<span class="st">&quot;trial_causes&quot;</span>]]</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>trial_audit <span class="ot">=</span> result[[<span class="st">&quot;trial_audit&quot;</span>]]</span></code></pre></div>
 <p>The output has one row per <code>nct_id × analysis_cause_id</code>,
 with the terms corresponding to each assignment. A trial can study more
-than one category. We also need to come up with a reasonable denominator
-and treatment of partially mapped trials before comparing research
-shares with burden shares. Next we need to link countries, deduplicate
-trial–country–category combinations and decide how to count
-multinational trials.</p>
+than one category. The geographic analysis counts each trial once per
+participating country and assigned category. The within-country analysis
+divides each trial’s weight equally among its assigned categories.</p>
 <h2 id="sources">Sources</h2>
 <ul>
 <li>IHME GBD cause hierarchy:

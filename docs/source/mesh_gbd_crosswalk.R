@@ -1,6 +1,5 @@
 # MeSH -> GBD crosswalk.
 library(tidyverse)
-library(stringr)
 
 # clean and normalize MeSH terms for matching. Lowercase, trim whitespace, and collapse internal whitespace to a single space.
 normalize_mesh = function(x) {
@@ -11,24 +10,27 @@ normalize_mesh = function(x) {
 # Level-2 causes are the main disease categories used in GBD analyses. 
 # The analysis category is either the level-2 cause or Injuries (687) for any injury-related cause.
 
-## Find each GBD cause's borader category 
+## Find each GBD cause's broader category
 gbd_targets = function(hierarchy) {
-  stopifnot(!anyDuplicated(hierarchy$cause_id))
-  ids = as.integer(hierarchy$cause_id)
+  levels = pull(hierarchy, level)
+  parents = pull(hierarchy, parent_id)
+  stopifnot(!anyDuplicated(pull(hierarchy, cause_id)))
+  # Follow parent IDs until level 2. Tracking visited IDs prevents a cycle.
+  ids = as.integer(pull(hierarchy, cause_id))
   find_level2 = function(id) {
     visited = integer()
     repeat {
       i = match(id, ids)
       if (is.na(i) || id %in% visited) return(NA_integer_)
-      if (hierarchy$level[i] == 2) return(as.integer(id))
-      if (hierarchy$level[i] < 2) return(NA_integer_)
+      if (levels[i] == 2) return(as.integer(id))
+      if (levels[i] < 2) return(NA_integer_)
       visited = c(visited, id)
-      id = as.integer(hierarchy$parent_id[i])
+      id = as.integer(parents[i])
     }
   }
   hierarchy |>
     mutate(
-      level2_id = vapply(cause_id, find_level2, integer(1)),
+      level2_id = map_int(cause_id, find_level2),
       level2_cause = cause_name[match(level2_id, cause_id)],
       analysis_cause_id = if_else(
         level2_id %in% c(688L, 696L, 717L) | cause_id == 687L,
@@ -37,10 +39,18 @@ gbd_targets = function(hierarchy) {
     )
 }
 
+# Keep reviewer IDs and notes consistent even when the first rows are blank.
+read_mesh_review = function(path = "data/crosswalk/mesh_gbd_review.csv") {
+  read_csv(path, show_col_types = FALSE, col_types = cols(
+    review_decision = col_character(), reviewed_gbd_cause_id = col_integer(),
+    reviewer = col_character(), review_note = col_character()
+  ))
+}
+
 # Filter studies to a cohort of interest. Default as of now is interventional trials starting 2010-2023.
 crosswalk_cohort = function(studies, start_year = 2010L, end_year = 2023L,
                             study_types = "INTERVENTIONAL") {
-  stopifnot(start_year <= end_year, !anyDuplicated(studies$nct_id))
+  stopifnot(start_year <= end_year, !anyDuplicated(pull(studies, nct_id)))
   studies |>
     mutate(start_date = as.Date(start_date)) |>
     filter(
@@ -69,10 +79,10 @@ build_mesh_review = function(browse_conditions, cohort, hierarchy, proposed_rule
   proposed_rules = proposed_rules |>
     mutate(mesh_term = normalize_mesh(mesh_term),
                   target_cause_id = as.integer(target_cause_id))
-  stopifnot(!anyDuplicated(proposed_rules$mesh_term),
-            all(proposed_rules$action %in% c("map", "review", "exclude")))
-  if (any(!is.na(proposed_rules$target_cause_id) &
-          !proposed_rules$target_cause_id %in% gbd_categories$cause_id)) {
+  stopifnot(!anyDuplicated(pull(proposed_rules, mesh_term)),
+            all(pull(proposed_rules, action) %in% c("map", "review", "exclude")))
+  if (any(!is.na(pull(proposed_rules, target_cause_id)) &
+          !pull(proposed_rules, target_cause_id) %in% pull(gbd_categories, cause_id))) {
     stop("A proposed rule references a cause ID absent from the hierarchy.")
   }
   terms = browse_conditions |>
@@ -86,7 +96,7 @@ build_mesh_review = function(browse_conditions, cohort, hierarchy, proposed_rule
     filter(!is.na(analysis_cause_id)) |>
     transmute(mesh_term = normalize_mesh(cause_name),
                      exact_cause_id = as.integer(cause_id))
-  stopifnot(!anyDuplicated(exact$mesh_term))
+  stopifnot(!anyDuplicated(pull(exact, mesh_term)))
   review = terms |>
     left_join(frequency, by = "mesh_term") |>
     mutate(n_trials_in_cohort = replace_na(n_trials_in_cohort, 0L)) |>
@@ -119,7 +129,7 @@ build_mesh_review = function(browse_conditions, cohort, hierarchy, proposed_rule
   fields = c("mesh_term", "review_decision", "reviewed_gbd_cause_id",
              "reviewer", "review_note")
   if (!is.null(previous_review)) {
-    stopifnot(!anyDuplicated(previous_review$mesh_term),
+    stopifnot(!anyDuplicated(pull(previous_review, mesh_term)),
               all(fields %in% names(previous_review)))
     previous_review = previous_review |>
       select(all_of(fields)) |>
@@ -143,13 +153,13 @@ build_mesh_review = function(browse_conditions, cohort, hierarchy, proposed_rule
 # The resolved cause must be a GBD cause with a level-2 ancestor or Injuries (687).
 resolve_mesh_review = function(review, hierarchy, allow_proposed = FALSE) {
   gbd_categories = gbd_targets(hierarchy)
-  stopifnot(!anyDuplicated(review$mesh_term))
-  if (any(is.na(review$review_decision) |
-          !review$review_decision %in% c("pending", "approve", "exclude"))) {
+  stopifnot(!anyDuplicated(pull(review, mesh_term)))
+  if (any(is.na(pull(review, review_decision)) |
+          !pull(review, review_decision) %in% c("pending", "approve", "exclude"))) {
     stop("review_decision must be pending, approve, or exclude.")
   }
-  decisions = review$review_decision != "pending"
-  if (any(decisions & (is.na(review$reviewer) | trimws(review$reviewer) == ""))) {
+  decisions = pull(review, review_decision) != "pending"
+  if (any(decisions & (is.na(pull(review, reviewer)) | trimws(pull(review, reviewer)) == ""))) {
     stop("Approved/excluded decisions require a reviewer name or initials.")
   }
   out = review |>
@@ -166,9 +176,9 @@ resolve_mesh_review = function(review, hierarchy, allow_proposed = FALSE) {
         !is.na(resolved_cause_id) ~ "mapped_provisional",
         proposed_action == "exclude" ~ "excluded_proposed",
         TRUE ~ "needs_review"))
-  invalid = !is.na(out$resolved_cause_id) &
-    !out$resolved_cause_id %in% gbd_categories$cause_id[!is.na(gbd_categories$analysis_cause_id)]
-  if (any(invalid) || any(out$review_decision == "approve" & is.na(out$resolved_cause_id))) {
+  invalid = !is.na(pull(out, resolved_cause_id)) &
+    !pull(out, resolved_cause_id) %in% pull(gbd_categories, cause_id)[!is.na(pull(gbd_categories, analysis_cause_id))]
+  if (any(invalid) || any(pull(out, review_decision) == "approve" & is.na(pull(out, resolved_cause_id)))) {
     stop("Approved/proposed target must be a valid GBD cause with a level-2 ancestor, or Injuries (687).")
   }
   out |>

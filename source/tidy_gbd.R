@@ -23,8 +23,7 @@ read_gbd = function(path) {
 
 # One row per country x year x GBD level-2 cause (22 causes)
 tidy_gbd_countries = function(paths) {
-  map(paths, read_gbd) |>
-    list_rbind() |>
+  map_dfr(paths, read_gbd) |>
     filter(!location %in% gbd_aggregate_locations,
            !str_detect(location, "^World Bank")) |>
     distinct() |>
@@ -65,7 +64,7 @@ tidy_gbd_income = function(path) {
 # Country -> current World Bank income group
 # Note: this is the *current* classification and some countries have moved groups since 2008.
 income_group_lookup = function() {
-  WDI::WDI_data$country |>
+  WDI::WDI_data[["country"]] |>
     as_tibble() |>
     filter(income != "Aggregates", income != "Not classified") |>
     transmute(iso3 = iso3c,

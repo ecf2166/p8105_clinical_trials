@@ -7,8 +7,8 @@ This draft uses the IHME GBD 2023 Cause Hierarchy and the assigned
 `mesh-list` condition terms in our AACT extract. The proposed
 MeSH-to-GBD mappings are **tentative** and still require review.
 
-The example cohort is interventional studies starting in 2010–2023. This
-is adjustable and not final as we can extend it to include more years.
+The final analysis includes interventional studies starting in
+2010–2023.
 
 ## What we are mapping
 
@@ -17,7 +17,7 @@ MeSH condition term → GBD cause → broader GBD category
 We first link a **MeSH condition term** to a compatible GBD cause ID,
 then follow GBD’s parent IDs to its Level 2 category.
 `source/tidy_gbd.R` combines the three injury Level 2 groups into
-`Injuries`, so this crosswalk uses that same 20 categories for analysis
+`Injuries`, so this crosswalk uses the same 20 categories for analysis
 
 A MeSH tree branch is not equivalent to a GBD cause group. For example,
 organ system headings can contain infections, cancer, congenital
@@ -65,7 +65,7 @@ generated ones:
   disease cause. Add initials/name. Add reason if you want. This
   excludes the term, not the entire trial.
 
-## Difficult decisions/ambiguious terms
+## Difficult decisions/ambiguous terms
 
 For an unmapped term, one option is to look for its concept in GBD’s
 cause hierarchy/definitions and then use a compatible parent cause when
@@ -114,10 +114,7 @@ analysis denominator.
 
 ``` r
 hierarchy = read_csv("data/crosswalk/gbd_2023_cause_hierarchy.csv")
-review = read_csv("data/crosswalk/mesh_gbd_review.csv",
-  col_types = cols(review_decision = col_character(),
-    reviewed_gbd_cause_id = col_integer(), reviewer = col_character(),
-    review_note = col_character()))
+review = read_mesh_review()
 studies = read_rds("data/studies.rds")
 browse = read_rds("data/browse_conditions.rds")
 cohort = crosswalk_cohort(studies, 2010, 2023)
@@ -125,17 +122,15 @@ cohort = crosswalk_cohort(studies, 2010, 2023)
 # FALSE is the default so only approved mappings are used.
 result = apply_mesh_crosswalk(browse, cohort, review, hierarchy,
                              allow_proposed = FALSE)
-trial_causes = result$trial_causes
-trial_audit = result$trial_audit
+trial_causes = result[["trial_causes"]]
+trial_audit = result[["trial_audit"]]
 ```
 
 The output has one row per `nct_id × analysis_cause_id`, with the terms
 corresponding to each assignment. A trial can study more than one
-category. We also need to come up with a reasonable denominator and
-treatment of partially mapped trials before comparing research shares
-with burden shares. Next we need to link countries, deduplicate
-trial–country–category combinations and decide how to count
-multinational trials.
+category. The geographic analysis counts each trial once per
+participating country and assigned category. The within-country analysis
+divides each trial’s weight equally among its assigned categories.
 
 ## Sources
 

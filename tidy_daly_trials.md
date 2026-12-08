@@ -21,10 +21,10 @@ library(tidyverse)
 source("source/tidy_gbd.R")
 source("source/mesh_gbd_crosswalk.R")
 
-output_dir = params$output_dir
-trial_start_year = params$trial_start_year
-trial_end_year = params$trial_end_year
-allow_proposed = params$allow_proposed
+output_dir = params[["output_dir"]]
+trial_start_year = params[["trial_start_year"]]
+trial_end_year = params[["trial_end_year"]]
+allow_proposed = params[["allow_proposed"]]
 ```
 
 ## 2. Read the GBD hierarchy and category names
@@ -41,7 +41,7 @@ analysis_categories = gbd_targets(hierarchy) |>
 ```
 
 The same category IDs are used for burden and trials. The three original
-injury categories are combined into Injuries. Tthe other Level 2
+injury categories are combined into Injuries. The other Level 2
 categories stay separate.
 
 ## 3. Prepare country DALYs
@@ -53,8 +53,6 @@ country_paths = list.files(
 
 gbd_countries = tidy_gbd_countries(country_paths)
 
-country_counts = gbd_countries |> count(iso3, year)
-
 daly_df = summarize_gbd_analysis(gbd_countries) |>
   left_join(analysis_categories, by = "analysis_cause") |>
   relocate(analysis_cause_id, .before = analysis_cause) |>
@@ -62,8 +60,8 @@ daly_df = summarize_gbd_analysis(gbd_countries) |>
 ```
 
 `daly_df` has one row per country/territory × year × analysis cause. The
-input is DALY **Number**, both sexes, all ages, age-standardized: values
-are DALYs, not thousands or rates. `daly_share` is a disease’s share of
+input is DALY **Number**, pooled over both sexes and all ages. The
+values count healthy years lost. `daly_share` is a disease’s share of
 the included DALYs **within that country and year**. It’s not a
 country’s share of global burden for that disease. I summed the injury
 point estimates. I didn’t add uncertainty-interval endpoints as these
@@ -73,8 +71,6 @@ aggregated outputs therefore don’t include uncertainty intervals.
 
 ``` r
 income_path = "data/IHME-GBD_world-bank-income-groups.csv"
-income_source = read_gbd(income_path)
-income_counts = income_source |> count(location, year)
 
 daly_income_df = tidy_gbd_income(income_path) |>
   left_join(analysis_categories, by = "analysis_cause") |>
@@ -90,15 +86,7 @@ Shares are within each income group and year.
 ``` r
 studies = read_rds("data/studies.rds")
 browse = read_rds("data/browse_conditions.rds")
-review = read_csv(
-  "data/crosswalk/mesh_gbd_review.csv",
-  col_types = cols(
-    review_decision = col_character(),
-    reviewed_gbd_cause_id = col_integer(),
-    reviewer = col_character(), review_note = col_character()
-  ),
-  show_col_types = FALSE
-)
+review = read_mesh_review()
 cohort = crosswalk_cohort(studies, trial_start_year, trial_end_year)
 
 result = apply_mesh_crosswalk(
@@ -106,10 +94,10 @@ result = apply_mesh_crosswalk(
 )
 
 # Keep coverage information alongside the classification outputs.
-trial_context = result$trial_audit |>
+trial_context = result[["trial_audit"]] |>
   mutate(start_year = as.integer(format(start_date, "%Y")))
 
-trial_terms_df = result$trial_terms |>
+trial_terms_df = result[["trial_terms"]] |>
   select(nct_id, mesh_term, analysis_cause_id, analysis_cause,
          resolved_cause_id, resolved_cause_name, mapping_status,
          review_decision, reviewer, review_note) |>
@@ -117,7 +105,7 @@ trial_terms_df = result$trial_terms |>
   mutate(proposed_mappings_allowed = allow_proposed) |>
   arrange(nct_id, mesh_term)
 
-trial_cause_df = result$trial_causes |>
+trial_cause_df = result[["trial_causes"]] |>
   left_join(trial_context, by = "nct_id") |>
   mutate(
     classification_status = if_else(
@@ -149,15 +137,15 @@ cohort and audit when calculating coverage.
 
 ``` r
 stopifnot(
-  !anyNA(daly_df$analysis_cause_id),
-  !anyNA(daly_income_df$analysis_cause_id),
-  !anyNA(daly_income_df$income_group),
+  !anyNA(pull(daly_df, analysis_cause_id)),
+  !anyNA(pull(daly_income_df, analysis_cause_id)),
+  !anyNA(pull(daly_income_df, income_group)),
   !anyDuplicated(daly_df[c("iso3", "year", "analysis_cause_id")]),
   !anyDuplicated(daly_income_df[c("income_group", "year", "analysis_cause_id")]),
   !anyDuplicated(trial_terms_df[c("nct_id", "mesh_term")]),
   !anyDuplicated(trial_cause_df[c("nct_id", "analysis_cause_id")]),
-  all(trial_cause_df$analysis_cause_id %in% daly_df$analysis_cause_id),
-  nrow(result$trial_audit) == nrow(cohort)
+  all(pull(trial_cause_df, analysis_cause_id) %in% pull(daly_df, analysis_cause_id)),
+  nrow(result[["trial_audit"]]) == nrow(cohort)
 )
 
 country_shares = daly_df |>
@@ -168,7 +156,7 @@ income_shares = daly_income_df |>
   group_by(income_group, year) |>
   summarize(n_causes = n(), total = sum(daly_share), .groups = "drop")
 
-result$trial_audit |>
+result[["trial_audit"]] |>
   count(coverage_status, name = "n_trials") |>
   mutate(percent = round(100 * n_trials / sum(n_trials), 1)) |>
   knitr::kable()
@@ -191,8 +179,8 @@ trial_terms_df |>
 |:-------------------|-------:|
 | excluded_proposed  |   5652 |
 | excluded_reviewed  |  48868 |
-| mapped_provisional |   9453 |
-| mapped_reviewed    | 192825 |
+| mapped_provisional |   8440 |
+| mapped_reviewed    | 193838 |
 | needs_review       | 129119 |
 
 ``` r
