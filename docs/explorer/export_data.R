@@ -7,8 +7,8 @@ source("source/country_alignment.R")
 start_year = 2010L
 end_year = 2023L
 results = country_alignment(start_year, end_year)
-country_coverage = results$coverage
-alignment = results$alignment
+country_coverage = results[["coverage"]]
+alignment = results[["alignment"]]
 
 income = readr::read_csv("explorer/income_fy24.csv", show_col_types = FALSE)
 places = country_coverage |>

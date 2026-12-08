@@ -1,5 +1,6 @@
 ---
 title: "Cross-Country Alignment"
+subtitle: "How do countries’ shares of trial participation compare with their shares of burden for the same disease?"
 author: "Sanyu Takirambudde"
 output:
   html_document:
@@ -24,9 +25,9 @@ source("source/mesh_gbd_crosswalk.R")
 
 theme_set(theme_minimal(base_size = 12))
 
-start_year         <- params$start_year
-end_year           <- params$end_year
-min_country_trials <- params$min_country_trials
+start_year         <- params[["start_year"]]
+end_year           <- params[["end_year"]]
+min_country_trials <- params[["min_country_trials"]]
 
 focus_causes <- c(
   "Neoplasms", "Cardiovascular diseases", "Diabetes and kidney diseases",
@@ -36,8 +37,6 @@ focus_causes <- c(
   "Neglected tropical diseases and malaria"
 )
 ```
-
-**Research question:** For a given disease category, does clinical trial activity reflect the global distribution of that disease's burden?
 
 Emma's analysis ([within-country mismatch](mismatch.html)) compares diseases **within each country**: do countries run trials in the diseases that make up most of their burden?
 
@@ -53,7 +52,7 @@ The analysis matches trial locations to GBD locations using three-letter country
 
 ```{r calculate-alignment}
 source("source/country_alignment.R", local = TRUE)
-alignment <- country_alignment(start_year, end_year)$alignment
+alignment <- country_alignment(start_year, end_year)[["alignment"]]
 ```
 
 ---
@@ -67,7 +66,7 @@ plot_data <- alignment |>
   filter(analysis_cause %in% focus_causes, n_eligible >= min_country_trials) |>
   mutate(analysis_cause = factor(analysis_cause, levels = focus_causes))
 
-share_limit <- max(c(plot_data$burden_share, plot_data$research_share), na.rm = TRUE) * 1.05
+share_limit <- max(c(pull(plot_data, burden_share), pull(plot_data, research_share)), na.rm = TRUE) * 1.05
 
 plot_data <- plot_data |>
   mutate(hover_label = paste0(
@@ -116,50 +115,15 @@ ggplotly(p, tooltip = "text", height = 1000) |>
 
 ## Maps: Research–Burden Gap by Disease Category
 
-Blue = more research than burden share; red = less. Grey = country below the minimum trial threshold or geography unavailable.
+Teal = trial share exceeds burden share; rust = trial share falls below burden share. Grey = country below the minimum trial threshold or geography unavailable.
 
 ```{r gap-maps}
-color_limit <- max(abs(plot_data$gap_pp), na.rm = TRUE)
+color_limit <- max(abs(pull(plot_data, gap_pp)), na.rm = TRUE)
 if (!is.finite(color_limit) || color_limit == 0) color_limit <- 1
 
-make_gap_map <- function(cause_name) {
-  map_data <- plot_data |> filter(analysis_cause == cause_name)
-
-  plot_ly(
-    data         = map_data,
-    type         = "choropleth",
-    locations    = ~iso3,
-    locationmode = "ISO-3",
-    z            = ~gap_pp,
-    zmin = -color_limit, zmax = color_limit, zmid = 0,
-    colorscale   = "RdBu",
-    colorbar     = list(title = "Gap (pp)"),
-    height       = 450,
-    text         = ~paste0(
-      "<b>", location, "</b>",
-      "<br>Trial-country count: ", n_trials,
-      "<br>Research share: ", scales::percent(research_share, 0.1),
-      "<br>Burden share: ",   scales::percent(burden_share, 0.1),
-      "<br>Gap: ", round(gap_pp, 2), " pp",
-      "<br>Coverage: ", scales::percent(coverage_approved, 0.1)
-    ),
-    hoverinfo = "text"
-  ) |>
-    layout(
-      title = list(
-        text = paste0(cause_name,
-                      "<br><sup>Research share minus burden share; ",
-                      start_year, "–", end_year, "</sup>"),
-        font = list(size = 16)
-      ),
-      margin = list(t = 90, b = 20),
-      geo    = list(showframe = FALSE, showcoastlines = FALSE,
-                    showland  = TRUE, landcolor = "#e5e5e5",
-                    projection = list(type = "natural earth"))
-    )
-}
-
-gap_maps <- map(focus_causes, make_gap_map)
+source("source/plot_gap_map.R", local = TRUE)
+gap_maps = map(focus_causes, make_gap_map, plot_data = plot_data,
+               color_limit = color_limit, start_year = start_year, end_year = end_year)
 htmltools::tagList(gap_maps)
 ```
 

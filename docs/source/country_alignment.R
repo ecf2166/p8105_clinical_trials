@@ -5,12 +5,12 @@ build_alignment <- function(trial_causes, full_cohort, daly_df, trial_country, f
 
   burden_rows <- daly_df |> filter(year %in% years)
 
-  stopifnot(!anyNA(burden_rows$iso3), all(is.finite(burden_rows$daly)),
-            all(burden_rows$daly >= 0),
+  stopifnot(!anyNA(pull(burden_rows, iso3)), all(is.finite(pull(burden_rows, daly))),
+            all(pull(burden_rows, daly) >= 0),
             !anyDuplicated(burden_rows[c("iso3", "year", "analysis_cause_id")]),
-            nrow(burden_rows) == n_distinct(daly_df$iso3) *
-              n_distinct(daly_df$analysis_cause_id) * length(years),
-            all(trial_causes$analysis_cause_id %in% burden_rows$analysis_cause_id))
+            nrow(burden_rows) == n_distinct(pull(daly_df, iso3)) *
+              n_distinct(pull(daly_df, analysis_cause_id)) * length(years),
+            all(pull(trial_causes, analysis_cause_id) %in% pull(burden_rows, analysis_cause_id)))
 
   burden <- burden_rows |>
     group_by(iso3, location, analysis_cause_id, analysis_cause) |>
@@ -46,14 +46,7 @@ country_alignment <- function(start_year, end_year) {
   daly_df   <- read_rds("data/tidy/daly.rds")
   hierarchy <- read_csv("data/crosswalk/gbd_2023_cause_hierarchy.csv",
                         show_col_types = FALSE)
-  review    <- read_csv("data/crosswalk/mesh_gbd_review.csv",
-                        col_types = cols(
-                          review_decision    = col_character(),
-                          reviewed_gbd_cause_id = col_integer(),
-                          reviewer           = col_character(),
-                          review_note        = col_character()
-                        ),
-                        show_col_types = FALSE)
+  review <- read_mesh_review()
 
   full_cohort <- crosswalk_cohort(studies, start_year, end_year)
   approved    <- apply_mesh_crosswalk(browse, full_cohort, review, hierarchy,
@@ -66,7 +59,7 @@ country_alignment <- function(start_year, end_year) {
     mutate(
       iso3    = countrycode(country, "country.name", "iso3c", warn = FALSE),
       iso3    = if_else(country == "Serbia and Montenegro", NA_character_, iso3),
-      matched = !is.na(iso3) & iso3 %in% locations$iso3
+      matched = !is.na(iso3) & iso3 %in% pull(locations, iso3)
     )
 
   trial_country <- countries |>
@@ -74,7 +67,7 @@ country_alignment <- function(start_year, end_year) {
     filter(matched) |>
     distinct(nct_id, iso3)
 
-  trial_audit <- approved$trial_audit |>
+  trial_audit <- approved[["trial_audit"]] |>
     mutate(
       mapped_approved    = n_mapped_terms > 0
     )
@@ -93,7 +86,7 @@ country_alignment <- function(start_year, end_year) {
       coverage_approved = if_else(n_eligible > 0, n_approved / n_eligible, NA_real_)
     )
 
-  alignment <- build_alignment(approved$trial_causes, full_cohort, daly_df, trial_country, start_year, end_year) |>
+  alignment <- build_alignment(approved[["trial_causes"]], full_cohort, daly_df, trial_country, start_year, end_year) |>
     left_join(country_coverage |> select(-location), by = "iso3")
 
   list(alignment = alignment, coverage = country_coverage)

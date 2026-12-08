@@ -1,5 +1,6 @@
 ---
-title: "Where disease burden occurs versus where trials happen"
+title: "Cross-Country Alignment Analysis"
+subtitle: "Country rankings, mapping coverage, and sensitivity analyses for the research–burden gap."
 author: "Sanyu Takirambudde"
 output:
   html_document:
@@ -37,9 +38,9 @@ source("source/mesh_gbd_crosswalk.R")
 knitr::opts_chunk$set(error = FALSE, fig.width = 10, fig.height = 6)
 theme_set(theme_minimal(base_size = 12))
 
-start_year = params$start_year
-end_year = params$end_year
-min_country_trials = params$min_country_trials
+start_year = params[["start_year"]]
+end_year = params[["end_year"]]
+min_country_trials = params[["min_country_trials"]]
 stopifnot(start_year <= end_year, min_country_trials >= 1)
 
 # nine disease categories for exploratory analysis
@@ -57,27 +58,21 @@ browse = read_rds("data/browse_conditions.rds") # AACT extract of trial MeSH ter
 daly_df = read_rds("data/tidy/daly.rds") # tidied IHME GBD country-year-cause DALY table
 hierarchy = read_csv("data/crosswalk/gbd_2023_cause_hierarchy.csv",
                      show_col_types = FALSE) # IHME GBD extract of causes-category hierarchy
-review = read_csv("data/crosswalk/mesh_gbd_review.csv", # MeSH–GBD mapping review decisions
-  col_types = cols(review_decision = col_character(),
-    reviewed_gbd_cause_id = col_integer(), reviewer = col_character(),
-    review_note = col_character()), show_col_types = FALSE)
+review = read_mesh_review()
 ```
 
 # Rebuild the cohort and classify trials
 
 ```{r classify}
-full_cohort = crosswalk_cohort(studies, start_year, end_year)
-approved = apply_mesh_crosswalk(browse, full_cohort, review, hierarchy,
+cohort = crosswalk_cohort(studies, start_year, end_year)
+approved = apply_mesh_crosswalk(browse, cohort, review, hierarchy,
                                allow_proposed = FALSE)
-proposed = apply_mesh_crosswalk(browse, full_cohort, review, hierarchy,
+proposed = apply_mesh_crosswalk(browse, cohort, review, hierarchy,
                                allow_proposed = TRUE)
-cohort = full_cohort |>
-  mutate(start_year = as.integer(format(start_date, "%Y"))) |>
-  filter(start_year >= params$start_year) 
 
 stopifnot(nrow(cohort) > 0,
-          nrow(approved$trial_audit) == nrow(full_cohort),
-          nrow(anti_join(approved$trial_causes, proposed$trial_causes,
+          nrow(approved[["trial_audit"]]) == nrow(cohort),
+          nrow(anti_join(approved[["trial_causes"]], proposed[["trial_causes"]],
                         by = c("nct_id", "analysis_cause_id"))) == 0)
 ```
 
@@ -89,9 +84,9 @@ Unmatched names and trial locations absent from the DALY data are listed below. 
 
 ```{r countries}
 # Check the DALY data for missing or duplicated rows
-stopifnot(!anyNA(daly_df$iso3),
+stopifnot(!anyNA(pull(daly_df, iso3)),
           !anyDuplicated(daly_df[c("iso3", "year", "analysis_cause_id")]),
-          all(is.finite(daly_df$daly)), all(daly_df$daly >= 0))
+          all(is.finite(pull(daly_df, daly))), all(pull(daly_df, daly) >= 0))
 
 # One row per country/territory in the DALY data
 locations = daly_df |> distinct(iso3, location) 
@@ -100,16 +95,16 @@ locations = daly_df |> distinct(iso3, location)
 categories = daly_df |> distinct(analysis_cause_id, analysis_cause)
 
 # Check that the DALY data has unique country and category IDs, and that the focus causes are present in the categories
-stopifnot(!anyDuplicated(locations$iso3),
-          !anyDuplicated(categories$analysis_cause_id),
-          all(focus_causes %in% categories$analysis_cause))
+stopifnot(!anyDuplicated(pull(locations, iso3)),
+          !anyDuplicated(pull(categories, analysis_cause_id)),
+          all(focus_causes %in% pull(categories, analysis_cause)))
 
 # Convert country names to ISO3 codes and check which ones match the DALY data
 country_lookup = countries |>
   distinct(country) |>
   mutate(iso3 = countrycode(country, "country.name", "iso3c", warn = FALSE),
          iso3 = if_else(country == "Serbia and Montenegro", NA_character_, iso3),
-         matched = !is.na(iso3) & iso3 %in% locations$iso3)
+         matched = !is.na(iso3) & iso3 %in% pull(locations, iso3))
 
 # Attach the ISO3 codes and matched status to the trial-country participations
 country_records = countries |>
@@ -122,8 +117,8 @@ trial_country = country_records |>
 # Summarize the geographic coverage of the cohort
 geography_audit = cohort |>
   transmute(nct_id, geography_status = case_when(
-    !nct_id %in% country_records$nct_id ~ "No country record",
-    !nct_id %in% trial_country$nct_id ~ "No location matched to DALY data",
+    !nct_id %in% pull(country_records, nct_id) ~ "No country record",
+    !nct_id %in% pull(trial_country, nct_id) ~ "No location matched to DALY data",
     TRUE ~ "At least one matched location"))
 
 geography_audit |> 
@@ -152,11 +147,11 @@ This is a descriptive measure of how well the MeSH–GBD crosswalk covers the tr
 Coverage uses all eligible trials, including those without MeSH terms or a mapped category. Country coverage uses eligible trial-country participations. Its denominator is different from the within-disease research-share denominator used later.
 
 ```{r coverage}
-trial_audit = approved$trial_audit |> 
+trial_audit = approved[["trial_audit"]] |>
   semi_join(cohort, by = "nct_id") |>
   mutate(has_direct_mesh = n_direct_terms > 0,
          mapped_approved = n_mapped_terms > 0,
-         mapped_with_proposals = nct_id %in% proposed$trial_causes$nct_id)
+         mapped_with_proposals = nct_id %in% pull(proposed[["trial_causes"]], nct_id))
 
 cohort_summary = tibble(
   measure = c("All eligible trials",
@@ -165,10 +160,10 @@ cohort_summary = tibble(
               "With an approved disease category", 
               "With a disease category when proposed allowed"),
   trials = c(nrow(cohort), 
-             sum(cohort$nct_id %in% trial_country$nct_id), 
-             sum(trial_audit$has_direct_mesh),
-             sum(trial_audit$mapped_approved),
-             sum(trial_audit$mapped_with_proposals))) |>
+             sum(pull(cohort, nct_id) %in% pull(trial_country, nct_id)),
+             sum(pull(trial_audit, has_direct_mesh)),
+             sum(pull(trial_audit, mapped_approved)),
+             sum(pull(trial_audit, mapped_with_proposals)))) |>
   mutate(percent_of_cohort = 100 * trials / nrow(cohort))
 
 knitr::kable(cohort_summary, digits = 1)
@@ -230,58 +225,17 @@ These shares each sum to one *across countries within a disease*. They are calcu
 $$\text{Gap} = 100 × (\text{research share} − \text{burden share})$$
 A gap of +5 percentage points means a country's research share exceeds its burden share by five points. Proportionality is a descriptive reference, not a proven optimal allocation of clinical trial research activity across countries. A gap of zero does not imply that the research is sufficient to address the burden.
 
-The `build_alignment` function below builds the alignment table for a given input set of trial causes and year range. It checks that the DALY data covers all countries and categories for the specified years, and that the trial causes are valid. It then calculates the total DALYs and total trial participations for each disease category, and computes the burden share, research share, and gap for each country-category pair.
+The shared `build_alignment` function builds the alignment table for a given input set of trial causes and year range. It checks that the DALY data covers all countries and categories for the specified years, and that the trial causes are valid. It then calculates the total DALYs and total trial participations for each disease category, and computes the burden share, research share, and gap for each country-category pair.
 
 ```{r alignment-function}
-build_alignment = function(trial_causes, from_year, to_year) {
-  # create a vector of years to filter the DALY data
-  years = seq.int(from_year, to_year)
-  # selects trials starting in the specified year range
-  selected = crosswalk_cohort(full_cohort, from_year, to_year)
-  # create a subset of the DALY data for the specified years
-  burden_rows = daly_df |> 
-    filter(year %in% years)
-  # check that the number of country-year-disease category rows matches expectations
-  expected_rows = nrow(locations) * nrow(categories) * length(years)
-  stopifnot(nrow(burden_rows) == expected_rows,
-            all(years %in% burden_rows$year),
-            all(trial_causes$analysis_cause_id %in% categories$analysis_cause_id))
-
-  # Summarize the DALY data by country and disease category
-  burden = burden_rows |>
-    group_by(iso3, location, analysis_cause_id, analysis_cause) |>
-    summarize(daly = sum(daly), .groups = "drop")
-  
-  # Summarize the trial data by country and disease category
-  participations = trial_causes |>
-    semi_join(selected, by = "nct_id") |>
-    inner_join(trial_country, by = "nct_id", relationship = "many-to-many") |>
-    distinct(nct_id, iso3, analysis_cause_id) |>
-    count(iso3, analysis_cause_id, name = "n_trials")
-
-  # Combine the burden and trial data
-  burden |>
-    left_join(participations, by = c("iso3", "analysis_cause_id")) |>
-    mutate(n_trials = replace_na(n_trials, 0L)) |>
-    # Calculate the total DALYs and trial participations for each disease category
-    group_by(analysis_cause_id) |>
-    # total DALYs across all locations for each disease category
-    mutate(total_daly = sum(daly),
-           # total trial-country participations across all locations for each disease category
-           total_trial_participations = sum(n_trials),
-           # calculate the share of each country's burden and research and gap between them
-           burden_share = if_else(total_daly > 0, daly / total_daly, NA_real_),
-           research_share = if_else(total_trial_participations > 0,
-                                    n_trials / total_trial_participations, NA_real_),
-           gap_pp = 100 * (research_share - burden_share)) |>
-    ungroup() |>
-    mutate(from_year = from_year, to_year = to_year)
-}
+source("source/country_alignment.R", local = TRUE)
 
 # Build the alignment table for approved mappings and proposed mappings, and join with country coverage data
-alignment = build_alignment(approved$trial_causes, start_year, end_year) |>
+alignment = build_alignment(approved[["trial_causes"]], cohort, daly_df, trial_country,
+                            start_year, end_year) |>
   left_join(country_coverage |> select(-location), by = "iso3")
-alignment_proposed = build_alignment(proposed$trial_causes, start_year, end_year)
+alignment_proposed = build_alignment(proposed[["trial_causes"]], cohort, daly_df, trial_country,
+                            start_year, end_year)
 
 # Check that the shares sum to 1 across countries within each disease category, and that there are no duplicated country-category pairs
 share_checks = alignment |>
@@ -289,8 +243,8 @@ share_checks = alignment |>
   summarize(burden_sum = sum(burden_share), research_sum = sum(research_share),
             trials = first(total_trial_participations), .groups = "drop")
 stopifnot(!anyDuplicated(alignment[c("iso3", "analysis_cause_id")]),
-          all(abs(share_checks$burden_sum - 1) < 1e-8),
-          all(abs(share_checks$research_sum[share_checks$trials > 0] - 1) < 1e-8))
+          all(abs(pull(share_checks, burden_sum) - 1) < 1e-8),
+          all(abs(pull(share_checks, research_sum)[pull(share_checks, trials) > 0] - 1) < 1e-8))
 ```
 
 # A look at all disease categories
@@ -304,17 +258,17 @@ The comparison table includes all `r nrow(categories)` analysis categories, in o
 # here, but contribute several trial-country participations in the maps.
 # Trials without matched geography are kept so we can report how many are omitted
 # from the geographic analysis instead of disregarding them.
-category_counts = approved$trial_causes |>
+category_counts = approved[["trial_causes"]] |>
   semi_join(cohort, by = "nct_id") |>
   group_by(analysis_cause) |>
   summarize(
     unique_trials = n_distinct(nct_id),
-    matched_trials = n_distinct(nct_id[nct_id %in% trial_country$nct_id]),
+    matched_trials = n_distinct(nct_id[nct_id %in% pull(trial_country, nct_id)]),
     .groups = "drop"
   )
 
 # The proposed version includes approved mappings plus eligible pending proposals.
-proposal_counts = proposed$trial_causes |>
+proposal_counts = proposed[["trial_causes"]] |>
   semi_join(cohort, by = "nct_id") |>
   distinct(nct_id, analysis_cause) |>
   count(analysis_cause, name = "trials_with_proposals")
@@ -396,8 +350,8 @@ category_comparison = categories |>
 
 # Check that the comparison table has the expected number of rows and that the counts are consistent.
 stopifnot(nrow(category_comparison) == nrow(categories),
-          all(category_comparison$matched_trials <= category_comparison$unique_trials),
-          all(category_comparison$trials_with_proposals >= category_comparison$unique_trials))
+          all(pull(category_comparison, matched_trials) <= pull(category_comparison, unique_trials)),
+          all(pull(category_comparison, trials_with_proposals) >= pull(category_comparison, unique_trials)))
 
 # Retain numeric columns for sorting
 DT::datatable(category_comparison |>
@@ -434,9 +388,9 @@ The next table lists up to five of the most frequent approved directly assigned 
 
 ```{r leading-mesh-terms}
 # Deduplicate before counting so repeated records do not inflate term frequency
-leading_terms = approved$trial_terms |>
+leading_terms = approved[["trial_terms"]] |>
   semi_join(cohort, by = "nct_id") |>
-  filter(analysis_cause %in% categories$analysis_cause,
+  filter(analysis_cause %in% pull(categories, analysis_cause),
          mapping_status == "mapped_reviewed") |>
   distinct(nct_id, analysis_cause, mesh_term) |>
   count(analysis_cause, mesh_term, name = "term_trials") |>
@@ -477,7 +431,7 @@ The nine focus categories selected here are an exploratory shortlist for the sca
 
 ## Scatter plot of research share vs. burden share
 
-The scatter plot below shows the relationship between a country's share of global disease burden and its share of trial-country participations for each disease category. The dashed line represents equal shares. Points above the line indicate countries a larger share of trial participation than of DALYs, while points below indicate the opposite. The color of each point reflects the overall mapping coverage for that country.
+The scatter plot below shows the relationship between a country's share of global disease burden and its share of trial-country participations for each disease category. The dashed line represents equal shares. Points above the line indicate countries with a larger share of trial participation than of DALYs, while points below indicate the opposite. The color of each point reflects the overall mapping coverage for that country.
 
 Each panel uses the same x- and y-axis limits. Hover over a point for its country, counts, shares, and overall mapping coverage. Coverage is country-wide, not disease-specific. All locations remain in the table.
 
@@ -489,7 +443,7 @@ plot_data = alignment |>
   mutate(analysis_cause = factor(analysis_cause, levels = focus_causes))
 
 # Set one common axis limit for all panels to facilitate visual comparison
-share_limit = max(c(plot_data$burden_share, plot_data$research_share), na.rm = TRUE) * 1.05
+share_limit = max(c(pull(plot_data, burden_share), pull(plot_data, research_share)), na.rm = TRUE) * 1.05
 
 # Add a hover label for each point with detailed information about the country and disease category
 plot_data = plot_data |>
@@ -551,52 +505,20 @@ The panels show departures from equal burden and research shares in both directi
 
 ## Maps of Research-Burden Gap 
 
-The maps below illustrate the gap between research share and burden share for each category in `focus_causes`, using the same color scale. Blue indicates countries with more research than burden, while red indicates the opposite. The color scale is centered at zero, and the hover text provides additional information about each country. Grey means not displayed (including low/no observed eligible trial counts or unavailable geography), not zero disease burden.
+The maps below illustrate the gap between research share and burden share for each category in `focus_causes`, using the same color scale. Teal indicates a larger trial share and rust indicates a larger DALY share. The color scale is centered at zero, and the hover text provides additional information about each country. Grey means not displayed (including low/no observed eligible trial counts or unavailable geography), not zero disease burden.
 
 ```{r gap-map}
 # Use one color scale based on the nine-category overview for comparable maps
-color_limit = max(abs(plot_data$gap_pp), na.rm = TRUE)
+color_limit = max(abs(pull(plot_data, gap_pp)), na.rm = TRUE)
 # Set a default color limit if necessary
 if (!is.finite(color_limit) || color_limit == 0) {
   color_limit = 1
 }
 
 # Define a function that makes a map for one disease category
-make_gap_map = function(cause_name) {
-
-  # Keep only the category supplied to the function
-  map_data = plot_data |>
-    filter(analysis_cause == cause_name)
-
-  # Create the interactive country-colored map using plotly
-  plot_ly(
-    data = map_data, type = "choropleth", locations = ~iso3,
-    # Use gap between research and burden shares to color countries
-    locationmode = "ISO-3", z = ~gap_pp,
-    # Symmetric color scale centered at zero, with limits based on the maximum absolute gap
-    zmin = -color_limit, zmax = color_limit, zmid = 0,
-    colorscale = "RdBu", colorbar = list(title = "Gap (pp)"),
-    height = 450,
-    text = ~paste0("<b>", location, "</b>", 
-                   "<br>Trial-country count: ", n_trials,
-                   "<br>Research share: ", scales::percent(research_share, 0.1),
-                   "<br>Burden share: ", scales::percent(burden_share, 0.1),
-                   "<br>Gap: ", round(gap_pp, 2), " percentage points",
-                   "<br>Overall classification coverage: ",
-                   scales::percent(coverage_approved, 0.1)),
-    hoverinfo = "text") |>
-    layout(title = list(
-      text = paste0(cause_name, "<br><sup>Research share minus burden share; ",
-                    start_year, "–", end_year, "</sup>"),
-      font = list(size = 16)),
-      margin = list(t = 90, b = 20),
-      geo = list(showframe = FALSE, showcoastlines = FALSE,
-                 showland = TRUE, landcolor = "#e5e5e5",
-                 projection = list(type = "natural earth")))
-}
-
-# Run the function only for the provisional map categories
-gap_maps = map(focus_causes, make_gap_map)
+source("source/plot_gap_map.R", local = TRUE)
+gap_maps = map(focus_causes, make_gap_map, plot_data = plot_data,
+               color_limit = color_limit, start_year = start_year, end_year = end_year)
 
 # Display the selected interactive maps in the HTML report
 htmltools::tagList(gap_maps)
@@ -717,7 +639,7 @@ This sensitivity analysis compares two versions of the same trial cohort: one us
 
 For each version, we recalculate countries' shares of trial participation within each disease category. The DALY data, study period, geographic denominator, and minimum-trial threshold stay the same. Adding mappings can change both a country's trial count and the category-wide total, so its research share can increase or decrease. The change in gap is calculated as **the gap including proposals minus the approved-only gap**, in percentage points. A positive change means a more positive research-minus-burden gap.
 
-The first table summarizes the **median and maximum absolute changes** across eligible countries for each of the nine specified focus categories. It describes the size of the changes without their direction. The median absolute change summarizes the average size of the mapping-related change across eligible countries, while the maximum highlights the most affected country in each category.
+The first table summarizes the **median and maximum absolute changes** across eligible countries for each of the nine specified focus categories. It describes the size of the changes without their direction. The median absolute change summarizes the typical size of the mapping-related change across eligible countries, while the maximum highlights the most affected country in each category.
 
 The second table lists the ten country-category pairs with the largest absolute changes, showing both the direction and magnitude of the changes. A small median can coexist with a larger change in a particular country, which is why the individual comparisons below are also useful.
 
