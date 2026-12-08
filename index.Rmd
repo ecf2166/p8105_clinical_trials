@@ -1,5 +1,6 @@
 ---
-title: "Geographic Disparities in Clinical Trial Activity and Disease Burden"
+title: "Global Clinical Trial Landscape"
+subtitle: "A comparison of registered clinical trial activity and disease burden across countries, 2010–2023."
 output:
   html_document:
     theme: flatly
@@ -14,13 +15,7 @@ output:
 
 Clinical trials are essential to advancing medical knowledge, yet the distribution of registered research across countries may not reflect where the greatest health needs lie. This project uses data from [ClinicalTrials.gov (AACT)](https://aact.ctti-clinicaltrials.org/snapshots) and [IHME Global Burden of Disease 2023 (DALYs)](https://www.healthdata.org/research-analysis/gbd) to examine whether research activity aligns with disease burden across countries and disease categories.
 
-[**Explore Global Trial Activity**](global_overview.html) to see the analysis-period map, research trends, disease profiles, and individual study records. For disease-burden alignment, use the [global alignment map](explorer/index.html). Read the [group report](report.html) for the analyses or visit the [project repository](https://github.com/ecf2166/p8105_clinical_trials) for the code.
-
----
-
-## Explore trial activity
-
-The [Global Trial Activity](global_overview.html) page brings the project’s country map, annual activity trend, top-country ranking, active-study disease profiles, and searchable ClinicalTrials.gov records into one place. All of these views use the shared 2010–2023 analysis window.
+[Explore Global Trial Activity](global_overview.html) to see the analysis-period map, research trends, disease profiles, and individual study records. [Compare countries for one disease](explorer/index.html) or [compare diseases within one country](mismatch.html). Read the [group report](report.html) for the analyses or visit the [project repository](https://github.com/ecf2166/p8105_clinical_trials) for the code.
 
 ---
 
@@ -29,8 +24,8 @@ The [Global Trial Activity](global_overview.html) page brings the project’s co
 | Analysis | Question |
 |---|---|
 | [Global Trial Activity](global_overview.html) | How is clinical research distributed across countries and disease categories? |
-| [Global Alignment](explorer/index.html) | For a given disease, do countries carrying more burden also account for more research? |
-| [Within-Country Mismatch](mismatch.html) | Do countries run trials in the diseases that make up most of their own burden? |
+| [Compare Countries for One Disease](explorer/index.html) | For a given disease, do countries carrying more burden also account for more research? |
+| [Compare Diseases Within One Country](mismatch.html) | Do countries run trials in the diseases that make up most of their own burden? |
 
 ---
 

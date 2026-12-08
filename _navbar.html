@@ -4,8 +4,8 @@
     <nav class="project-links" aria-label="Main navigation">
       <a href="index.html">Project Home</a>
       <a href="global_overview.html">Global Trial Activity</a>
-      <a href="explorer/index.html">Global Alignment</a>
-      <a href="mismatch.html">Within-Country Mismatch</a>
+      <a href="explorer/index.html">Compare Countries</a>
+      <a href="mismatch.html">Compare Diseases</a>
       <a href="report.html">Report</a>
       <a href="project_proposal.html">Proposal</a>
       <a class="project-github" href="https://github.com/ecf2166/p8105_clinical_trials" target="_blank" rel="noopener" aria-label="GitHub repository" title="View project on GitHub">
@@ -22,16 +22,6 @@
   var current = location.pathname.replace(/\/$/, '/index.html');
   header.querySelectorAll('nav a').forEach(function (link) {
     if (!link.hash && link.pathname === current) link.setAttribute('aria-current', 'page');
-  });
-  function closeMenus(event) {
-    header.querySelectorAll('details[open]').forEach(function (menu) {
-      if (event.key === 'Escape') menu.querySelector('summary').focus();
-      if (event.key === 'Escape' || !menu.contains(event.target) || event.target.closest('a')) menu.open = false;
-    });
-  }
-  document.addEventListener('click', closeMenus);
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') closeMenus(event);
   });
 })();
 </script>

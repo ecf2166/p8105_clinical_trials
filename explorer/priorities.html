@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#113d3b">
-<title>Which diseases does a country study? · Global Clinical Trial Landscape</title><link rel="stylesheet" href="style.css">
+<title>Country Research Priorities · Global Clinical Trial Landscape</title><link rel="stylesheet" href="style.css">
 <script defer src="assets/team-data.js"></script><script defer src="team.js"></script><link rel="stylesheet" href="../atlas-theme.css"></head>
 <body><a class="skip" href="#analysis">Skip to analysis</a>
 <header class="project-header">
@@ -9,8 +9,8 @@
     <nav class="project-links" aria-label="Main navigation">
       <a href="../index.html">Project Home</a>
       <a href="../global_overview.html">Global Trial Activity</a>
-      <a href="index.html">Global Alignment</a>
-      <a href="../mismatch.html">Within-Country Mismatch</a>
+      <a href="index.html">Compare Countries</a>
+      <a href="../mismatch.html">Compare Diseases</a>
       <a href="../report.html">Report</a>
       <a href="../project_proposal.html">Proposal</a>
       <a class="project-github" href="https://github.com/ecf2166/p8105_clinical_trials" target="_blank" rel="noopener" aria-label="GitHub repository" title="View project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.17c-3.2.7-3.88-1.36-3.88-1.36-.53-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.67 1.24 3.32.95.1-.74.4-1.24.72-1.52-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.47.11-3.06 0 0 .96-.31 3.15 1.18A10.9 10.9 0 0 1 12 5.99c.97 0 1.94.13 2.85.38 2.18-1.49 3.14-1.18 3.14-1.18.62 1.59.23 2.77.11 3.06.73.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.4-5.25 5.68.41.36.77 1.07.77 2.16v3.2c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>
@@ -26,19 +26,13 @@
   header.querySelectorAll('nav a').forEach(function (link) {
     if (!link.hash && link.pathname === current) link.setAttribute('aria-current', 'page');
   });
-  function closeMenus(event) {
-    header.querySelectorAll('details[open]').forEach(function (menu) {
-      if (event.key === 'Escape') menu.querySelector('summary').focus();
-      if (event.key === 'Escape' || !menu.contains(event.target) || event.target.closest('a')) menu.open = false;
-    });
-  }
-  document.addEventListener('click', closeMenus);
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') closeMenus(event);
-  });
 })();
 </script>
-<main id="analysis" class="wrap"><div class="intro"><div><p class="overline">Country Priorities · Emma Fanuele</p><h1>Which Diseases Does a Country Study?</h1></div><p class="dek">Within one country, compare the share of its trials devoted to each disease with the share of its healthy years lost to that disease.</p></div><p class="full-analysis"><a href="../mismatch.html">See Emma’s mismatch map, neoplasms map, and disease-specific scatterplots</a></p><noscript>Enable JavaScript to view these results.</noscript>
+<main id="analysis" class="wrap"><div class="page-heading">
+<h1 class="title">Country Research Priorities</h1>
+<p class="subtitle">Compare the diseases studied in a country with the conditions that account for its greatest health loss.</p>
+<p>Emma Fanuele</p>
+</div><p class="full-analysis"><a href="../mismatch.html">See Emma’s mismatch map, neoplasms map, and disease-specific scatterplots</a></p><noscript>Enable JavaScript to view these results.</noscript>
 <section><h2>Trial Mix and Burden Mix</h2><p id="mix-window"></p><label>Location<select id="mix-place"></select></label><p id="mix-story" class="result-story" aria-live="polite"></p><h3>Five Largest Causes of Local Burden</h3><div id="mix-bars"></div><h3>All Disease Categories</h3><div class="scroll"><table><thead><tr><th>Disease Category</th><th>Local DALY Share</th><th>Local Trial Share</th><th>Difference (pp)</th></tr></thead><tbody id="mix-rows"></tbody></table></div><p class="note">Categories are ordered by local burden. A trial spanning two categories contributes half to each, so the trial shares sum to 100% within the country. <span class="mapping"></span></p></section>
 <section><h2>Does the Timing Change the Result?</h2><p>Emma repeated the comparison with trial starts zero to three years after the burden estimates. Mismatch is half the sum of absolute differences between trial and burden shares across all categories. A smaller value means the two distributions are closer. Spearman’s correlation summarizes agreement in the rankings.</p><div class="scroll"><table><thead><tr><th>Lag (Years)</th><th>Years Compared</th><th>Locations</th><th>Median Mismatch</th><th>Median Correlation</th></tr></thead><tbody id="lag-rows"></tbody></table></div></section>
 <section><h3>Where Does Research Take Place for One Disease?</h3><p><a href="index.html#explore">Explore Sanyu’s Global Alignment Map</a></p></section></main><footer><div class="wrap"><p><a href="../mismatch.html">Within-Country Analysis</a> &middot; <a href="../report.html">Group Report</a></p>Global Clinical Trial Landscape · P8105 Data Science I <span>Alexa Burko · Emma Fanuele · Lauren Littig · Sanyu Takirambudde</span><small>Map Boundaries: Natural Earth via world-atlas.</small></div></footer></body></html>
