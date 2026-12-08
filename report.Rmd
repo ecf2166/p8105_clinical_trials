@@ -126,13 +126,17 @@ Readers can also directly search for a country by name. Finally, readers can res
 
 
 ### **Within-Country Mismatch**
-We created an interactive table and bar graph that compares the share of a country's trials that are devoted to each disease category with the share of that country's healthy years lost to that disease category. The disease categories shown are country-specific, as the table shows the disease categories that constitute the top five largest causes of local burden in that country. The table compares DALYs from 2009–2022 to trials starting in 2010–2023. We lagged the trial data by 1 year to preserve the temporality in the relationship between DALYs and trials. The table is restricted to countries with at least 30 classified trials, which amounts to 112 countries. 
 
-We also created another table below that shows the local DALY share, the local trial share, and the difference between the two for all 20 disease categories for the selected country. 
+**Trial mix and burden mix:**
+We created an interactive table and bar graph that compares the share of a country's trials that are devoted to each disease category with the share of that country's healthy years lost (DALYs) to that disease category. 
+
+The bar graph shows the disease categories that constitute the top five largest causes of local burden in that country, with the number one top cause on the top and the top five cause on the bottom. 
+
+The table shows the local DALY share, the local trial share, and the difference between the two for all 20 disease categories for the selected country. The table compares DALYs from 2009–2022 to trials starting in 2010–2023. We lagged the trial data by 1 year to preserve the temporality in the relationship between DALYs and trials. The table is restricted to countries with at least 30 classified trials, which amounts to 112 countries. 
 
 Finally, we examined if different lags between the DALY data and the trial data altered the results. We created a table that compares the number of eligible countries, the median trial-burden mismatch, and the median correlation for a lag of 0, 1, 2, and 3 years. The trial-burden mismatch is half the sum of absolute differences between trial and burden shares across all categories. Spearman’s correlation summarizes agreement in the rankings
 
-
+need to do rest of this page
 ---
 
 ## Discussion
