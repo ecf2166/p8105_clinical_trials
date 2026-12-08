@@ -15,15 +15,7 @@ This P8105 group project compares the geography of registered interventional tri
 
 - `_raw_data_import.Rmd` documents the AACT import. `tidy_daly_trials.Rmd` prepares the DALY and trial classification tables.
 - `data/crosswalk/mesh_gbd_review.csv` holds the MeSH review decisions. The cross-country primary analysis uses approved mappings. The tidy-table generator can include eligible proposed mappings according to its YAML parameter.
-- `explorer/export_data.R` writes the map asset and `data/tidy/country_cause_pooled.rds` for the income analysis from the same country totals and FY2024 groups. `explorer/export_team.R` exports the activity and within-country summaries. Run these from the repository root when their inputs change, then update the corresponding published assets in `docs/explorer/assets/`.
-- `explorer/` contains the interactive pages and their source assets. Use the copy under `docs/explorer/` to test navigation to the rendered reports.
+- `explorer/export_data.R` prepares the pooled country table used by the income analysis. Refresh it with `Rscript explorer/export_data.R` when its inputs change.
+- The analysis pages build their maps, charts and searchable tables in R. Run `rmarkdown::render_site()` from the repository root to refresh the website in `docs/`.
 
-To refresh these inputs, run from the repository root:
-
-```sh
-Rscript explorer/export_data.R
-Rscript explorer/export_team.R
-```
-
-The income page reads the saved R table with `readRDS()`. Refresh it in R with
-`rmarkdown::render_site("world_bank.Rmd")` after rebuilding its input.
+The three small notebooks in `explorer/` keep earlier bookmarks working. Each links to the matching analysis generated from `cross_country.Rmd`, `global_overview.Rmd`, or `mismatch.Rmd`. The shared navigation markup is in `_site_header.html` and is included by `_site.yml`. Plotly and DT widgets are created with R package functions.
