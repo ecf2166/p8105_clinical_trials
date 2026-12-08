@@ -130,23 +130,10 @@ plot_ly(
     ),
     geo = geo_style,
     margin = list(t = 80)
-  ) |>
-  # Clicking a country switches the Location dropdown above to that country and scrolls up to it
-  htmlwidgets::onRender("function(el) {
-    el.on('plotly_click', function(event) {
-      var point = event.points && event.points[0];
-      if (!point || !point.location) return;
-      var picker = document.getElementById('mix-place');
-      if (!picker) return;
-      picker.value = point.location;
-      if (picker.value !== point.location) return;
-      picker.dispatchEvent(new Event('change'));
-      document.getElementById('country-priorities').scrollIntoView({behavior: 'smooth'});
-    });
-  }")
+  )
 ```
 
-Click a country on the map to see its full disease profile above.
+Hover over a country for its mismatch summary. [Choose a country to see its full disease profile](#mix-place).
 
 ---
 
