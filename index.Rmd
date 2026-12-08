@@ -18,12 +18,6 @@ Clinical trials are essential to advancing medical knowledge, yet the distributi
 
 ---
 
-## Explore trial activity
-
-The [Global Trial Activity](global_overview.html) page brings the project’s country map, annual activity trend, top-country ranking, active-study disease profiles, and searchable ClinicalTrials.gov records into one place. All of these views use the shared 2010–2023 analysis window.
-
----
-
 ## What We're Investigating
 
 | Analysis | Question |
