@@ -7,7 +7,7 @@ params:
   output_dir: "data/tidy"
   trial_start_year: 2010
   trial_end_year: 2023
-  allow_proposed: true
+  allow_proposed: false
 ---
 
 This document produces four RDS tables for the project. Rerunning replaces these four outputs but doesn't edit the raw data, proposed mappings, or main review CSV.
