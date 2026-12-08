@@ -12,8 +12,8 @@ mix_rows = comparison |>
 lag_summary = map_dfr(0:3, function(lag) {
   result = build_comparison(lag)
   eligible = summarize_alignment(result, min_trials)
-  tibble(lag, window = first(result$window), countries = nrow(eligible),
-         mismatch = median(eligible$mismatch), rho = median(eligible$spearman, na.rm = TRUE))
+  tibble(lag, window = first(pull(result, window)), countries = nrow(eligible),
+         mismatch = median(pull(eligible, mismatch)), rho = median(pull(eligible, spearman), na.rm = TRUE))
 })
 
 # Lauren uses the shared analysis window, deduplicating the same trial within
@@ -38,15 +38,15 @@ activity_causes = mesh_sites |>
   distinct(nct_id, iso3, analysis_cause) |> count(iso3, analysis_cause, name = "studies")
 
 checks = mix_rows |> summarize(burden = sum(daly_share), trials = sum(trial_share), .by = iso3)
-stopifnot(all(abs(checks$burden - 1) < 1e-8), all(abs(checks$trials - 1) < 1e-8),
-          !anyNA(activity$location), !anyDuplicated(activity$iso3),
-          all(activity$studies >= activity$with_mesh))
+stopifnot(all(abs(pull(checks, burden) - 1) < 1e-8), all(abs(pull(checks, trials) - 1) < 1e-8),
+          !anyNA(pull(activity, location)), !anyDuplicated(pull(activity, iso3)),
+          all(pull(activity, studies) >= pull(activity, with_mesh)))
 payload = list(starts = starts, activity = activity, activity_causes = activity_causes,
-               categories = sort(unique(trial_cause_df$analysis_cause)),
+               categories = sort(unique(pull(trial_cause_df, analysis_cause))),
                mix = country_mix, mix_rows = mix_rows, sensitivity = lag_summary,
-               window = first(comparison$window), minimum = min_trials,
-               proposals = unique(trial_cause_df$proposed_mappings_allowed),
+               window = first(pull(comparison, window)), minimum = min_trials,
+               proposals = unique(pull(trial_cause_df, proposed_mappings_allowed)),
                activity_years = years_keep)
-stopifnot(length(payload$proposals) == 1L)
+stopifnot(length(payload[["proposals"]]) == 1L)
 writeLines(paste0("window.teamResults = ", jsonlite::toJSON(payload, digits = 8,
            auto_unbox = TRUE, na = "null"), ";"), "explorer/assets/team-data.js")

@@ -1,5 +1,6 @@
 ---
-title: "Within-Country Mismatch"
+title: "Compare Diseases Within One Country"
+subtitle: "Choose a country, such as India. Across its disease categories, compare each category’s share of the country’s classified trials with its share of the country’s disease burden."
 output:
   html_document:
     theme: flatly
@@ -16,20 +17,6 @@ library(plotly)
 library(scales)
 ```
 
-```{css, echo=FALSE}
-/* The site theme puts a bordered box around both .html-widget and the .plotly
-   div inside it, so plotly maps get a box inside a box and spill onto the text below. */
-.main-container .html-widget .plotly { margin: 0; padding: 0; border: 0; }
-
-/* Bar chart in the country profile. These styles live in explorer/style.css,
-   which this page doesn't load, so without them the bars show as plain text. */
-#mix-bars .mix-line { border-top: 1px solid #d1dbd5; padding: .45rem 0; }
-#mix-bars .mix-pair { display: grid; grid-template-columns: 55px 1fr 55px; align-items: center; gap: 8px; font-size: .85rem; }
-#mix-bars .mix-track { background: #e2ebe6; height: .5rem; }
-#mix-bars .mix-track i { display: block; height: 100%; }
-#mix-bars .daly_share { background: #bd542e; }
-#mix-bars .trial_share { background: #076960; }
-```
 
 ```{r load-data}
 # Shared input tables, country identifiers, and settings for the page and explorer.
@@ -63,8 +50,6 @@ source("source/safe_spearman.R", local = TRUE)
 # function for summarizing the alignment between trial and burden shares, including the mismatch percentage
 source("source/summarize_alignment.R", local = TRUE)
 ```
-
-**Research question:** Do countries run trials in the diseases that make up most of their own burden?
 
 For each country, we compare its **trial mix** (share of classified trials in each GBD analysis category) with its **burden mix** (share of DALYs in each category). DALYs come from year *t* and trials from year *t + 1*.
 
@@ -109,7 +94,7 @@ comparison = build_comparison(lag_years)
 alignment = summarize_alignment(comparison, min_trials)
 ```
 
-**Analysis window:** `r distinct(comparison, window)$window`
+**Analysis window:** `r unique(pull(comparison, window))`
 
 Mismatch is the share of a country's classified trials that would have to be reallocated across disease categories for the trial mix to perfectly match the burden mix (0% = perfect match).
 
@@ -151,7 +136,7 @@ plot_ly(
     title = list(
       text = paste0(
         "Mismatch between trial mix and burden mix",
-        "<br><sup>", distinct(comparison, window)$window,
+        "<br><sup>", unique(pull(comparison, window)),
         "; grey = fewer than ", min_trials, " classified trials</sup>"
       ),
       font = list(size = 15)
@@ -205,7 +190,7 @@ plot_ly(
     title = list(
       text = paste0(
         focus_cause, ": share of trials vs share of burden",
-        "<br><sup>", distinct(comparison, window)$window, "</sup>"
+        "<br><sup>", unique(pull(comparison, window)), "</sup>"
       ),
       font = list(size = 15)
     ),
@@ -251,7 +236,7 @@ plot_df |>
   labs(
     title    = "Trial share vs DALY share, by GBD category",
     subtitle = paste0(
-      distinct(comparison, window)$window,
+      unique(pull(comparison, window)),
       "; countries with at least ", min_trials, " classified trials"
     ),
     x = "Share of country's DALYs (square-root scale)",

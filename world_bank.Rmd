@@ -1,5 +1,6 @@
 ---
-title: "World Bank Analysis"
+title: "Alignment by Income Group"
+subtitle: "How do shares of trial participation and disease burden vary across World Bank income groups?"
 author: "Alexa Burko"
 output:
   html_document:
@@ -9,7 +10,7 @@ output:
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+knitr::opts_chunk[["set"]](echo = FALSE, message = FALSE, warning = FALSE)
 library(dplyr)
 
 # One row per location and disease, pooled over the analysis period.
@@ -30,11 +31,9 @@ cvd <- filter(high, cause == "Cardiovascular diseases")
 pct <- function(x) scales::percent(x, accuracy = 0.1)
 ```
 
-How does a disease’s share of recorded trial participation compare with its share of health loss across the four World Bank income groups?
-
 ## Cardiovascular diseases
 
-Across locations with known income classifications, high-income locations accounted for **`r pct(cvd$research)` of cardiovascular trial participations** and **`r pct(cvd$burden)` of cardiovascular DALYs** in `r unique(pooled$from_year)`–`r unique(pooled$to_year)`. The table shows how the remaining participations and burden were distributed. A negative gap means the group accounted for a greater share of health loss than of recorded trial participation.
+Across locations with known income classifications, high-income locations accounted for **`r pct(pull(cvd, research))` of cardiovascular trial participations** and **`r pct(pull(cvd, burden))` of cardiovascular DALYs** in `r unique(pull(pooled, from_year))`–`r unique(pull(pooled, to_year))`. The table shows how the remaining participations and burden were distributed. A negative gap means the group accounted for a greater share of health loss than of recorded trial participation.
 
 ```{r cardiovascular-table, echo=FALSE}
 comparison |>
@@ -46,7 +45,7 @@ comparison |>
   knitr::kable()
 ```
 
-High-income locations had a positive gap in **`r sum(high$gap > 0)` of `r nrow(high)` disease categories**. Individual countries within a group can have different gaps. [Compare the four groups for another disease](explorer/index.html#income).
+High-income locations had a positive gap in **`r sum(pull(high, gap) > 0)` of `r nrow(high)` disease categories**. Individual countries within a group can have different gaps. [Compare the four groups for another disease](explorer/index.html#income).
 
 ## How we calculated the shares
 
