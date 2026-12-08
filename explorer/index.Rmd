@@ -1,0 +1,12 @@
+---
+title: "Compare Countries for One Disease"
+output:
+  html_document:
+    theme: null
+    highlight: null
+    mathjax: null
+    pandoc_args:
+      - '--variable=header-includes:<meta http-equiv="refresh" content="0; url=../cross_country.html">'
+---
+
+[Open Compare Countries for One Disease](../cross_country.html).

@@ -1,10 +1,12 @@
 name: "clinical-trials"
 output_dir: "docs"
-# Shared navigation is defined in _navbar.html.
+# Shared navigation appears before the content of each page.
 output:
   html_document:
     theme: flatly
     css: atlas-theme.css
+    includes:
+      before_body: _site_header.html
     toc: true
     toc_float: true
 exclude:

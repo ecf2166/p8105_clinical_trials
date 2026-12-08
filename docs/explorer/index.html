@@ -1,49 +1,73 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#113d3b">
-<title>Compare Countries for One Disease · Global Clinical Trial Landscape</title><link rel="stylesheet" href="style.css">
-<script defer src="assets/data.js"></script><script defer src="assets/geography.js"></script><script defer src="app.js"></script><link rel="stylesheet" href="../atlas-theme.css"></head>
-<body><a class="skip" href="#explore">Skip to map</a>
-<header class="project-header">
-  <div class="project-nav-inner">
-    <a class="project-title" href="../index.html">Global Clinical Trial Landscape</a>
-    <nav class="project-links" aria-label="Main navigation">
-      <a href="../index.html">Project Home</a>
-      <a href="../global_overview.html">Global Trial Activity</a>
-      <a href="index.html">Compare Countries</a>
-      <a href="../mismatch.html">Compare Diseases</a>
-      <a href="../report.html">Report</a>
-      <a href="../project_proposal.html">Proposal</a>
-      <a class="project-github" href="https://github.com/ecf2166/p8105_clinical_trials" target="_blank" rel="noopener" aria-label="GitHub repository" title="View project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.17c-3.2.7-3.88-1.36-3.88-1.36-.53-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.67 1.24 3.32.95.1-.74.4-1.24.72-1.52-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.47.11-3.06 0 0 .96-.31 3.15 1.18A10.9 10.9 0 0 1 12 5.99c.97 0 1.94.13 2.85.38 2.18-1.49 3.14-1.18 3.14-1.18.62 1.59.23 2.77.11 3.06.73.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.4-5.25 5.68.41.36.77 1.07.77 2.16v3.2c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>
-    </nav>
-  </div>
-</header>
-<script>
-(function () {
-  var header = document.querySelector('.project-header');
-  // R Markdown inserts its navbar inside the report's content column.
-  if (header.parentElement !== document.body) document.body.prepend(header);
-  var current = location.pathname.replace(/\/$/, '/index.html');
-  header.querySelectorAll('nav a').forEach(function (link) {
-    if (!link.hash && link.pathname === current) link.setAttribute('aria-current', 'page');
-  });
-})();
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Compare Countries for One Disease</title>
+
+<meta http-equiv="refresh" content="0; url=../cross_country.html">
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
 </script>
-<main class="wrap"><section id="explore">
-<div class="page-heading">
-<h1 class="title">Compare Countries for One Disease</h1>
-<p class="subtitle">Choose a disease category, such as cardiovascular disease. For each country, compare its share of global trial participation with its share of global disease burden for that disease.</p>
-<p id="scope"></p>
-</div>
-<noscript>Enable JavaScript to explore the map and tables.</noscript>
-<p class="note" id="atlas-notice" hidden></p><div class="panel"><div class="tools"><label>Disease category<select id="cause"></select></label><fieldset><legend>Map measure</legend><div class="switch" id="measures"><button type="button" value="gap" aria-pressed="true">Alignment gap</button><button type="button" value="burden" aria-pressed="false">Burden share</button><button type="button" value="research" aria-pressed="false">Trial share</button></div></fieldset></div>
-<div class="map-layout"><div class="map-pane"><div class="map-top"><span>World map</span><div class="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset" aria-label="Reset map view">Reset</button></div></div>
-<svg id="map" viewBox="0 0 920 456" role="img" aria-label="World map. Choose a location using the map or the country selector."><g id="land"></g></svg><div id="tip" role="tooltip" hidden></div>
-<div class="legend" id="legend"></div></div>
-<aside><label for="place">Country profile</label><select id="place"></select><div id="profile" aria-live="polite"></div><label class="compare-label" for="compare">Compare with</label><select id="compare"></select><div id="comparison" aria-live="polite"></div><p class="profile-links"><a id="activity-link" href="activity.html">Study activity for this location</a><a id="priorities-link" href="priorities.html">Disease priorities for this location</a></p></aside></div></div></section>
-<section id="perspectives"><h2>Two More Ways to Explore Clinical Trials</h2><div class="study-links"><article><h3><a href="../global_overview.html">Global Trial Activity</a></h3><p>Lauren Littig tracks study starts over time and shows where active studies and disease categories are concentrated.</p></article><article><h3><a href="priorities.html">Which Diseases Does a Country Study?</a></h3><p>Emma Fanuele compares the distribution of a country’s trials across diseases with the distribution of its disease burden.</p></article></div></section>
-<section id="income"><p class="overline">Across Income Groups</p><h2>Who Carries the Burden?</h2><p>Choose a disease to compare each income group’s share of the total.</p><label>Disease Category for the Income Chart<select id="income-cause"></select></label><div class="income-key"><span><b class="dot burden"></b>Disease Burden</span><span><b class="dot research"></b>Trial Participation</span></div><div id="income-chart"></div><p class="note" id="income-note"></p></section>
-<section id="countries"><p class="overline">Country Directory</p><h2>Explore All Locations</h2><p>Compare countries for <strong class="cause-name"></strong>. Select a name to open its map profile.</p>
-<div class="table-tools"><label>Find a location<input type="search" id="search" placeholder="Country name or ISO code"></label><label>Order by<select id="order"><option value="name">Country name</option><option value="low">Largest negative gap</option><option value="high">Largest positive gap</option><option value="count">Most trial participations</option></select></label><label>Minimum eligible trials<select id="threshold"><option>0</option><option>10</option><option>30</option><option>100</option></select></label></div>
-<p class="note" id="found" aria-live="polite"></p><div class="scroll"><table><thead><tr><th>Location</th><th>Burden share</th><th>Trial share</th><th>Gap (pp)</th><th>Participations</th><th>Mapping coverage</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<section id="methods"><p class="overline">Methods &amp; Sources</p><h2>Reading the Map</h2><div class="methods"><article><h3>What Counts on the Global Map?</h3><p>Each eligible interventional trial counts once per participating country and disease category. A trial in two countries contributes one participation to each. Only approved MeSH-to-GBD mappings enter these counts. Coverage is the fraction of all eligible trials in a location assigned to at least one category.</p><a href="https://aact.ctti-clinicaltrials.org/">AACT / ClinicalTrials.gov</a></article><article><h3>What Does a Gap Mean?</h3><p>A disability-adjusted life year (DALY) measures one healthy year lost. Within each disease, we subtract a location’s share of total DALYs from its share of classified trial participations. A positive gap means trial share exceeds burden share. The gap describes geographic alignment, and cannot establish how much research a country needs.</p><a href="https://www.healthdata.org/research-analysis/gbd">IHME Global Burden of Disease</a></article><article><h3>How Are Locations Grouped?</h3><p>We use World Bank FY2024 membership, in effect at the end of 2023, for the full study period. The income chart recalculates both shares among locations with known membership. The country map includes every location in the burden data, including those with zero recorded trials.</p><a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country">World Bank Historical Classifications</a></article></div></section></main>
-</body></html>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Compare Countries for One Disease</h1>
+
+
+
+<p><a href="../cross_country.html">Open Compare Countries for One
+Disease</a>.</p>
+
+
+
+<!-- code folding -->
+
+
+
+</body>
+</html>
