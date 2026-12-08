@@ -32,15 +32,7 @@ library(scales)
 ```
 
 ```{r load-data}
-daly_df = read_rds("data/tidy/daly.rds")
-trial_cause_df = read_rds("data/tidy/trial_cause.rds")
-countries = read_rds("data/countries.rds")
-
-# using a lag because we anticipate that due to the long process of getting trials approved, there is a gap between when the burden is measured and when trials are started. The lag can be adjusted to see how the results change.
-lag_years = 1
-
-# we also set a minimum number of trials for the mismatch calculations because it relies on percents and with a small number of trials the proportion that is mismatched may be misleading
-min_trials = 30
+source("source/mismatch_inputs.R", local = TRUE)
 ```
 
 **Research question:** Do countries run trials in the diseases that make up most of their own burden?
@@ -83,27 +75,6 @@ The country profile below compares all 20 categories for a selected location and
 <script defer src="explorer/assets/team-data.js"></script>
 <script defer src="explorer/team.js"></script>
 
-```{r functions}
-trial_country = countries |>
-  mutate(
-    iso3 = countrycode(country, "country.name", "iso3c", warn = FALSE),
-    iso3 = if_else(country == "Serbia and Montenegro", NA_character_, iso3)
-  ) |>
-  filter(!is.na(iso3)) |>
-  distinct(nct_id, iso3)
-
-# function for matching the burden years to the trial start years, given a lag
-source("source/matched_years.R", local = TRUE)
-
-# function for building the comparison table, which contains one row per country x analysis cause, pooling all matched years
-source("source/build_comparison.R", local = TRUE)
-
-# function for calculating the Spearman correlation to measure the alignment between trial and burden shares
-source("source/safe_spearman.R", local = TRUE)
-
-# function for summarizing the alignment between trial and burden shares, including the mismatch percentage
-source("source/summarize_alignment.R", local = TRUE)
-```
 
 ```{r build}
 comparison = build_comparison(lag_years)
@@ -159,23 +130,10 @@ plot_ly(
     ),
     geo = geo_style,
     margin = list(t = 80)
-  ) |>
-  # Clicking a country switches the Location dropdown above to that country and scrolls up to it
-  htmlwidgets::onRender("function(el) {
-    el.on('plotly_click', function(event) {
-      var point = event.points && event.points[0];
-      if (!point || !point.location) return;
-      var picker = document.getElementById('mix-place');
-      if (!picker) return;
-      picker.value = point.location;
-      if (picker.value !== point.location) return;
-      picker.dispatchEvent(new Event('change'));
-      document.getElementById('country-priorities').scrollIntoView({behavior: 'smooth'});
-    });
-  }")
+  )
 ```
 
-Click a country on the map to see its full disease profile above.
+Hover over a country for its mismatch summary. [Choose a country to see its full disease profile](#mix-place).
 
 ---
 

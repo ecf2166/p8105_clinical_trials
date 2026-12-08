@@ -12,14 +12,12 @@ output:
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
 library(dplyr)
 
-# Read the same pooled country totals displayed in the interactive map.
-js <- paste(readLines("explorer/assets/data.js", warn = FALSE), collapse = "")
-data <- jsonlite::fromJSON(sub(";$", "", sub("^window\\.atlasData = ", "", js)))
+# One row per location and disease, pooled over the analysis period.
+pooled <- readRDS("data/tidy/country_cause_pooled.rds")
 groups <- c("Low income", "Lower middle income", "Upper middle income", "High income")
 
 # Each disease has its own denominator, restricted to locations with known income.
-comparison <- data$records |>
-  left_join(data$locations |> select(iso3, income_group), by = "iso3") |>
+comparison <- pooled |>
   filter(income_group %in% groups) |>
   group_by(cause, income_group) |>
   summarise(daly = sum(daly), trials = sum(trials), .groups = "drop") |>
@@ -36,7 +34,7 @@ How does a disease’s share of recorded trial participation compare with its sh
 
 ## Cardiovascular diseases
 
-Across locations with known income classifications, high-income locations accounted for **`r pct(cvd$research)` of cardiovascular trial participations** and **`r pct(cvd$burden)` of cardiovascular DALYs** in `r data$start`–`r data$end`. The table shows how the remaining participations and burden were distributed. A negative gap means the group accounted for a greater share of health loss than of recorded trial participation.
+Across locations with known income classifications, high-income locations accounted for **`r pct(cvd$research)` of cardiovascular trial participations** and **`r pct(cvd$burden)` of cardiovascular DALYs** in `r unique(pooled$from_year)`–`r unique(pooled$to_year)`. The table shows how the remaining participations and burden were distributed. A negative gap means the group accounted for a greater share of health loss than of recorded trial participation.
 
 ```{r cardiovascular-table, echo=FALSE}
 comparison |>
