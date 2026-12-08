@@ -73,19 +73,6 @@ period_disease_count <- trial_cause_df |>
   nrow()
 ```
 
-```{r overview-hero, results='asis', echo=FALSE}
-cat(paste0(
-  '<section class="overview-hero" aria-labelledby="overview-hero-title">',
-  '<p class="overview-eyebrow">Global Clinical Research</p>',
-  '<h2 id="overview-hero-title">Where Clinical Trials Are Concentrated</h2>',
-  '<p>', htmltools::htmlEscape(str_to_sentence(study_type_label)),
-  ' by country and disease category, <strong>',
-  htmltools::htmlEscape(analysis_period_label),
-  '</strong>.</p>',
-  '</section>'
-))
-```
-
 ## Country Explorer
 
 The map shows all `r study_type_label` in `r analysis_period_label`. Hover over a country to see its study count. Search the tables below by country or disease to explore active studies.
