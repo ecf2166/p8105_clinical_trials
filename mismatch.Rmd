@@ -55,43 +55,39 @@ For each country, we compare its **trial mix** (share of classified trials in ea
 
 The country profile below compares all 20 categories for a selected location and shows how the results change with a zero- to three-year lag. The saved classifications used here include eligible proposed mappings.
 
-<section id="country-priorities" class="country-priorities-panel">
-<h2>Which Diseases Does a Country Study?</h2>
-<p class="country-priorities-dek">Within one country, compare the share of its trials devoted to each disease with the share of its healthy years lost to that disease.</p>
-
-<div class="country-priorities-card">
-<h3>Trial Mix and Burden Mix</h3>
-<p id="mix-window"></p>
-<label>Location<select id="mix-place"></select></label>
-<p id="mix-story" class="result-story" aria-live="polite"></p>
-<div class="country-priorities-grid">
-<div>
-<h4>Five Largest Causes of Local Burden</h4>
-<div id="mix-bars"></div>
-</div>
-<div>
-<h4>All Disease Categories</h4>
-<div class="scroll"><table><thead><tr><th>Disease category</th><th>Local DALY share</th><th>Local trial share</th><th>Difference (pp)</th></tr></thead><tbody id="mix-rows"></tbody></table></div>
-</div>
-</div>
-<p class="note">Categories are ordered by local burden. A trial spanning two categories contributes half to each, so the trial shares sum to 100% within the country. <span class="mapping"></span></p>
-</div>
-
-<div class="country-priorities-card">
-<h3>Does the Timing Change the Result?</h3>
-<p>Mismatch is half the sum of absolute differences between trial and burden shares across all categories. A smaller value means the two distributions are closer. Spearman’s correlation summarizes agreement in the rankings.</p>
-<div class="scroll"><table><thead><tr><th>Lag (years)</th><th>Years compared</th><th>Locations</th><th>Median mismatch</th><th>Median correlation</th></tr></thead><tbody id="lag-rows"></tbody></table></div>
-</div>
-
-<p class="country-priorities-link"><a href="explorer/index.html#explore">Explore the global alignment map for one disease</a></p>
-</section>
-<script defer src="explorer/assets/team-data.js"></script>
-<script defer src="explorer/team.js"></script>
-
-
 ```{r build}
 comparison = build_comparison(lag_years)
 alignment = summarize_alignment(comparison, min_trials)
+```
+
+## Trial mix and burden mix
+
+Filter by country to see all 20 categories, ordered by local burden. The burden rank identifies the five largest causes. Each trial’s weight is divided across its assigned categories.
+
+```{r country-profiles}
+comparison |>
+  semi_join(alignment, by = "iso3") |>
+  arrange(location, desc(daly_share)) |>
+  group_by(location) |>
+  mutate(rank = row_number()) |>
+  ungroup() |>
+  transmute(Country = location, Category = analysis_cause, Rank = rank,
+            `Burden (%)` = round(100 * daly_share, 2),
+            `Trials (%)` = round(100 * trial_share, 2),
+            `Gap (pp)` = round(100 * (trial_share - daly_share), 2)) |>
+  DT::datatable(filter = "top", rownames = FALSE, options = list(order = list()))
+```
+
+### Does the timing change the result?
+
+```{r lag-summary}
+map_dfr(0:3, function(lag) {
+  data = build_comparison(lag)
+  summary = summarize_alignment(data, min_trials)
+  tibble(Lag = lag, Window = first(pull(data, window)), Countries = nrow(summary),
+         `Median mismatch (%)` = round(100 * median(pull(summary, mismatch)), 1),
+         `Median rank correlation` = round(median(pull(summary, spearman), na.rm = TRUE), 2))
+}) |> knitr::kable()
 ```
 
 **Analysis window:** `r unique(pull(comparison, window))`
@@ -154,53 +150,16 @@ Hover over a country for its mismatch summary. [Choose a country to see its full
 
 For each country, compare its share of classified trials with its share of DALYs for the selected disease. Values above 1× mean more research than burden; below 1× means less.
 
-<label>Disease <select id="focus-cause"></select></label>
-
 ```{r map-focus}
-focus_cause = "Neoplasms"
-
-focus_df = comparison |>
-  filter(analysis_cause == focus_cause, n_classified_trials >= min_trials) |>
-  mutate(ratio_capped = pmin(pmax(log2_ratio, -3), 3))
-
-plot_ly(
-  data = focus_df,
-  type = "choropleth",
-  locations = ~iso3,
-  locationmode = "ISO-3",
-  z = ~ratio_capped,
-  zmin = -3, zmax = 3, zmid = 0,
-  colors = "Spectral",
-  colorbar = list(
-    title = "Trial / DALY share",
-    tickvals = -3:3,
-    ticktext = c("1/8×", "1/4×", "1/2×", "1×", "2×", "4×", "8×")
-  ),
-  text = ~paste0(
-    "<b>", location, "</b>",
-    "<br>", focus_cause,
-    "<br>Share of DALYs: ", percent(daly_share, 0.1),
-    "<br>Share of trials: ", percent(trial_share, 0.1),
-    " (", comma(n_trials), " trials)",
-    "<br>Ratio: ", round(2^log2_ratio, 2), "×"
-  ),
-  hoverinfo = "text"
-) |>
-  layout(
-    title = list(
-      text = paste0(
-        focus_cause, ": share of trials vs share of burden",
-        "<br><sup>", unique(pull(comparison, window)), "</sup>"
-      ),
-      font = list(size = 15)
-    ),
-    geo = geo_style,
-    margin = list(t = 80)
-  ) |>
-  htmlwidgets::onRender("function(el) {
-    window._focusMapEl = el;
-    if (window._focusMapReady) window._focusMapReady();
-  }")
+source("source/disease_map.R")
+comparison |>
+  filter(n_classified_trials >= min_trials) |>
+  mutate(value = pmin(pmax(log2_ratio, -3), 3),
+         label = paste0(location, "<br>", analysis_cause,
+                        "<br>Burden: ", percent(daly_share, 0.1),
+                        "<br>Trials: ", percent(trial_share, 0.1),
+                        "<br>Smoothed ratio: ", round(2^log2_ratio, 2), "×")) |>
+  disease_map(c(-3, 3), "Spectral", "Log2 ratio")
 ```
 
 ---

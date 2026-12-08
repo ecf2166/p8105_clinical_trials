@@ -45,7 +45,18 @@ comparison |>
   knitr::kable()
 ```
 
-High-income locations had a positive gap in **`r sum(pull(high, gap) > 0)` of `r nrow(high)` disease categories**. Individual countries within a group can have different gaps. [Compare the four groups for another disease](explorer/index.html#income).
+High-income locations had a positive gap in **`r sum(pull(high, gap) > 0)` of `r nrow(high)` disease categories**. Individual countries within a group can have different gaps.
+
+## All disease categories
+
+```{r income-table}
+comparison |>
+  transmute(Category = cause, Group = income_group,
+            `Burden (%)` = round(100 * burden, 1),
+            `Trial participation (%)` = round(100 * research, 1),
+            `Gap (pp)` = round(gap, 1)) |>
+  DT::datatable(filter = "top", rownames = FALSE)
+```
 
 ## How we calculated the shares
 

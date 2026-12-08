@@ -1,5 +1,5 @@
 ---
-title: "Cross-Country Alignment"
+title: "Compare Countries for One Disease"
 subtitle: "How do countries’ shares of trial participation compare with their shares of burden for the same disease?"
 author: "Sanyu Takirambudde"
 output:
@@ -44,7 +44,7 @@ This analysis compares countries **within each disease category**: do countries 
 
 ---
 
-[Explore all 20 categories on the map](explorer/index.html). The maps and scatterplots below focus on nine categories and locations meeting the trial minimum. The map also includes locations with zero recorded participations.
+The map and searchable table cover all 20 categories. The scatterplot highlights nine categories in locations meeting the trial minimum. [Compare income groups](world_bank.html).
 
 ## Data and Classification
 
@@ -115,16 +115,20 @@ ggplotly(p, tooltip = "text", height = 1000) |>
 
 ## Maps: Research–Burden Gap by Disease Category
 
-Teal = trial share exceeds burden share; rust = trial share falls below burden share. Grey = country below the minimum trial threshold or geography unavailable.
+Choose a disease in the map menu. Teal indicates a larger share of trial participation than burden, and rust indicates a smaller share. The map includes all matched GBD locations. Use the table below to check counts and coverage or compare individual countries.
 
 ```{r gap-maps}
-color_limit <- max(abs(pull(plot_data, gap_pp)), na.rm = TRUE)
-if (!is.finite(color_limit) || color_limit == 0) color_limit <- 1
-
-source("source/plot_gap_map.R", local = TRUE)
-gap_maps = map(focus_causes, make_gap_map, plot_data = plot_data,
-               color_limit = color_limit, start_year = start_year, end_year = end_year)
-htmltools::tagList(gap_maps)
+source("source/disease_map.R")
+gap_limit = max(abs(pull(alignment, gap_pp)), na.rm = TRUE)
+alignment |>
+  mutate(value = gap_pp,
+         label = paste0(location, "<br>", analysis_cause,
+                        "<br>Research: ", scales::percent(research_share, 0.1),
+                        "<br>Burden: ", scales::percent(burden_share, 0.1),
+                        "<br>Gap: ", round(gap_pp, 2), " pp",
+                        "<br>Trial participations: ", n_trials,
+                        "<br>Coverage: ", scales::percent(coverage_approved, 0.1))) |>
+  disease_map(c(-gap_limit, gap_limit), c("#a54220", "#f7f0d5", "#075e59"), "Gap (pp)")
 ```
 
 ---
