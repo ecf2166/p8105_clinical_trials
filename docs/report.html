@@ -434,11 +434,15 @@ assigned to two categories contributes half its weight to each.</p>
 <h2>Exploratory Analysis</h2>
 <div id="global-trial-activity" class="section level3">
 <h3><strong>Global Trial Activity</strong></h3>
-<p><strong>Country Explorer:</strong> The activity map shows distinct
-studies by participating country. Hovering reveals the country and
-count. Searchable tables alongside the map show active study profiles by
-country and disease, and individual records from the 25 countries with
-the most active MeSH-indexed studies.</p>
+<p><strong>Country Explorer:</strong> We created an interactive map that
+visualizes the number of registered clinical trials that started between
+2010 and 2023 in each country. Hovering over a country shows the country
+name and the number of registered clinical trials in that country.
+Selecting a country brings up the “disease research profile” of that
+country, including a bar graph that illustrates the percentage of that
+country’s active MeSH-indexed trials that fall into each disease
+category. Clicking on any of the bars brings up a table with individual
+study examples from that country and disease category.</p>
 <p><strong>Trial Activity Details:</strong> We created a bar graph that
 shows the number of registered clinical trials globally by start year
 from 2010 to 2023. For this graph, we made it so a multinational study
@@ -490,25 +494,27 @@ denominators.</p>
 </div>
 <div id="within-country-mismatch" class="section level3">
 <h3><strong>Within-Country Mismatch</strong></h3>
-<p><strong>Trial mix and burden mix:</strong> We created a searchable
-table that compares the share of a country’s trials that are devoted to
-each disease category with the share of that country’s healthy years
-lost (DALYs) to that disease category.</p>
-<p>The local burden rank identifies the five largest causes for each
-location.</p>
+<p><strong>Trial mix and burden mix:</strong> We created an interactive
+table and bar graph that compares the share of a country’s trials that
+are devoted to each disease category with the share of that country’s
+healthy years lost (DALYs) to that disease category.</p>
+<p>The bar graph shows the disease categories that constitute the top
+five largest causes of local burden in that country, with the number one
+top cause on the top and the top five cause on the bottom.</p>
 <p>The table shows the local DALY share, the local trial share, and the
 difference between the two for all 20 disease categories for the
 selected country. The table compares DALYs from 2009–2022 to trials
-starting in 2010–2023. Each trial start year is paired with the
-preceding year’s burden. The table is restricted to countries with at
-least 30 classified trials, which amounts to 112 countries.</p>
+starting in 2010–2023. We lagged the trial data by 1 year to preserve
+the temporality in the relationship between DALYs and trials. The table
+is restricted to countries with at least 30 classified trials, which
+amounts to 112 countries.</p>
 <p>Finally, we examined if different lags between the DALY data and the
 trial data altered the results. We created a table that compares the
 number of eligible countries, the median trial-burden mismatch, and the
 median correlation for a lag of 0, 1, 2, and 3 years. The trial-burden
 mismatch is half the sum of absolute differences between trial and
 burden shares across all categories. Spearman’s correlation summarizes
-agreement in the rankings.</p>
+agreement in the rankings</p>
 <p><strong>Map: Trial–Burden Mismatch by Country:</strong> We created a
 map that shows the percent mismatch between trial mix and burden mix.
 Hovering over a country shows the country name, the number of classified
@@ -517,22 +523,25 @@ disease category with the greatest local burden, and the disease
 category that is most studied in that country. This map uses DALYs from
 2009–2022 and trials starting in 2010–2023 and is restricted to
 countries with at least 30 classified trials.</p>
-<p><strong>Map: Research Relative to Burden by Disease:</strong> For the
-selected disease, the map divides its smoothed share of a country’s
-classified trial activity by its share of that country’s DALYs. A ratio
-of 2 means the disease accounts for twice the share of the local trial
-portfolio as of local burden. For this ratio, we added half a trial to
-each category’s weighted count and 10 to the country total (half a trial
-across each of 20 categories). This keeps the log ratio finite for a
-category with zero observed trial weight and positive burden. The
-mismatch statistic uses the original shares.</p>
-<p><strong>Scatter: Trial Share vs DALY Share, by Category:</strong>
-Each of 20 scatterplots represents one disease category. Each point
-represents one eligible country, with local DALY share on the horizontal
-axis and local trial share on the vertical axis. Above the diagonal, the
-disease accounts for a larger share of local trials than of local DALYs.
-Below it, the disease accounts for a smaller share. Each panel reports
-Spearman’s correlation across countries.</p>
+<p><strong>Map: Research Relative to Burden by Disease:</strong> We
+created an interactive map in which readers can select a disease
+category and, for each country, compare its share of classified trials
+with its share of DALYs for the selected disease. Values above 1× means
+the country contributes more to the research in that disease category
+than to the burden. Values below 1× means the country contributes less
+to the research in that disease category than to the burden. This map
+uses DALYs from 2009–2022 and trials starting in 2010–2023.</p>
+<p><strong>Scatter: Trial Share vs DALY Share, by Category:</strong> We
+created 20 scatters plots (one for each disease category) that
+illustrate the distribution of trial-burden mismatch for countries with
+at least 30 classified trials. A diagonal dashed line through the plots
+marks where trial share equals DALY share. Countries that fall on the
+left side of the dashed line contribute more to the research in the
+disease category than to the burden, while countries that fall on the
+right side of the dashed line contribute more to the burden in the
+disease category than to the research. The Spearman row is also shown
+for each scatter plot. This map uses DALYs from 2009–2022 and trials
+starting in 2010–2023.</p>
 <hr />
 </div>
 </div>
@@ -540,12 +549,17 @@ Spearman’s correlation across countries.</p>
 <h2>Discussion</h2>
 <div id="global-trial-activity-1" class="section level3">
 <h3><strong>Global Trial Activity</strong></h3>
-<p>Registered study starts increased from 13,421 in 2010 to 29,540 in
-2023, with small declines in 2020 and 2022. The registry data do not
-establish why those declines occurred.</p>
-<p>The United States participated in 101,137 distinct studies, China in
-26,081, and France in 19,979 during 2010–2023. A study conducted in more
-than one country contributes to each country’s count.</p>
+<p>We found that the number of new registered studies globally increases
+with every subsequent year, with the exception of 2020 and 2022. We
+expected that the number of new registered studies globally would
+increase with time, and it is understandable why 2020 was an exception
+to this due to the COVID-19 pandemic. However, it is unclear why the
+number of new registered studies slightly decreased in 2022.</p>
+<p>The three countries with the greatest number of registered clinical
+trials from 2010 to 2023 were the United States (with 101,137 studies),
+China (with 26,081 studies), and France (with 19,979 studies). A study
+conducted in more than one country contributes to each country’s
+count.</p>
 <p>We found that trials on neoplasms make up the greatest share of the
 interventional trials of most of the 20 countries with the greatest
 number of registered trials.</p>
@@ -582,14 +596,24 @@ categories. For cardiovascular diseases, their shares were 79.9% and
 </div>
 <div id="within-country-mismatch-1" class="section level3">
 <h3><strong>Within-Country Mismatch</strong></h3>
-<p>Among the 112 countries with at least 30 classified trials, median
-Spearman correlation was 0.71 and median mismatch was 37.5%. These
-summaries answer different questions. Diseases could rank in roughly the
-same order by research and burden while accounting for quite different
-percentages. A mismatch of 37.5% means that 37.5% of the trial weight
-would have to shift between categories to reproduce the burden
-distribution exactly. Equal shares are a descriptive benchmark, not a
-target for allocating trials.</p>
+<p>Among 112 countries with at least 30 classified trials, the median
+within-country mismatch was 37.5%. Disease categories with greater
+burden generally ranked higher in countries’ trial portfolios, although
+the shares devoted to those categories often differed substantially from
+their shares of DALYs. Across lags of zero to three years, median
+mismatch ranged from 37.1% to 38.1%. The three-year analysis included
+109 countries and a different matched time window. The median was
+similar across these specifications.</p>
+<p>Countries in North America, South America, and Europe tend to have
+lower rates of mismatch between trial mix and burden mix than countries
+in Asia, Africa, and Oceania.</p>
+<p>Countries tend to contribute more to research in diabetes and kidney
+diseases, HIV/AIDs and sexually transmitted infections, neoplasms, and
+skin and subcutaneous diseases than to the burden of those disease
+categories. On the other hand, countries tend to contribute less to
+research in cardiovascular diseases, enteric infections, injuries,
+maternal and neonatal disorders, nutritional deficiencies, sense organ
+diseases, and substance use disorders.</p>
 <table>
 <colgroup>
 <col width="25%" />
@@ -633,14 +657,7 @@ target for allocating trials.</p>
 </tbody>
 </table>
 <p>We used a one-year lag to allow burden to precede study initiation.
-The median mismatch was similar across all four choices. At three years,
-the available data paired 2008–2020 burden with 2011–2023 trial starts,
-so both the time window and the eligible countries changed. These
-comparisons describe sensitivity to the chosen lag and cannot establish
-how quickly research responds to health needs.</p>
-<p>Countries with few classified studies do not enter the mismatch
-comparison. Regional patterns on the map therefore describe the
-locations meeting the threshold.</p>
+The median mismatch was similar across all four choices.</p>
 <hr />
 </div>
 </div>
@@ -662,18 +679,32 @@ at the same per-person rate</li>
 </div>
 <div id="conclusion" class="section level2">
 <h2>Conclusion</h2>
-<p>Registered trial activity grew over 2010–2023 and was concentrated in
-a small number of countries. Within countries, the diseases with the
-greatest burden generally ranked higher in research activity, yet the
-median mismatch was 37.5%. Across countries, Nigeria’s share of
-neglected tropical disease and malaria trial participation was
-substantially smaller than its share of DALYs. These two comparisons
-identify specific geographic differences that overall study counts would
-conceal.</p>
+<p>These analyses reveal geographic and disease-level disparities
+between where medical research occurs and where health needs are
+greatest. Although registered clinical trial activity grew over
+2010–2023, research remains heavily concentrated in mostly high-income
+nations, led by the United States, China, and France, and
+disproportionately focused on specific conditions such as neoplasms.</p>
+<p>Across all disease categories, high-income countries account for a
+greater share of clinical trial participation than their share of global
+disease burden, whereas low- and middle-income countries, particularly
+populous nations such as India, China, Indonesia, Pakistan, Nigeria, and
+the Democratic Republic of the Congo, bear a disproportionate share of
+DALYs relative to their trial activity. Within individual countries,
+research portfolios diverge from health priorities, yielding a median
+within-country mismatch of 37.5%. Higher misalignment is observed across
+Asia, Africa, and Oceania, alongside under-representation of trials in
+high-burden areas like cardiovascular diseases, maternal and neonatal
+disorders, injuries, and enteric infections.</p>
 <p>The results can guide questions about which populations and diseases
-appear in registered research. Measuring local enrollment, research
-spending, or access to the resulting treatments would require additional
-data.</p>
+appear in registered research. While readers should consider the
+registry coverage biases toward U.S.-based and industry-sponsored
+studies and constraints in MeSH-to-GBD condition mapping, these findings
+highlight a persistent misalignment in the global research ecosystem.
+Addressing these gaps will require expanding clinical trial
+infrastructure, strengthening international registries, and
+incentivizing research investments that better reflect local and global
+disease burdens.</p>
 </div>
 <div id="reproducing-the-analysis" class="section level2">
 <h2>Reproducing the analysis</h2>

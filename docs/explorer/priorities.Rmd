@@ -1,0 +1,12 @@
+---
+title: "Compare Diseases Within One Country"
+output:
+  html_document:
+    theme: null
+    highlight: null
+    mathjax: null
+    pandoc_args:
+      - '--variable=header-includes:<meta http-equiv="refresh" content="0; url=../mismatch.html">'
+---
+
+[Open Compare Diseases Within One Country](../mismatch.html).
