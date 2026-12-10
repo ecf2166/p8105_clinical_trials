@@ -9,13 +9,13 @@ output:
 
 **Alexa Burko · Emma Fanuele · Lauren Littig · Sanyu Takirambudde**
 
-*Columbia University P8105 Data Science I, Fall 2026*
+*Columbia University Mailman School of Public Health* | *P8105 Data Science I* | *Fall 2026*
 
 ---
 
 Clinical trials are essential to advancing medical knowledge, yet the distribution of registered research across countries may not reflect where the greatest health needs lie. This project uses data from [ClinicalTrials.gov (AACT)](https://aact.ctti-clinicaltrials.org/snapshots) and [IHME Global Burden of Disease 2023 (DALYs)](https://www.healthdata.org/research-analysis/gbd) to examine whether research activity aligns with disease burden across countries and disease categories.
 
-[Explore Global Trial Activity](global_overview.html) to see the analysis-period map, research trends, disease profiles, and individual study records. [Compare countries for one disease](cross_country.html) or [compare diseases within one country](mismatch.html). Read the [group report](report.html) for the analyses or visit the [project repository](https://github.com/ecf2166/p8105_clinical_trials) for the code.
+Explore our [Global Trial Activity](global_overview.html) page to see the analysis-period map, research trends, disease profiles, and individual study records. Compare [country trial-participation shares](cross_country.html) for each disease burden category or compare [disease burden category–trial mismatch](mismatch.html) within each country. Read the [group report](report.html) for the analyses or visit the [project repository](https://github.com/ecf2166/p8105_clinical_trials) for the code.
 
 ---
 
@@ -28,8 +28,6 @@ Clinical trials are essential to advancing medical knowledge, yet the distributi
 | [Compare Diseases Within One Country](mismatch.html) | Do countries run trials in the diseases that make up most of their own burden? |
 
 ---
-
-[Open the country profiles](mismatch.html#country-profiles) · [Explore the alignment map](cross_country.html#country-maps) · [Compare income groups](cross_country.html#income-chart)
 
 ## Data Sources
 

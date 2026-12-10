@@ -80,7 +80,7 @@ period_disease_count <- trial_cause_df |>
 
 ## Country Explorer
 
-The map shows all `r study_type_label` in `r analysis_period_label`. Select a country on the map or in the directory to open its profile. Then open a disease bar to see individual study records. Active status refers to the registry snapshot.
+This map shows all `r study_type_label` in `r analysis_period_label`. Select a country on the map or in the directory to open its profile. Then open a disease bar to see individual study records. Active status refers to the AACT registry snapshot.
 
 ```{r overview-analysis-data, include=FALSE}
 mesh_ids <- trial_terms_df |>
@@ -174,11 +174,11 @@ examples <- country_disease_iso3 |>
   left_join(map_counts |> select(iso3, country_name), by = "iso3")
 ```
 
-Each profile gives the full-period study count and the disease breakdown among active studies with a direct MeSH term. A study can appear under several diseases.
+Each profile gives the full-period study count and the disease breakdown among active studies with a direct MeSH term. One study can appear under multiple diseases.
 
 ```{r activity-explorer, results='asis'}
 source("source/activity_explorer.R", local = TRUE)
-# Pass the complete HTML through to the page, retaining SVG links and profile IDs.
+# Pass the complete HTML through to the page, retaining SVG links and profile IDs
 cat("\n```{=html}\n")
 activity_explorer(map_counts, country_totals_iso3, country_disease_pcts_iso3, examples)
 cat("\n```\n")
@@ -242,13 +242,11 @@ leading_countries |>
 
 ::::
 
-<section class="overview-summary-section" aria-labelledby="overview-heatmap-title">
-<h2 id="overview-heatmap-title">Where Disease-Specific Research Is Concentrated</h2>
-<p class="overview-figure-caption">Share of eligible study-country records in the 10 most common disease categories during `r analysis_period_label`.</p>
+# Where is disease-specific research concentrated?
 
-<div class="overview-figure-card overview-figure-card-wide">
+This heatmap describes the percentage of eligible interventional trials in the 20 countries with the most registered trial participations across the 10 most frequently studied disease categories during `r analysis_period_label`. 
 
-```{r disease-heatmap, fig.alt="Heatmap showing the percentage of eligible study-country records in the top 20 countries across the 10 most common disease categories.", fig.width=12, fig.height=7.5, fig.asp=NULL}
+```{r disease-heatmap, fig.width=12, fig.height=7.5}
 country_disease |>
   filter(country %in% top_20_countries, disease_category %in% top_10_diseases) |>
   ggplot(aes(
@@ -258,18 +256,16 @@ country_disease |>
   )) +
   geom_tile(color = "white") +
   scale_fill_viridis_c(
-    name = "Share of country\nstudies",
+    name = "Share of each\ncountry's studies",
     labels = function(x) paste0(scales::number(x, accuracy = 1), "%")
   ) +
   labs(
     x = NULL,
-    y = NULL,
-    subtitle = paste("Analysis window:", analysis_period_label)
+    y = NULL
   ) +
-  theme_minimal(base_size = 11) +
+  theme_minimal(base_size = 14) +
   theme(
-    axis.text.x = element_text(angle = 45, hjust = 1),
-    plot.subtitle = element_text(color = "#526b67")
+    axis.text.x = element_text(angle = 45, hjust = 1)
   )
 ```
 

@@ -1,6 +1,6 @@
 ---
 title: "Compare Countries for One Disease"
-subtitle: "How do countries’ shares of trial participation compare with their shares of burden for the same disease?"
+subtitle: "Within each **disease category**, do countries carrying a greater share of global burden also account for more trial activity?"
 output:
   html_document:
     theme: flatly
@@ -23,19 +23,17 @@ source("source/mesh_gbd_crosswalk.R")
 
 theme_set(theme_minimal(base_size = 12))
 
-start_year         <- params[["start_year"]]
-end_year           <- params[["end_year"]]
+start_year = params[["start_year"]]
+end_year   = params[["end_year"]]
 ```
-
-This analysis compares countries **within each disease category**: do countries carrying more of that disease's burden also account for more trial activity?
-
----
 
 Explore all 20 disease categories on the [alignment map](#country-maps), [compare income groups](#income-chart), or [look up a country](#searchable-countrydisease-table).
 
+---
+
 ## Data and Classification
 
-The analysis matches trial locations to GBD locations using three-letter country codes. Coverage is the fraction of eligible trials in each location with at least one approved category. Within each disease, the gap subtracts a location’s DALY share from its share of trial-country participations.
+The analysis matches trial locations to GBD locations using three-letter country codes. Classification coverage is the fraction of eligible trials in each location with at least one approved category. Within each disease, the gap subtracts a country’s DALY share from its share of trial participations.
 
 ```{r calculate-alignment}
 source("source/country_alignment.R", local = TRUE)
@@ -61,7 +59,7 @@ map_rows <- alignment |>
                           "Unavailable", scales::percent(coverage_approved, 0.1))))
 ```
 
-Teal marks locations whose trial share exceeds their burden share. Rust marks locations whose burden share is larger. Select a disease from the menu to update the map.
+Green denotes locations whose trial share exceeds their burden share. Rust denotes locations whose burden share is larger than their trial share. Select a disease from the menu to update the map.
 
 ```{r gap-maps}
 gap_limit <- max(abs(pull(map_rows, gap_pp)), na.rm = TRUE)
@@ -69,6 +67,8 @@ map_rows |>
   mutate(value = gap_pp) |>
   disease_map(c(-gap_limit, gap_limit), c("#a54220", "#f7f0d5", "#075e59"), "Gap (pp)")
 ```
+
+---
 
 ## Compare income groups {#income-chart}
 
@@ -103,6 +103,8 @@ plot_ly(by_disease[[1]], y = ~income_group, orientation = "h", type = "bar",
          margin = list(t = 80), legend = list(orientation = "h", y = -0.22),
          updatemenus = list(list(buttons = buttons, x = 0, xanchor = "left", y = 1.18)))
 ```
+
+---
 
 ## Searchable Country–Disease Table
 
