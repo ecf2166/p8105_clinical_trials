@@ -144,7 +144,7 @@ plot_ly(
   with_world_boundaries()
 ```
 
-Hover over a country for its mismatch summary. [Choose a country to see its full disease profile](#mix-place).
+Hover over a country for its mismatch summary.
 
 ---
 

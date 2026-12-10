@@ -95,13 +95,6 @@ if (file.exists(coverage_path)) {
 }
 ```
 
-| coverage_status              | n_trials | percent |
-|:-----------------------------|---------:|--------:|
-| mapped_no_unresolved_terms   |   112707 |    38.5 |
-| mapped_with_unresolved_terms |    36505 |    12.5 |
-| no_mapped_direct_term        |    79226 |    27.0 |
-| no_mesh                      |    64660 |    22.1 |
-
 `mapped_with_unresolved_terms` is only partial coverage: at least one
 disease category was assigned, but another term remains unresolved. Even
 `mapped_no_unresolved_terms` is still provisional when the mappings are

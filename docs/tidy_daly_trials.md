@@ -164,9 +164,9 @@ result[["trial_audit"]] |>
 
 | coverage_status              | n_trials | percent |
 |:-----------------------------|---------:|--------:|
-| mapped_no_unresolved_terms   |   112707 |    38.5 |
-| mapped_with_unresolved_terms |    36505 |    12.5 |
-| no_mapped_direct_term        |    79226 |    27.0 |
+| mapped_no_unresolved_terms   |   107426 |    36.7 |
+| mapped_with_unresolved_terms |    36462 |    12.4 |
+| no_mapped_direct_term        |    84550 |    28.8 |
 | no_mesh                      |    64660 |    22.1 |
 
 ``` r
@@ -175,13 +175,12 @@ trial_terms_df |>
   knitr::kable()
 ```
 
-| mapping_status     |      n |
-|:-------------------|-------:|
-| excluded_proposed  |   5652 |
-| excluded_reviewed  |  48868 |
-| mapped_provisional |   8440 |
-| mapped_reviewed    | 193838 |
-| needs_review       | 129119 |
+| mapping_status    |      n |
+|:------------------|-------:|
+| excluded_proposed |   5652 |
+| excluded_reviewed |  48868 |
+| mapped_reviewed   | 193838 |
+| needs_review      | 137559 |
 
 ``` r
 tibble(
@@ -198,7 +197,7 @@ tibble(
 | daly.rds        |  65280 |
 | daly_income.rds |   1440 |
 | trial_terms.rds | 385917 |
-| trial_cause.rds | 156757 |
+| trial_cause.rds | 150725 |
 
 These checks detect structural problems. The disease burden files cover
 more years than the trial cohort. We need to restrict both to an

@@ -161,3 +161,13 @@ DT::datatable(
                        digits = 1) |>
   DT::formatRound("Gap (pp)", digits = 2)
 ```
+
+---
+
+## Reading the Map
+
+**What counts as one trial participation?** Each eligible interventional trial counts once per participating country and disease category. A multinational trial contributes one participation to each listed country. Only approved MeSH-to-GBD mappings enter the counts. Coverage is the fraction of a location's eligible trials assigned to at least one category.
+
+**What does a negative gap mean?** The gap subtracts a country's share of global DALYs from its share of global trial participations for the same disease. A negative gap means the country carries more of the global burden than it contributes to global research. The gap describes geographic alignment and cannot establish how much research any country needs.
+
+**Which trials could we classify?** Only trials with at least one direct MeSH condition term can be assigned to a GBD disease category. Trials without a MeSH term are counted in the eligible denominator but not classified. The crosswalk linking MeSH terms to GBD categories is in the [project repository](https://github.com/ecf2166/p8105_clinical_trials).

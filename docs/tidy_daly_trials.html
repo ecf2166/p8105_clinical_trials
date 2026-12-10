@@ -1,268 +1,609 @@
 <!DOCTYPE html>
 
-<html>
+<html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
 
-<meta charset="utf-8" />
+<meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <meta name="generator" content="pandoc" />
-<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
-
-
-<meta name="author" content="Sanyu Takirambudde" />
-
-<meta name="date" content="2026-11-22" />
-
-<title>Prepare IHME burden and trial classification tables</title>
-
-<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
-<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
-<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
-<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
-<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
-<style>h1 {font-size: 34px;}
-       h1.title {font-size: 38px;}
-       h2 {font-size: 30px;}
-       h3 {font-size: 24px;}
-       h4 {font-size: 18px;}
-       h5 {font-size: 16px;}
-       h6 {font-size: 12px;}
-       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
-       pre:not([class]) { background-color: white }</style>
-<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
-<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
-<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
-<script src="site_libs/navigation-1.1/tabsets.js"></script>
-<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
-<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
 <style type="text/css">
-  code{white-space: pre-wrap;}
-  span.smallcaps{font-variant: small-caps;}
-  span.underline{text-decoration: underline;}
-  div.column{display: inline-block; vertical-align: top; width: 50%;}
-  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-  ul.task-list{list-style: none;}
-    </style>
-
-<style type="text/css">code{white-space: pre;}</style>
-<script type="text/javascript">
-if (window.hljs) {
-  hljs.configure({languages: []});
-  hljs.initHighlightingOnLoad();
-  if (document.readyState && document.readyState === "complete") {
-    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
-  }
+@font-face {
+font-family: octicons-link;
+src: url(data:font/woff;charset=utf-8;base64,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) format('woff');
 }
-</script>
-
-
-
-
-
-
-<link rel="stylesheet" href="atlas-theme.css" type="text/css" />
-
-
-
-<style type = "text/css">
-.main-container {
-  max-width: 940px;
-  margin-left: auto;
-  margin-right: auto;
+body {
+-webkit-text-size-adjust: 100%;
+text-size-adjust: 100%;
+color: #333;
+font-family: "Helvetica Neue", Helvetica, "Segoe UI", Arial, freesans, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+font-size: 16px;
+line-height: 1.6;
+word-wrap: break-word;
+}
+a {
+background-color: transparent;
+}
+a:active,
+a:hover {
+outline: 0;
+}
+strong {
+font-weight: bold;
+}
+h1 {
+font-size: 2em;
+margin: 0.67em 0;
 }
 img {
-  max-width:100%;
+border: 0;
 }
-.tabbed-pane {
-  padding-top: 12px;
+hr {
+box-sizing: content-box;
+height: 0;
 }
-.html-widget {
-  margin-bottom: 20px;
+pre {
+overflow: auto;
 }
-button.code-folding-btn:focus {
-  outline: none;
+code,
+kbd,
+pre {
+font-family: monospace, monospace;
+font-size: 1em;
 }
-summary {
-  display: list-item;
+input {
+color: inherit;
+font: inherit;
+margin: 0;
 }
-details > summary > p:only-child {
-  display: inline;
+html input[disabled] {
+cursor: default;
+}
+input {
+line-height: normal;
+}
+input[type="checkbox"] {
+box-sizing: border-box;
+padding: 0;
+}
+table {
+border-collapse: collapse;
+border-spacing: 0;
+}
+td,
+th {
+padding: 0;
+}
+* {
+box-sizing: border-box;
+}
+input {
+font: 13px / 1.4 Helvetica, arial, nimbussansl, liberationsans, freesans, clean, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+}
+a {
+color: #4078c0;
+text-decoration: none;
+}
+a:hover,
+a:active {
+text-decoration: underline;
+}
+hr {
+height: 0;
+margin: 15px 0;
+overflow: hidden;
+background: transparent;
+border: 0;
+border-bottom: 1px solid #ddd;
+}
+hr:before {
+display: table;
+content: "";
+}
+hr:after {
+display: table;
+clear: both;
+content: "";
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+margin-top: 15px;
+margin-bottom: 15px;
+line-height: 1.1;
+}
+h1 {
+font-size: 30px;
+}
+h2 {
+font-size: 21px;
+}
+h3 {
+font-size: 16px;
+}
+h4 {
+font-size: 14px;
+}
+h5 {
+font-size: 12px;
+}
+h6 {
+font-size: 11px;
+}
+blockquote {
+margin: 0;
+}
+ul,
+ol {
+padding: 0;
+margin-top: 0;
+margin-bottom: 0;
+}
+ol ol,
+ul ol {
+list-style-type: lower-roman;
+}
+ul ul ol,
+ul ol ol,
+ol ul ol,
+ol ol ol {
+list-style-type: lower-alpha;
+}
+dd {
+margin-left: 0;
+}
+code {
+font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+font-size: 12px;
+}
+pre {
+margin-top: 0;
+margin-bottom: 0;
+font: 12px Consolas, "Liberation Mono", Menlo, Courier, monospace;
+}
+.select::-ms-expand {
+opacity: 0;
+}
+.octicon {
+font: normal normal normal 16px/1 octicons-link;
+display: inline-block;
+text-decoration: none;
+text-rendering: auto;
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
+-webkit-user-select: none;
+-moz-user-select: none;
+-ms-user-select: none;
+user-select: none;
+}
+.octicon-link:before {
+content: '\f05c';
+}
+.markdown-body:before {
+display: table;
+content: "";
+}
+.markdown-body:after {
+display: table;
+clear: both;
+content: "";
+}
+.markdown-body>*:first-child {
+margin-top: 0 !important;
+}
+.markdown-body>*:last-child {
+margin-bottom: 0 !important;
+}
+a:not([href]) {
+color: inherit;
+text-decoration: none;
+}
+.anchor {
+display: inline-block;
+padding-right: 2px;
+margin-left: -18px;
+}
+.anchor:focus {
+outline: none;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+margin-top: 1em;
+margin-bottom: 16px;
+font-weight: bold;
+line-height: 1.4;
+}
+h1 .octicon-link,
+h2 .octicon-link,
+h3 .octicon-link,
+h4 .octicon-link,
+h5 .octicon-link,
+h6 .octicon-link {
+color: #000;
+vertical-align: middle;
+visibility: hidden;
+}
+h1:hover .anchor,
+h2:hover .anchor,
+h3:hover .anchor,
+h4:hover .anchor,
+h5:hover .anchor,
+h6:hover .anchor {
+text-decoration: none;
+}
+h1:hover .anchor .octicon-link,
+h2:hover .anchor .octicon-link,
+h3:hover .anchor .octicon-link,
+h4:hover .anchor .octicon-link,
+h5:hover .anchor .octicon-link,
+h6:hover .anchor .octicon-link {
+visibility: visible;
+}
+h1 {
+padding-bottom: 0.3em;
+font-size: 2.25em;
+line-height: 1.2;
+border-bottom: 1px solid #eee;
+}
+h1 .anchor {
+line-height: 1;
+}
+h2 {
+padding-bottom: 0.3em;
+font-size: 1.75em;
+line-height: 1.225;
+border-bottom: 1px solid #eee;
+}
+h2 .anchor {
+line-height: 1;
+}
+h3 {
+font-size: 1.5em;
+line-height: 1.43;
+}
+h3 .anchor {
+line-height: 1.2;
+}
+h4 {
+font-size: 1.25em;
+}
+h4 .anchor {
+line-height: 1.2;
+}
+h5 {
+font-size: 1em;
+}
+h5 .anchor {
+line-height: 1.1;
+}
+h6 {
+font-size: 1em;
+color: #777;
+}
+h6 .anchor {
+line-height: 1.1;
+}
+p,
+blockquote,
+ul,
+ol,
+dl,
+table,
+pre {
+margin-top: 0;
+margin-bottom: 16px;
+}
+hr {
+height: 4px;
+padding: 0;
+margin: 16px 0;
+background-color: #e7e7e7;
+border: 0 none;
+}
+ul,
+ol {
+padding-left: 2em;
+}
+ul ul,
+ul ol,
+ol ol,
+ol ul {
+margin-top: 0;
+margin-bottom: 0;
+}
+li>p {
+margin-top: 16px;
+}
+dl {
+padding: 0;
+}
+dl dt {
+padding: 0;
+margin-top: 16px;
+font-size: 1em;
+font-style: italic;
+font-weight: bold;
+}
+dl dd {
+padding: 0 16px;
+margin-bottom: 16px;
+}
+blockquote {
+padding: 0 15px;
+color: #777;
+border-left: 4px solid #ddd;
+}
+blockquote>:first-child {
+margin-top: 0;
+}
+blockquote>:last-child {
+margin-bottom: 0;
+}
+table {
+display: block;
+width: 100%;
+overflow: auto;
+word-break: normal;
+word-break: keep-all;
+}
+table th {
+font-weight: bold;
+}
+table th,
+table td {
+padding: 6px 13px;
+border: 1px solid #ddd;
+}
+table tr {
+background-color: #fff;
+border-top: 1px solid #ccc;
+}
+table tr:nth-child(2n) {
+background-color: #f8f8f8;
+}
+img {
+max-width: 100%;
+box-sizing: content-box;
+background-color: #fff;
+}
+code {
+padding: 0;
+padding-top: 0.2em;
+padding-bottom: 0.2em;
+margin: 0;
+font-size: 85%;
+background-color: rgba(0,0,0,0.04);
+border-radius: 3px;
+}
+code:before,
+code:after {
+letter-spacing: -0.2em;
+content: "\00a0";
+}
+pre>code {
+padding: 0;
+margin: 0;
+font-size: 100%;
+word-break: normal;
+white-space: pre;
+background: transparent;
+border: 0;
+}
+.highlight {
+margin-bottom: 16px;
+}
+.highlight pre,
+pre {
+padding: 16px;
+overflow: auto;
+font-size: 85%;
+line-height: 1.45;
+background-color: #f7f7f7;
+border-radius: 3px;
+}
+.highlight pre {
+margin-bottom: 0;
+word-break: normal;
+}
+pre {
+word-wrap: normal;
 }
 pre code {
-  padding: 0;
+display: inline;
+max-width: initial;
+padding: 0;
+margin: 0;
+overflow: initial;
+line-height: inherit;
+word-wrap: normal;
+background-color: transparent;
+border: 0;
+}
+pre code:before,
+pre code:after {
+content: normal;
+}
+kbd {
+display: inline-block;
+padding: 3px 5px;
+font-size: 11px;
+line-height: 10px;
+color: #555;
+vertical-align: middle;
+background-color: #fcfcfc;
+border: solid 1px #ccc;
+border-bottom-color: #bbb;
+border-radius: 3px;
+box-shadow: inset 0 -1px 0 #bbb;
+}
+.pl-c {
+color: #969896;
+}
+.pl-c1,
+.pl-s .pl-v {
+color: #0086b3;
+}
+.pl-e,
+.pl-en {
+color: #795da3;
+}
+.pl-s .pl-s1,
+.pl-smi {
+color: #333;
+}
+.pl-ent {
+color: #63a35c;
+}
+.pl-k {
+color: #a71d5d;
+}
+.pl-pds,
+.pl-s,
+.pl-s .pl-pse .pl-s1,
+.pl-sr,
+.pl-sr .pl-cce,
+.pl-sr .pl-sra,
+.pl-sr .pl-sre {
+color: #183691;
+}
+.pl-v {
+color: #ed6a43;
+}
+.pl-id {
+color: #b52a1d;
+}
+.pl-ii {
+background-color: #b52a1d;
+color: #f8f8f8;
+}
+.pl-sr .pl-cce {
+color: #63a35c;
+font-weight: bold;
+}
+.pl-ml {
+color: #693a17;
+}
+.pl-mh,
+.pl-mh .pl-en,
+.pl-ms {
+color: #1d3e81;
+font-weight: bold;
+}
+.pl-mq {
+color: #008080;
+}
+.pl-mi {
+color: #333;
+font-style: italic;
+}
+.pl-mb {
+color: #333;
+font-weight: bold;
+}
+.pl-md {
+background-color: #ffecec;
+color: #bd2c00;
+}
+.pl-mi1 {
+background-color: #eaffea;
+color: #55a532;
+}
+.pl-mdr {
+color: #795da3;
+font-weight: bold;
+}
+.pl-mo {
+color: #1d3e81;
+}
+kbd {
+display: inline-block;
+padding: 3px 5px;
+font: 11px Consolas, "Liberation Mono", Menlo, Courier, monospace;
+line-height: 10px;
+color: #555;
+vertical-align: middle;
+background-color: #fcfcfc;
+border: solid 1px #ccc;
+border-bottom-color: #bbb;
+border-radius: 3px;
+box-shadow: inset 0 -1px 0 #bbb;
+}
+.task-list-item {
+list-style-type: none;
+}
+.task-list-item+.task-list-item {
+margin-top: 3px;
+}
+.task-list-item input {
+margin: 0 0.35em 0.25em -1.6em;
+vertical-align: middle;
+}
+:checked+.radio-label {
+z-index: 1;
+position: relative;
+border-color: #4078c0;
+}
+.sourceLine {
+display: inline-block;
+}
+code .kw { color: #000000; }
+code .dt { color: #ed6a43; }
+code .dv { color: #009999; }
+code .bn { color: #009999; }
+code .fl { color: #009999; }
+code .ch { color: #009999; }
+code .st { color: #183691; }
+code .co { color: #969896; }
+code .ot { color: #0086b3; }
+code .al { color: #a61717; }
+code .fu { color: #63a35c; }
+code .er { color: #a61717; background-color: #e3d2d2; }
+code .wa { color: #000000; }
+code .cn { color: #008080; }
+code .sc { color: #008080; }
+code .vs { color: #183691; }
+code .ss { color: #183691; }
+code .im { color: #000000; }
+code .va {color: #008080; }
+code .cf { color: #000000; }
+code .op { color: #000000; }
+code .bu { color: #000000; }
+code .ex { color: #000000; }
+code .pp { color: #999999; }
+code .at { color: #008080; }
+code .do { color: #969896; }
+code .an { color: #008080; }
+code .cv { color: #008080; }
+code .in { color: #008080; }
+</style>
+<style>
+body {
+box-sizing: border-box;
+min-width: 200px;
+max-width: 980px;
+margin: 0 auto;
+padding: 45px;
+padding-top: 0px;
 }
 </style>
-
-
-
-<!-- tabsets -->
-
-<style type="text/css">
-.tabset-dropdown > .nav-tabs {
-  display: inline-table;
-  max-height: 500px;
-  min-height: 44px;
-  overflow-y: auto;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-}
-
-.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
-  content: "\e259";
-  font-family: 'Glyphicons Halflings';
-  display: inline-block;
-  padding: 10px;
-  border-right: 1px solid #ddd;
-}
-
-.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
-  content: "\e258";
-  font-family: 'Glyphicons Halflings';
-  border: none;
-}
-
-.tabset-dropdown > .nav-tabs > li.active {
-  display: block;
-}
-
-.tabset-dropdown > .nav-tabs > li > a,
-.tabset-dropdown > .nav-tabs > li > a:focus,
-.tabset-dropdown > .nav-tabs > li > a:hover {
-  border: none;
-  display: inline-block;
-  border-radius: 4px;
-  background-color: transparent;
-}
-
-.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
-  display: block;
-  float: none;
-}
-
-.tabset-dropdown > .nav-tabs > li {
-  display: none;
-}
-</style>
-
-<!-- code folding -->
-
-
-
-<style type="text/css">
-
-#TOC {
-  margin: 25px 0px 20px 0px;
-}
-@media (max-width: 768px) {
-#TOC {
-  position: relative;
-  width: 100%;
-}
-}
-
-@media print {
-.toc-content {
-  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
-  float: right;
-}
-}
-
-.toc-content {
-  padding-left: 30px;
-  padding-right: 40px;
-}
-
-div.main-container {
-  max-width: 1200px;
-}
-
-div.tocify {
-  width: 20%;
-  max-width: 260px;
-  max-height: 85%;
-}
-
-@media (min-width: 768px) and (max-width: 991px) {
-  div.tocify {
-    width: 25%;
-  }
-}
-
-@media (max-width: 767px) {
-  div.tocify {
-    width: 100%;
-    max-width: none;
-  }
-}
-
-.tocify ul, .tocify li {
-  line-height: 20px;
-}
-
-.tocify-subheader .tocify-item {
-  font-size: 0.90em;
-}
-
-.tocify .list-group-item {
-  border-radius: 0px;
-}
-
-
-</style>
-
 
 
 </head>
 
 <body>
 
-
-<div class="container-fluid main-container">
-
-
-<!-- setup 3col/9col grid for toc_float and main content  -->
-<div class="row">
-<div class="col-xs-12 col-sm-4 col-md-3">
-<div id="TOC" class="tocify">
-</div>
-</div>
-
-<div class="toc-content col-xs-12 col-sm-8 col-md-9">
-
-
-
-<header class="project-header">
-  <div class="project-nav-inner">
-    <a class="project-title" href="index.html">Global Clinical Trial Landscape</a>
-    <nav class="project-links" aria-label="Main navigation">
-      <a href="index.html">Project Home</a>
-      <a href="global_overview.html">Global Trial Activity</a>
-      <a href="cross_country.html">Compare Countries</a>
-      <a href="mismatch.html">Compare Diseases</a>
-      <a href="report.html">Report</a>
-      <a href="project_proposal.html">Proposal</a>
-      <a class="project-github" href="https://github.com/ecf2166/p8105_clinical_trials" target="_blank" rel="noopener" aria-label="GitHub repository" title="View project on GitHub">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.17c-3.2.7-3.88-1.36-3.88-1.36-.53-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.67 1.24 3.32.95.1-.74.4-1.24.72-1.52-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.47.11-3.06 0 0 .96-.31 3.15 1.18A10.9 10.9 0 0 1 12 5.99c.97 0 1.94.13 2.85.38 2.18-1.49 3.14-1.18 3.14-1.18.62 1.59.23 2.77.11 3.06.73.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.4-5.25 5.68.41.36.77 1.07.77 2.16v3.2c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
-      </a>
-    </nav>
-  </div>
-</header>
-
-<div id="header">
-
-
-
-<h1 class="title toc-ignore">Prepare IHME burden and trial
-classification tables</h1>
-<h4 class="author">Sanyu Takirambudde</h4>
-<h4 class="date">2026-11-22</h4>
-
-</div>
-
-
+<h1 id="prepare-ihme-burden-and-trial-classification-tables">Prepare
+IHME burden and trial classification tables</h1>
+<p>Sanyu Takirambudde 2026-11-22</p>
 <p>This document produces four RDS tables for the project. Rerunning
 replaces these four outputs but doesn’t edit the raw data, proposed
 mappings, or main review CSV.</p>
@@ -271,45 +612,41 @@ mappings, or main review CSV.</p>
 <p>The current setting includes pending proposed matches as well as
 approved matches. Set it to <code>false</code> in the header to use
 approved mappings only.</p>
-<div id="load-functions-and-choose-settings" class="section level2">
-<h2>1. Load functions and choose settings</h2>
-<pre class="r"><code>knitr::opts_chunk$set(error = FALSE)
-library(tidyverse)
-source(&quot;source/tidy_gbd.R&quot;)
-source(&quot;source/mesh_gbd_crosswalk.R&quot;)
-
-output_dir = params[[&quot;output_dir&quot;]]
-trial_start_year = params[[&quot;trial_start_year&quot;]]
-trial_end_year = params[[&quot;trial_end_year&quot;]]
-allow_proposed = params[[&quot;allow_proposed&quot;]]</code></pre>
-</div>
-<div id="read-the-gbd-hierarchy-and-category-names"
-class="section level2">
-<h2>2. Read the GBD hierarchy and category names</h2>
-<pre class="r"><code>hierarchy = read_csv(
-  &quot;data/crosswalk/gbd_2023_cause_hierarchy.csv&quot;,
-  show_col_types = FALSE
-)
-
-analysis_categories = gbd_targets(hierarchy) |&gt;
-  filter(!is.na(analysis_cause_id)) |&gt;
-  distinct(analysis_cause_id, analysis_cause)</code></pre>
+<h2 id="id_1-load-functions-and-choose-settings">1. Load functions and
+choose settings</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">error =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;source/tidy_gbd.R&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;source/mesh_gbd_crosswalk.R&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>output_dir <span class="ot">=</span> params[[<span class="st">&quot;output_dir&quot;</span>]]</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>trial_start_year <span class="ot">=</span> params[[<span class="st">&quot;trial_start_year&quot;</span>]]</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>trial_end_year <span class="ot">=</span> params[[<span class="st">&quot;trial_end_year&quot;</span>]]</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>allow_proposed <span class="ot">=</span> params[[<span class="st">&quot;allow_proposed&quot;</span>]]</span></code></pre></div>
+<h2 id="id_2-read-the-gbd-hierarchy-and-category-names">2. Read the GBD
+hierarchy and category names</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>hierarchy <span class="ot">=</span> <span class="fu">read_csv</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="st">&quot;data/crosswalk/gbd_2023_cause_hierarchy.csv&quot;</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="at">show_col_types =</span> <span class="cn">FALSE</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>analysis_categories <span class="ot">=</span> <span class="fu">gbd_targets</span>(hierarchy) <span class="sc">|&gt;</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(analysis_cause_id)) <span class="sc">|&gt;</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="fu">distinct</span>(analysis_cause_id, analysis_cause)</span></code></pre></div>
 <p>The same category IDs are used for burden and trials. The three
 original injury categories are combined into Injuries. The other Level 2
 categories stay separate.</p>
-</div>
-<div id="prepare-country-dalys" class="section level2">
-<h2>3. Prepare country DALYs</h2>
-<pre class="r"><code>country_paths = list.files(
-  &quot;data&quot;, pattern = &quot;^IHME-GBD_[0-9]{4}.*[.]csv$&quot;, full.names = TRUE
-)
-
-gbd_countries = tidy_gbd_countries(country_paths)
-
-daly_df = summarize_gbd_analysis(gbd_countries) |&gt;
-  left_join(analysis_categories, by = &quot;analysis_cause&quot;) |&gt;
-  relocate(analysis_cause_id, .before = analysis_cause) |&gt;
-  arrange(iso3, year, analysis_cause_id)</code></pre>
+<h2 id="id_3-prepare-country-dalys">3. Prepare country DALYs</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>country_paths <span class="ot">=</span> <span class="fu">list.files</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="st">&quot;data&quot;</span>, <span class="at">pattern =</span> <span class="st">&quot;^IHME-GBD_[0-9]{4}.*[.]csv$&quot;</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>gbd_countries <span class="ot">=</span> <span class="fu">tidy_gbd_countries</span>(country_paths)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>daly_df <span class="ot">=</span> <span class="fu">summarize_gbd_analysis</span>(gbd_countries) <span class="sc">|&gt;</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="fu">left_join</span>(analysis_categories, <span class="at">by =</span> <span class="st">&quot;analysis_cause&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>  <span class="fu">relocate</span>(analysis_cause_id, <span class="at">.before =</span> analysis_cause) <span class="sc">|&gt;</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>  <span class="fu">arrange</span>(iso3, year, analysis_cause_id)</span></code></pre></div>
 <p><code>daly_df</code> has one row per country/territory × year ×
 analysis cause. The input is DALY <strong>Number</strong>, pooled over
 both sexes and all ages. The values count healthy years lost.
@@ -318,51 +655,48 @@ both sexes and all ages. The values count healthy years lost.
 share of global burden for that disease. I summed the injury point
 estimates. I didn’t add uncertainty-interval endpoints as these
 aggregated outputs therefore don’t include uncertainty intervals.</p>
-</div>
-<div id="prepare-income-group-dalys" class="section level2">
-<h2>4. Prepare income-group DALYs</h2>
-<pre class="r"><code>income_path = &quot;data/IHME-GBD_world-bank-income-groups.csv&quot;
-
-daly_income_df = tidy_gbd_income(income_path) |&gt;
-  left_join(analysis_categories, by = &quot;analysis_cause&quot;) |&gt;
-  relocate(analysis_cause_id, .before = analysis_cause) |&gt;
-  arrange(income_group, year, analysis_cause_id)</code></pre>
+<h2 id="id_4-prepare-income-group-dalys">4. Prepare income-group
+DALYs</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>income_path <span class="ot">=</span> <span class="st">&quot;data/IHME-GBD_world-bank-income-groups.csv&quot;</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>daly_income_df <span class="ot">=</span> <span class="fu">tidy_gbd_income</span>(income_path) <span class="sc">|&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="fu">left_join</span>(analysis_categories, <span class="at">by =</span> <span class="st">&quot;analysis_cause&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="fu">relocate</span>(analysis_cause_id, <span class="at">.before =</span> analysis_cause) <span class="sc">|&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  <span class="fu">arrange</span>(income_group, year, analysis_cause_id)</span></code></pre></div>
 <p><code>daly_income_df</code> uses the income-group aggregates supplied
 by IHME. Shares are within each income group and year.</p>
-</div>
-<div id="read-the-crosswalk-review-and-classify-trials"
-class="section level2">
-<h2>5. Read the crosswalk review and classify trials</h2>
-<pre class="r"><code>studies = read_rds(&quot;data/studies.rds&quot;)
-browse = read_rds(&quot;data/browse_conditions.rds&quot;)
-review = read_mesh_review()
-cohort = crosswalk_cohort(studies, trial_start_year, trial_end_year)
-
-result = apply_mesh_crosswalk(
-  browse, cohort, review, hierarchy, allow_proposed = allow_proposed
-)
-
-# Keep coverage information alongside the classification outputs.
-trial_context = result[[&quot;trial_audit&quot;]] |&gt;
-  mutate(start_year = as.integer(format(start_date, &quot;%Y&quot;)))
-
-trial_terms_df = result[[&quot;trial_terms&quot;]] |&gt;
-  select(nct_id, mesh_term, analysis_cause_id, analysis_cause,
-         resolved_cause_id, resolved_cause_name, mapping_status,
-         review_decision, reviewer, review_note) |&gt;
-  left_join(trial_context, by = &quot;nct_id&quot;) |&gt;
-  mutate(proposed_mappings_allowed = allow_proposed) |&gt;
-  arrange(nct_id, mesh_term)
-
-trial_cause_df = result[[&quot;trial_causes&quot;]] |&gt;
-  left_join(trial_context, by = &quot;nct_id&quot;) |&gt;
-  mutate(
-    classification_status = if_else(
-      all_terms_reviewed, &quot;reviewed&quot;, &quot;provisional&quot;
-    ),
-    proposed_mappings_allowed = allow_proposed
-  ) |&gt;
-  arrange(nct_id, analysis_cause_id)</code></pre>
+<h2 id="id_5-read-the-crosswalk-review-and-classify-trials">5. Read the
+crosswalk review and classify trials</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>studies <span class="ot">=</span> <span class="fu">read_rds</span>(<span class="st">&quot;data/studies.rds&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>browse <span class="ot">=</span> <span class="fu">read_rds</span>(<span class="st">&quot;data/browse_conditions.rds&quot;</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>review <span class="ot">=</span> <span class="fu">read_mesh_review</span>()</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>cohort <span class="ot">=</span> <span class="fu">crosswalk_cohort</span>(studies, trial_start_year, trial_end_year)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>result <span class="ot">=</span> <span class="fu">apply_mesh_crosswalk</span>(</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  browse, cohort, review, hierarchy, <span class="at">allow_proposed =</span> allow_proposed</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>)</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co"># Keep coverage information alongside the classification outputs.</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>trial_context <span class="ot">=</span> result[[<span class="st">&quot;trial_audit&quot;</span>]] <span class="sc">|&gt;</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">start_year =</span> <span class="fu">as.integer</span>(<span class="fu">format</span>(start_date, <span class="st">&quot;%Y&quot;</span>)))</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>trial_terms_df <span class="ot">=</span> result[[<span class="st">&quot;trial_terms&quot;</span>]] <span class="sc">|&gt;</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>  <span class="fu">select</span>(nct_id, mesh_term, analysis_cause_id, analysis_cause,</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>         resolved_cause_id, resolved_cause_name, mapping_status,</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>         review_decision, reviewer, review_note) <span class="sc">|&gt;</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>  <span class="fu">left_join</span>(trial_context, <span class="at">by =</span> <span class="st">&quot;nct_id&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">proposed_mappings_allowed =</span> allow_proposed) <span class="sc">|&gt;</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>  <span class="fu">arrange</span>(nct_id, mesh_term)</span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a>trial_cause_df <span class="ot">=</span> result[[<span class="st">&quot;trial_causes&quot;</span>]] <span class="sc">|&gt;</span></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a>  <span class="fu">left_join</span>(trial_context, <span class="at">by =</span> <span class="st">&quot;nct_id&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a>    <span class="at">classification_status =</span> <span class="fu">if_else</span>(</span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a>      all_terms_reviewed, <span class="st">&quot;reviewed&quot;</span>, <span class="st">&quot;provisional&quot;</span></span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a>    ),</span>
+<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a>    <span class="at">proposed_mappings_allowed =</span> allow_proposed</span>
+<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a>  <span class="fu">arrange</span>(nct_id, analysis_cause_id)</span></code></pre></div>
 <p><code>trial_terms_df</code> has one row per trial × MeSH term,
 including terms without a category.</p>
 <p><code>trial_cause_df</code> has one row per trial × assigned analysis
@@ -377,121 +711,120 @@ unresolved. Check <code>coverage_status</code> too.</p>
 from <code>trial_cause_df</code>. Neither of these dataframes represents
 the full cohort denominator. We should use the cohort and audit when
 calculating coverage.</p>
-</div>
-<div id="check-and-summarize-the-outputs" class="section level2">
-<h2>6. Check and summarize the outputs</h2>
-<pre class="r"><code>stopifnot(
-  !anyNA(pull(daly_df, analysis_cause_id)),
-  !anyNA(pull(daly_income_df, analysis_cause_id)),
-  !anyNA(pull(daly_income_df, income_group)),
-  !anyDuplicated(daly_df[c(&quot;iso3&quot;, &quot;year&quot;, &quot;analysis_cause_id&quot;)]),
-  !anyDuplicated(daly_income_df[c(&quot;income_group&quot;, &quot;year&quot;, &quot;analysis_cause_id&quot;)]),
-  !anyDuplicated(trial_terms_df[c(&quot;nct_id&quot;, &quot;mesh_term&quot;)]),
-  !anyDuplicated(trial_cause_df[c(&quot;nct_id&quot;, &quot;analysis_cause_id&quot;)]),
-  all(pull(trial_cause_df, analysis_cause_id) %in% pull(daly_df, analysis_cause_id)),
-  nrow(result[[&quot;trial_audit&quot;]]) == nrow(cohort)
-)
-
-country_shares = daly_df |&gt;
-  group_by(iso3, year) |&gt;
-  summarize(n_causes = n(), total = sum(daly_share), .groups = &quot;drop&quot;)
-
-income_shares = daly_income_df |&gt;
-  group_by(income_group, year) |&gt;
-  summarize(n_causes = n(), total = sum(daly_share), .groups = &quot;drop&quot;)
-
-result[[&quot;trial_audit&quot;]] |&gt;
-  count(coverage_status, name = &quot;n_trials&quot;) |&gt;
-  mutate(percent = round(100 * n_trials / sum(n_trials), 1)) |&gt;
-  knitr::kable()</code></pre>
+<h2 id="id_6-check-and-summarize-the-outputs">6. Check and summarize the
+outputs</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">anyNA</span>(<span class="fu">pull</span>(daly_df, analysis_cause_id)),</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">anyNA</span>(<span class="fu">pull</span>(daly_income_df, analysis_cause_id)),</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">anyNA</span>(<span class="fu">pull</span>(daly_income_df, income_group)),</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">anyDuplicated</span>(daly_df[<span class="fu">c</span>(<span class="st">&quot;iso3&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;analysis_cause_id&quot;</span>)]),</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">anyDuplicated</span>(daly_income_df[<span class="fu">c</span>(<span class="st">&quot;income_group&quot;</span>, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;analysis_cause_id&quot;</span>)]),</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">anyDuplicated</span>(trial_terms_df[<span class="fu">c</span>(<span class="st">&quot;nct_id&quot;</span>, <span class="st">&quot;mesh_term&quot;</span>)]),</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">anyDuplicated</span>(trial_cause_df[<span class="fu">c</span>(<span class="st">&quot;nct_id&quot;</span>, <span class="st">&quot;analysis_cause_id&quot;</span>)]),</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  <span class="fu">all</span>(<span class="fu">pull</span>(trial_cause_df, analysis_cause_id) <span class="sc">%in%</span> <span class="fu">pull</span>(daly_df, analysis_cause_id)),</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  <span class="fu">nrow</span>(result[[<span class="st">&quot;trial_audit&quot;</span>]]) <span class="sc">==</span> <span class="fu">nrow</span>(cohort)</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>)</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>country_shares <span class="ot">=</span> daly_df <span class="sc">|&gt;</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>  <span class="fu">group_by</span>(iso3, year) <span class="sc">|&gt;</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">n_causes =</span> <span class="fu">n</span>(), <span class="at">total =</span> <span class="fu">sum</span>(daly_share), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>income_shares <span class="ot">=</span> daly_income_df <span class="sc">|&gt;</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>  <span class="fu">group_by</span>(income_group, year) <span class="sc">|&gt;</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">n_causes =</span> <span class="fu">n</span>(), <span class="at">total =</span> <span class="fu">sum</span>(daly_share), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a>result[[<span class="st">&quot;trial_audit&quot;</span>]] <span class="sc">|&gt;</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a>  <span class="fu">count</span>(coverage_status, <span class="at">name =</span> <span class="st">&quot;n_trials&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">percent =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> n_trials <span class="sc">/</span> <span class="fu">sum</span>(n_trials), <span class="dv">1</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th align="left">coverage_status</th>
 <th align="right">n_trials</th>
 <th align="right">percent</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td align="left">mapped_no_unresolved_terms</td>
 <td align="right">107426</td>
 <td align="right">36.7</td>
 </tr>
-<tr class="even">
+<tr>
 <td align="left">mapped_with_unresolved_terms</td>
 <td align="right">36462</td>
 <td align="right">12.4</td>
 </tr>
-<tr class="odd">
+<tr>
 <td align="left">no_mapped_direct_term</td>
 <td align="right">84550</td>
 <td align="right">28.8</td>
 </tr>
-<tr class="even">
+<tr>
 <td align="left">no_mesh</td>
 <td align="right">64660</td>
 <td align="right">22.1</td>
 </tr>
 </tbody>
 </table>
-<pre class="r"><code>trial_terms_df |&gt; 
-  count(mapping_status) |&gt; 
-  knitr::kable()</code></pre>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>trial_terms_df <span class="sc">|&gt;</span> </span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="fu">count</span>(mapping_status) <span class="sc">|&gt;</span> </span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th align="left">mapping_status</th>
 <th align="right">n</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td align="left">excluded_proposed</td>
 <td align="right">5652</td>
 </tr>
-<tr class="even">
+<tr>
 <td align="left">excluded_reviewed</td>
 <td align="right">48868</td>
 </tr>
-<tr class="odd">
+<tr>
 <td align="left">mapped_reviewed</td>
 <td align="right">193838</td>
 </tr>
-<tr class="even">
+<tr>
 <td align="left">needs_review</td>
 <td align="right">137559</td>
 </tr>
 </tbody>
 </table>
-<pre class="r"><code>tibble(
-  file = 
-    c(&quot;daly.rds&quot;, &quot;daly_income.rds&quot;, &quot;trial_terms.rds&quot;, &quot;trial_cause.rds&quot;),
-  rows = 
-    c(nrow(daly_df), nrow(daly_income_df), nrow(trial_terms_df), nrow(trial_cause_df))
-) |&gt; 
-  knitr::kable()</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="at">file =</span> </span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;daly.rds&quot;</span>, <span class="st">&quot;daly_income.rds&quot;</span>, <span class="st">&quot;trial_terms.rds&quot;</span>, <span class="st">&quot;trial_cause.rds&quot;</span>),</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="at">rows =</span> </span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>    <span class="fu">c</span>(<span class="fu">nrow</span>(daly_df), <span class="fu">nrow</span>(daly_income_df), <span class="fu">nrow</span>(trial_terms_df), <span class="fu">nrow</span>(trial_cause_df))</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>) <span class="sc">|&gt;</span> </span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th align="left">file</th>
 <th align="right">rows</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td align="left">daly.rds</td>
 <td align="right">65280</td>
 </tr>
-<tr class="even">
+<tr>
 <td align="left">daly_income.rds</td>
 <td align="right">1440</td>
 </tr>
-<tr class="odd">
+<tr>
 <td align="left">trial_terms.rds</td>
 <td align="right">385917</td>
 </tr>
-<tr class="even">
+<tr>
 <td align="left">trial_cause.rds</td>
 <td align="right">150725</td>
 </tr>
@@ -500,97 +833,18 @@ result[[&quot;trial_audit&quot;]] |&gt;
 <p>These checks detect structural problems. The disease burden files
 cover more years than the trial cohort. We need to restrict both to an
 agreed-upon comparison period when building the analysis.</p>
-</div>
-<div id="save-the-four-tables" class="section level2">
-<h2>7. Save the four tables</h2>
-<pre class="r"><code>dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
-
-write_rds(daly_df, file.path(output_dir, &quot;daly.rds&quot;), compress = &quot;gz&quot;)
-
-write_rds(daly_income_df, file.path(output_dir, &quot;daly_income.rds&quot;), compress = &quot;gz&quot;)
-
-write_rds(trial_terms_df, file.path(output_dir, &quot;trial_terms.rds&quot;), compress = &quot;gz&quot;)
-
-write_rds(trial_cause_df, file.path(output_dir, &quot;trial_cause.rds&quot;), compress = &quot;gz&quot;)</code></pre>
+<h2 id="id_7-save-the-four-tables">7. Save the four tables</h2>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">dir.create</span>(output_dir, <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="fu">write_rds</span>(daly_df, <span class="fu">file.path</span>(output_dir, <span class="st">&quot;daly.rds&quot;</span>), <span class="at">compress =</span> <span class="st">&quot;gz&quot;</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="fu">write_rds</span>(daly_income_df, <span class="fu">file.path</span>(output_dir, <span class="st">&quot;daly_income.rds&quot;</span>), <span class="at">compress =</span> <span class="st">&quot;gz&quot;</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="fu">write_rds</span>(trial_terms_df, <span class="fu">file.path</span>(output_dir, <span class="st">&quot;trial_terms.rds&quot;</span>), <span class="at">compress =</span> <span class="st">&quot;gz&quot;</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="fu">write_rds</span>(trial_cause_df, <span class="fu">file.path</span>(output_dir, <span class="st">&quot;trial_cause.rds&quot;</span>), <span class="at">compress =</span> <span class="st">&quot;gz&quot;</span>)</span></code></pre></div>
 <p>The four files are saved under <code>data/tidy/</code>. To load a
-saved table later, use <code>read_rds("data/tidy/daly.rds")</code>.</p>
-</div>
-
-
-
-</div>
-</div>
-
-</div>
-
-<script>
-
-// add bootstrap table styles to pandoc tables
-function bootstrapStylePandocTables() {
-  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
-}
-$(document).ready(function () {
-  bootstrapStylePandocTables();
-});
-
-
-</script>
-
-<!-- tabsets -->
-
-<script>
-$(document).ready(function () {
-  window.buildTabsets("TOC");
-});
-
-$(document).ready(function () {
-  $('.tabset-dropdown > .nav-tabs > li').click(function () {
-    $(this).parent().toggleClass('nav-tabs-open');
-  });
-});
-</script>
-
-<!-- code folding -->
-
-<script>
-$(document).ready(function ()  {
-
-    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
-    $('.unlisted.unnumbered').addClass('toc-ignore')
-
-    // move toc-ignore selectors from section div to header
-    $('div.section.toc-ignore')
-        .removeClass('toc-ignore')
-        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
-
-    // establish options
-    var options = {
-      selectors: "h1,h2,h3",
-      theme: "bootstrap3",
-      context: '.toc-content',
-      hashGenerator: function (text) {
-        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
-      },
-      ignoreSelector: ".toc-ignore",
-      scrollTo: 0
-    };
-    options.showAndHide = true;
-    options.smoothScroll = true;
-
-    // tocify
-    var toc = $("#TOC").tocify(options).data("toc-tocify");
-});
-</script>
-
-<!-- dynamically load mathjax for compatibility with self-contained -->
-<script>
-  (function () {
-    var script = document.createElement("script");
-    script.type = "text/javascript";
-    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
-    document.getElementsByTagName("head")[0].appendChild(script);
-  })();
-</script>
+saved table later, use <code>read_rds(&quot;data/tidy/daly.rds&quot;)</code>.</p>
 
 </body>
 </html>
