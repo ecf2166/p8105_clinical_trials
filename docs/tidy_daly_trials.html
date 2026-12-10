@@ -607,11 +607,8 @@ IHME burden and trial classification tables</h1>
 <p>This document produces four RDS tables for the project. Rerunning
 replaces these four outputs but doesn’t edit the raw data, proposed
 mappings, or main review CSV.</p>
-<p><strong>Trial classifications are provisional when
-<code>allow_proposed</code> is true.</strong></p>
-<p>The current setting includes pending proposed matches as well as
-approved matches. Set it to <code>false</code> in the header to use
-approved mappings only.</p>
+<p>Disease assignments in the saved analysis tables use approved
+mappings only.</p>
 <h2 id="id_1-load-functions-and-choose-settings">1. Load functions and
 choose settings</h2>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">error =</span> <span class="cn">FALSE</span>)</span>
@@ -622,7 +619,7 @@ choose settings</h2>
 <span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>output_dir <span class="ot">=</span> params[[<span class="st">&quot;output_dir&quot;</span>]]</span>
 <span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>trial_start_year <span class="ot">=</span> params[[<span class="st">&quot;trial_start_year&quot;</span>]]</span>
 <span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>trial_end_year <span class="ot">=</span> params[[<span class="st">&quot;trial_end_year&quot;</span>]]</span>
-<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>allow_proposed <span class="ot">=</span> params[[<span class="st">&quot;allow_proposed&quot;</span>]]</span></code></pre></div>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>allow_proposed <span class="ot">=</span> <span class="cn">FALSE</span></span></code></pre></div>
 <h2 id="id_2-read-the-gbd-hierarchy-and-category-names">2. Read the GBD
 hierarchy and category names</h2>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>hierarchy <span class="ot">=</span> <span class="fu">read_csv</span>(</span>

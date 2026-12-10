@@ -67,13 +67,9 @@ review = read_mesh_review()
 cohort = crosswalk_cohort(studies, start_year, end_year)
 approved = apply_mesh_crosswalk(browse, cohort, review, hierarchy,
                                allow_proposed = FALSE)
-proposed = apply_mesh_crosswalk(browse, cohort, review, hierarchy,
-                               allow_proposed = TRUE)
 
 stopifnot(nrow(cohort) > 0,
-          nrow(approved[["trial_audit"]]) == nrow(cohort),
-          nrow(anti_join(approved[["trial_causes"]], proposed[["trial_causes"]],
-                        by = c("nct_id", "analysis_cause_id"))) == 0)
+          nrow(approved[["trial_audit"]]) == nrow(cohort))
 ```
 
 # Match countries and account for missing geography
@@ -150,20 +146,17 @@ Coverage uses all eligible trials, including those without MeSH terms or a mappe
 trial_audit = approved[["trial_audit"]] |>
   semi_join(cohort, by = "nct_id") |>
   mutate(has_direct_mesh = n_direct_terms > 0,
-         mapped_approved = n_mapped_terms > 0,
-         mapped_with_proposals = nct_id %in% pull(proposed[["trial_causes"]], nct_id))
+         mapped_approved = n_mapped_terms > 0)
 
 cohort_summary = tibble(
   measure = c("All eligible trials",
               "With at least one matched country", 
               "With direct MeSH terms",
-              "With an approved disease category", 
-              "With a disease category when proposed allowed"),
+              "With an approved disease category"),
   trials = c(nrow(cohort), 
              sum(pull(cohort, nct_id) %in% pull(trial_country, nct_id)),
              sum(pull(trial_audit, has_direct_mesh)),
-             sum(pull(trial_audit, mapped_approved)),
-             sum(pull(trial_audit, mapped_with_proposals)))) |>
+             sum(pull(trial_audit, mapped_approved)))) |>
   mutate(percent_of_cohort = 100 * trials / nrow(cohort))
 
 knitr::kable(cohort_summary, digits = 1)
@@ -171,7 +164,7 @@ knitr::kable(cohort_summary, digits = 1)
 
 ### Incomplete classification limits analysis scope {.unnumbered}
 
-Approximately half of eligible trials receive an approved disease-category assignment, and including eligible pending proposals increases coverage only modestly. The remaining trials include studies without directly assigned MeSH terms, studies with unresolved mappings, and studies whose terms were excluded. These are different sources of missing classification and cannot all be resolved by approving more proposals. The results therefore describe the classified subset of registered trials and are not a complete account of research activity.
+Approximately half of eligible trials receive an approved disease-category assignment. The remaining trials include studies without directly assigned MeSH terms, studies with unresolved mappings, and studies whose terms were excluded. These are different sources of missing classification and cannot all be resolved by approving more proposals. The results therefore describe the classified subset of registered trials and are not a complete account of research activity.
 
 ```{r country-coverage}
 # Join each trial's countries, then summarize by country
@@ -182,17 +175,13 @@ country_coverage = trial_audit |>
   summarize(n_eligible = n_distinct(nct_id),
             n_direct_mesh = sum(has_direct_mesh), 
             n_approved = sum(mapped_approved), 
-            n_with_proposals = sum(mapped_with_proposals), 
             .groups = "drop") |>
   # keep all DALY locations, even if no trials
   right_join(locations, by = "iso3") |> 
   # replace NA counts with 0 for countries/territories with no trials
   mutate(across(starts_with("n_"), ~replace_na(.x, 0L)), 
          # divide trials with approved categories by eligible trials
-         coverage_approved = if_else(n_eligible > 0, n_approved / n_eligible, NA_real_),
-         # divide trials with approved or proposed categories by eligible trials
-         coverage_with_proposals = if_else(n_eligible > 0,
-                                           n_with_proposals / n_eligible, NA_real_))
+         coverage_approved = if_else(n_eligible > 0, n_approved / n_eligible, NA_real_))
 
 country_coverage |>
   # keep only countries with at least the minimum number of eligible trials
@@ -230,12 +219,10 @@ The shared `build_alignment` function builds the alignment table for a given inp
 ```{r alignment-function}
 source("source/country_alignment.R", local = TRUE)
 
-# Build the alignment table for approved mappings and proposed mappings, and join with country coverage data
+# Join approved trial participations and country coverage.
 alignment = build_alignment(approved[["trial_causes"]], cohort, daly_df, trial_country,
                             start_year, end_year) |>
   left_join(country_coverage |> select(-location), by = "iso3")
-alignment_proposed = build_alignment(proposed[["trial_causes"]], cohort, daly_df, trial_country,
-                            start_year, end_year)
 
 # Check that the shares sum to 1 across countries within each disease category, and that there are no duplicated country-category pairs
 share_checks = alignment |>
@@ -267,16 +254,11 @@ category_counts = approved[["trial_causes"]] |>
     .groups = "drop"
   )
 
-# The proposed version includes approved mappings plus eligible pending proposals.
-proposal_counts = proposed[["trial_causes"]] |>
-  semi_join(cohort, by = "nct_id") |>
-  distinct(nct_id, analysis_cause) |>
-  count(analysis_cause, name = "trials_with_proposals")
 ```
 
 Unique trials count each study once within its disease category. Participations count it once in each matched country. Counts can overlap across disease categories. Locations with trials have at least one observed approved category trial and they are not restricted by the `min_country_trials` threshold.
 
-The largest positive and negative gaps below use the same country eligibility rule as the ranked searchable explorer (at least `r min_country_trials` eligible trials **across all diseases**). The table also shows how much unique trial counts and country gaps change when pending proposals are allowed. These changes measure sensitivity to the available proposals.
+The largest positive and negative gaps below use the same country eligibility rule as the ranked searchable explorer (at least `r min_country_trials` eligible trials **across all diseases**).
 
 ```{r category-comparison}
 # Summarize geography across all DALY locations, retaining observed zero counts.
@@ -300,58 +282,20 @@ largest_negative = candidate_countries |>
   group_by(analysis_cause) |> slice_head(n = 1) |> ungroup() |>
   select(analysis_cause, negative_country = location, negative_gap = gap_pp)
 
-gap_changes = candidate_countries |>
-  # Keep the country name so we can identify the most affected country.
-  select(iso3, location, analysis_cause_id, analysis_cause, gap_pp) |>
-  left_join(
-    alignment_proposed |>
-      select(iso3, analysis_cause_id, proposed_gap = gap_pp),
-    by = c("iso3", "analysis_cause_id"),
-    relationship = "one-to-one"
-  ) |>
-  # Calculate the gap change: proposed minus approved.
-  mutate(gap_change = proposed_gap - gap_pp) |>
-  # Sort by magnitude, retaining the original positive or negative value.
-  arrange(desc(abs(gap_change)), iso3) |>
-  group_by(analysis_cause) |>
-  slice_head(n = 1) |>
-  ungroup() |>
-    select(
-    analysis_cause,
-    most_affected_country = location,
-    max_gap_change = gap_change
-  ) |>
-  # If the largest change is exactly zero, no country was affected.
-  # Check the unrounded value so tiny real changes keep their country name.
-  mutate(
-    most_affected_country = if_else(
-      max_gap_change == 0,
-      "No change",
-      most_affected_country
-    )
-  )
-
 # Combine all the summary tables into one comparison table
 # Use the full DALY category list, independently of the exploratory shortlist
 category_comparison = categories |>
   distinct(analysis_cause) |>
   arrange(analysis_cause) |>
   left_join(category_counts, by = "analysis_cause") |>
-  left_join(proposal_counts, by = "analysis_cause") |>
   left_join(category_geography, by = "analysis_cause") |>
   left_join(largest_positive, by = "analysis_cause") |>
   left_join(largest_negative, by = "analysis_cause") |>
-  left_join(gap_changes, by = "analysis_cause") |>
-  mutate(across(c(unique_trials, matched_trials, trials_with_proposals,
-                  participations, locations_with_trials), ~replace_na(.x, 0L)),
-         # NA means a percentage increase cannot be computed from zero trials.
-         trial_increase = if_else(unique_trials > 0,
-           (trials_with_proposals - unique_trials) / unique_trials, NA_real_))
+  mutate(across(c(unique_trials, matched_trials, participations, locations_with_trials), ~replace_na(.x, 0L)))
 
 # Check that the comparison table has the expected number of rows and that the counts are consistent.
 stopifnot(nrow(category_comparison) == nrow(categories),
-          all(pull(category_comparison, matched_trials) <= pull(category_comparison, unique_trials)),
-          all(pull(category_comparison, trials_with_proposals) >= pull(category_comparison, unique_trials)))
+          all(pull(category_comparison, matched_trials) <= pull(category_comparison, unique_trials)))
 
 # Retain numeric columns for sorting
 DT::datatable(category_comparison |>
@@ -360,22 +304,13 @@ DT::datatable(category_comparison |>
             `Unique trials with matched geography` = matched_trials,
             `Trial-country participations` = participations,
             `Locations with trials` = locations_with_trials,
-            `Trials including proposals` = trials_with_proposals,
-            `Trial count increase` = trial_increase,
             `Largest positive gap: country` = positive_country,
             `Positive gap (pp)` = positive_gap,
             `Largest negative gap: country` = negative_country,
-            `Negative gap (pp)` = negative_gap,
-            `Country most affected` = most_affected_country,
-            `Largest-magnitude gap change (signed pp)` = max_gap_change),
+            `Negative gap (pp)` = negative_gap),
   rownames = FALSE,
   options = list(pageLength = 20, lengthMenu = c(10, 20, 50), scrollX = TRUE, order = list())) |>
-  DT::formatPercentage("Trial count increase", digits = 1) |>
-  DT::formatRound(
-    c("Positive gap (pp)", "Negative gap (pp)",
-      "Largest-magnitude gap change (signed pp)"),
-    digits = 2
-)
+  DT::formatRound(c("Positive gap (pp)", "Negative gap (pp)"), digits = 2)
 ```
 
 ### Trial counts vary across categories {.unnumbered}
@@ -632,46 +567,6 @@ show_country_table(ranked_countries, ranked = TRUE)
 The USA repeatedly showed the largest positive gaps, while India, China, and Nigeria frequently showed the largest negative gaps across disease categories. Percentage-point gaps tend to emphasize countries accounting for large shares of either distribution. The repetition suggests a common geographic concentration of research across diseases, although differences in ClinicalTrials.gov coverage and MeSH mapping may also contribute. These findings do not establish that research is excessive in the USA or quantify unmet research needs elsewhere. Because disease burden is measured using total DALYs rather than per-capita rates, countries with larger populations can account for greater shares of global burden even when their burden per person is not higher.
 
 # Sensitivity Analysis
-
-## Does including proposed mappings change the results?
-
-This sensitivity analysis compares two versions of the same trial cohort: one using **approved mappings only**, and another using **approved mappings plus eligible pending proposals**. Eligible proposals are pending crosswalk entries marked `proposed_action = "map"` with a valid GBD target. Pending entries marked `"review"` remain unresolved, even if a suggested target is listed, and excluded entries remain excluded. It is best to consider the second version as a hypothetical scenario if the proposed mappings are confirmed.
-
-For each version, we recalculate countries' shares of trial participation within each disease category. The DALY data, study period, geographic denominator, and minimum-trial threshold stay the same. Adding mappings can change both a country's trial count and the category-wide total, so its research share can increase or decrease. The change in gap is calculated as **the gap including proposals minus the approved-only gap**, in percentage points. A positive change means a more positive research-minus-burden gap.
-
-The first table summarizes the **median and maximum absolute changes** across eligible countries for each of the nine specified focus categories. It describes the size of the changes without their direction. The median absolute change summarizes the typical size of the mapping-related change across eligible countries, while the maximum highlights the most affected country in each category.
-
-The second table lists the ten country-category pairs with the largest absolute changes, showing both the direction and magnitude of the changes. A small median can coexist with a larger change in a particular country, which is why the individual comparisons below are also useful.
-
-```{r sensitivity}
-sensitivity = alignment |>
-  select(iso3, location, analysis_cause_id, analysis_cause, n_eligible,
-         gap_primary = gap_pp) |>
-  left_join(alignment_proposed |>
-              select(iso3, analysis_cause_id, gap_proposed = gap_pp),
-            by = c("iso3", "analysis_cause_id")) |>
-  mutate(mapping_change_pp = gap_proposed - gap_primary)
-
-sensitivity |>
-  filter(analysis_cause %in% focus_causes, n_eligible >= min_country_trials) |>
-  group_by(analysis_cause) |>
-  summarize(countries = n(),
-            median_mapping_change_pp = median(abs(mapping_change_pp)),
-            max_mapping_change_pp = max(abs(mapping_change_pp)),
-            .groups = "drop") |>
-  knitr::kable(digits = 3)
-
-# Identify the country-category results most affected by proposed mappings.
-sensitivity |>
-  filter(analysis_cause %in% focus_causes, n_eligible >= min_country_trials) |>
-  arrange(desc(abs(mapping_change_pp))) |>
-  select(location, analysis_cause, gap_primary, gap_proposed, mapping_change_pp) |>
-  slice_head(n = 10) |> knitr::kable(digits = 2)
-```
-
-### Stability to proposed mappings {.unnumbered}
-
-Including proposed mappings produced relatively small changes in the analyzed research–burden gaps, with the largest change occurring for cardiovascular diseases in Germany (+0.30 percentage points). Cardiovascular diseases accounted for most of the largest changes, but none of the displayed gaps changed direction. This suggests illustrated geographic gaps were relatively stable to the available pending proposals for these comparisons. However, that finding does not extend to every category: the all-category comparison showed changes of +7.13 percentage points for substance use disorders in the USA and −4.66 points for injuries in the USA.
 
 ## Does the minimum trial threshold affect the results?
 

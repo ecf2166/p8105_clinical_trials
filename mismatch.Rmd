@@ -23,6 +23,11 @@ source("source/disease_map.R")
 # Shared input tables, country identifiers, and settings for the page and explorer.
 daly_df = read_rds("data/tidy/daly.rds")
 trial_cause_df = read_rds("data/tidy/trial_cause.rds")
+
+# The published disease comparisons use reviewed assignments only.
+stopifnot(all(trial_cause_df[["classification_status"]] == "reviewed"),
+          !any(trial_cause_df[["proposed_mappings_allowed"]]))
+
 countries = read_rds("data/countries.rds")
 
 # using a lag because we anticipate that due to the long process of getting trials approved, there is a gap between when the burden is measured and when trials are started. The lag can be adjusted to see how the results change.
@@ -54,29 +59,38 @@ source("source/summarize_alignment.R", local = TRUE)
 
 For each country, we compare its **trial mix** (share of classified trials in each GBD analysis category) with its **burden mix** (share of DALYs in each category). DALYs come from year *t* and trials from year *t + 1*.
 
-The country profile below compares all 20 categories for a selected location and shows how the results change with a zero- to three-year lag. The saved classifications used here include eligible proposed mappings.
+The country profile below compares all 20 categories for a selected location and shows how the results change with a zero- to three-year lag. The saved classifications used here include only approved mappings.
 
 ```{r build}
 comparison = build_comparison(lag_years)
 alignment = summarize_alignment(comparison, min_trials)
 ```
 
-## Trial mix and burden mix
+## Country profiles {#country-profiles}
 
-Filter by country to see all 20 categories, ordered by local burden. The burden rank identifies the five largest causes. Each trial’s weight is divided across its assigned categories.
+Type a country name to see its five largest causes of health loss, its trial activity, and the full 20-category breakdown. Countries are ordered by the number of classified trials, highest first. Use the arrows to browse additional matches.
+
+**`r unique(pull(comparison, window))`** · `r nrow(alignment)` locations with at least `r min_trials` classified trials. Each trial’s weight is divided across its assigned categories.
 
 ```{r country-profiles}
-comparison |>
-  semi_join(alignment, by = "iso3") |>
-  arrange(location, desc(daly_share)) |>
-  group_by(location) |>
-  mutate(rank = row_number()) |>
-  ungroup() |>
-  transmute(Country = location, Category = analysis_cause, Rank = rank,
-            `Burden (%)` = round(100 * daly_share, 2),
-            `Trials (%)` = round(100 * trial_share, 2),
-            `Gap (pp)` = round(100 * (trial_share - daly_share), 2)) |>
-  DT::datatable(filter = "top", rownames = FALSE, options = list(order = list()))
+source("source/country_profile.R")
+profiles <- comparison |>
+  inner_join(select(alignment, iso3, mismatch, top_burden, top_research), by = "iso3") |>
+  arrange(desc(n_classified_trials), location, desc(daly_share), analysis_cause) |>
+  nest(.by = location) |>
+  mutate(Profile = map_chr(data, function(rows) {
+    paste(capture.output(country_profile(rows)), collapse = "\n")
+  })) |>
+  select(Country = location, Profile)
+
+# Search country names only. A match shows its whole profile on a single page.
+DT::datatable(profiles, escape = "Country", rownames = FALSE,
+  options = list(pageLength = 1, lengthChange = FALSE, ordering = FALSE,
+                 pagingType = "simple", dom = "ftip",
+                 columnDefs = list(list(targets = 1, searchable = FALSE)),
+                 language = list(search = "Find a country:",
+                                 info = "Country _START_ of _TOTAL_",
+                                 zeroRecords = "No matching country. Try another name.")))
 ```
 
 ### Does the timing change the result?

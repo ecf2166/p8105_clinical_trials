@@ -7,11 +7,8 @@ This document produces four RDS tables for the project. Rerunning
 replaces these four outputs but doesn’t edit the raw data, proposed
 mappings, or main review CSV.
 
-**Trial classifications are provisional when `allow_proposed` is true.**
-
-The current setting includes pending proposed matches as well as
-approved matches. Set it to `false` in the header to use approved
-mappings only.
+Disease assignments in the saved analysis tables use approved mappings
+only.
 
 ## 1. Load functions and choose settings
 
@@ -24,7 +21,7 @@ source("source/mesh_gbd_crosswalk.R")
 output_dir = params[["output_dir"]]
 trial_start_year = params[["trial_start_year"]]
 trial_end_year = params[["trial_end_year"]]
-allow_proposed = params[["allow_proposed"]]
+allow_proposed = FALSE
 ```
 
 ## 2. Read the GBD hierarchy and category names

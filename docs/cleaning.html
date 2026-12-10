@@ -1386,8 +1386,7 @@ Data (2010, 2015, 2019, 2023)</h1>
 <span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a>countries <span class="ot">&lt;-</span> countries <span class="sc">|&gt;</span></span>
 <span id="cb34-4"><a href="#cb34-4" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">iso3 =</span> <span class="fu">countrycode</span>(country, <span class="at">origin =</span> <span class="st">&quot;country.name&quot;</span>, <span class="at">destination =</span> <span class="st">&quot;iso3c&quot;</span>))</span></code></pre></div>
 <pre><code>## Warning: There was 1 warning in `mutate()`.
-## ℹ In argument: `iso3 = countrycode(country, origin = &quot;country.name&quot;, destination
-##   = &quot;iso3c&quot;)`.
+## ℹ In argument: `iso3 = countrycode(country, origin = &quot;country.name&quot;, destination = &quot;iso3c&quot;)`.
 ## Caused by warning:
 ## ! Some values were not matched unambiguously: Kosovo, Micronesia, Netherlands Antilles, Serbia and Montenegro, Virgin Islands
 ## To fix unmatched values, please use the `custom_match` argument. If you think the default matching rules should be improved, please file an issue at https://github.com/vincentarelbundock/countrycode/issues</code></pre>
@@ -1401,7 +1400,7 @@ IHME Data: All countries/territories, World Bank Income Levels, Year
 2023 only</h1>
 <div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a>ihme_2023 <span class="ot">=</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/IHME-GBD_2023_DATA-30ca978e-1.csv&quot;</span>)</span></code></pre></div>
 <pre><code>## Rows: 8815 Columns: 11
-## ── Column specification ─────────────────────────────────────────────────────────
+## ── Column specification ─────────────────────────────────────────────────────────────────────────────
 ## Delimiter: &quot;,&quot;
 ## chr (7): population_group, measure, location, sex, age, cause, metric
 ## dbl (4): year, val, upper, lower

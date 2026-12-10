@@ -83,7 +83,7 @@ We selected interventional studies starting in 2010–2023. Trials starting earl
 
 We excluded observational studies from all analyses. While interventional clinical trials are broadly required to register on ClinicalTrials.gov under statutory and journal policies, observational studies are generally exempt from mandatory registration. Including observational studies would therefore introduce differential selection bias if registration rates varied systematically across countries or disease categories. 
 
-All analyses use approved mappings only ***(need to update the global trial activity and within-country mismatch code)***. Overall activity counts include studies without a disease assignment. Of the 293,098 studies in the classification cohort, 228,438 had a direct MeSH condition and 143,888 (49.1%) had at least one approved category. A study with an approved term can still have unresolved terms. Trials without any MeSH terms (accounting for 23% of trials in the AACT data) are excluded from all analyses. Trials with MeSH terms that were unable to be mapped (accounting for ***x***% of trials in the AACT data) are excluded from disease burden analyses. For within-country comparisons, a trial assigned to two categories contributes half its weight to each.
+Disease-specific results use approved mappings only. Of the 293,098 eligible studies, 64,660 had no direct MeSH term and 84,550 had direct terms but no approved category. The remaining 143,888 studies (49.1%) had at least one approved category. All eligible studies contribute to overall activity counts. Within a country, a trial assigned to two categories contributes half its weight to each in the trial-mix comparison.
 
 
 
@@ -97,16 +97,10 @@ All analyses use approved mappings only ***(need to update the global trial acti
 We created an interactive map that visualizes the number of registered clinical trials that started between 2010 and 2023 in each country. Hovering over a country shows the country name and the number of registered clinical trials in that country. Selecting a country brings up the "disease research profile" of that country, including a bar graph that illustrates the percentage of that country's active MeSH-indexed trials that fall into each disease category. Clicking on any of the bars brings up a table with individual study examples from that country and disease category.
 
 **Trial Activity Details:**
-We created a bar graph that shows the number of registered clinical trials globally by start year from 2010 to 2023. For this graph, we made it so a multinational study only contributes once. 
-
-We created another bar graph that shows the 10 countries with the greatest number of registered clinical trials from 2010 to 2023 and the number of trials from that country.
-
+The annual chart counts each trial once in its start year. The country chart ranks the ten locations hosting the most trials. A multinational trial contributes once to each participating country. Both charts include tables of the exact counts.
 
 **Conditions Studied:**
-We created an interactive table where readers can select a country and learn about the number of trials that were started in that country from 2010 to 2023, the types of diseases that the trials were investigating, the number of trials that investigated that type of disease, and the proportion of the total trials that disease category takes up.
-
-We also created a heatmap that shows what share of a country’s MeSH-indexed interventional trials from 2010–2023 fall into each of the top 10 disease categories globally.
-
+The heatmap shows the share of each country's MeSH-indexed interventional trials assigned to each of the ten most common disease categories during 2010–2023.
 
 ### **Global Alignment**
 
@@ -168,7 +162,7 @@ The United States had the largest positive alignment gap in 19 of the 20 categor
 
 India had the largest negative gap in 12 categories, China in six, and Nigeria in two. For neglected tropical diseases and malaria, Nigeria accounted for 24.64% of DALYs and 1.32% of participations, a gap of −23.32 percentage points. Kenya accounted for 0.58% of DALYs and 4.50% of participations in the same category.
 
-Two sensitivity checks qualified this finding. First, requiring at least 30 eligible trials across diseases retained 125 of 204 locations. For neglected tropical diseases and malaria, those locations accounted for 93.1% of recorded participations but only 83.0% of DALYs. A cutoff that preserves most trial activity can still hide a substantial share of burden. Second, adding eligible pending MeSH mappings to the approved set changed Germany’s cardiovascular gap by +0.30 percentage points. Some other categories were more sensitive: the U.S. gap for substance use disorders increased by 7.13 points. Mapping uncertainty therefore matters differently across diseases.
+Requiring at least 30 eligible trials across diseases retained 125 of 204 locations. For neglected tropical diseases and malaria, those locations accounted for 93.1% of recorded participations but only 83.0% of DALYs. A cutoff that preserves most trial activity can still hide a substantial share of burden.
 
 Across locations with known membership, high-income countries accounted for a greater share of participations than DALYs in all 20 categories. For cardiovascular diseases, their shares were 79.9% and 15.5%, respectively.
 

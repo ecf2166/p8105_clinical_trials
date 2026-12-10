@@ -113,3 +113,19 @@ body .main-container { max-width: 1200px; width: 94%; margin: 0 auto 48px; paddi
   .country-priorities-grid { grid-template-columns: 1fr; }
   .main-container h2 { font-size: 26px; }
 }
+
+/* Profiles open independently so readers can compare two locations or diseases. */
+.study-profile { background: white; border: 1px solid var(--line); border-radius: 6px; margin: 4px 0; padding: 0 14px; }
+.study-profile summary { cursor: pointer; color: var(--accent); padding: 10px 0; font-weight: 600; display: list-item; }
+.study-profile[open] { padding-bottom: 14px; }
+.methods-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 18px; }
+.methods-grid > div { padding: 16px; background: var(--atlas-tint); border-top: 2px solid var(--accent); }
+
+.activity-key { white-space: nowrap; margin-right: 12px; }
+.activity-key i { display: inline-block; width: 12px; height: 12px; margin-right: 4px; }
+.activity-directory { columns: 3 180px; }
+.activity-profile { display: none; scroll-margin-top: 80px; }
+.activity-profile:target { display: block; padding: 16px; background: white; border: 1px solid var(--line); }
+.activity-track { display: block; height: 6px; margin: 5px 0; background: var(--atlas-tint); }
+.activity-track i { display: block; height: 100%; background: var(--accent); }
+#activity-map a:hover path, #activity-map a:focus path { stroke: #163a35; stroke-width: 1.5; }

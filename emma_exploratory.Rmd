@@ -9,9 +9,7 @@ GBD analysis category) with its **burden mix** (share of DALYs in each category)
 DALYs come from year *t* and trials from year *t + lag*.
 
 Inputs are the outputs of the tidy script: `data/tidy/daly.rds` and `data/tidy/trial_cause.rds`.
-If `trial_cause.rds` was built with `allow_proposed: true`, these results are provisional.
-
-- need to see what proposed means --> are these just proposed trials that have not actually been run?
+Only reviewed disease assignments enter the trial mix.
 
 ```{r setup, message = FALSE}
 library(tidyverse)

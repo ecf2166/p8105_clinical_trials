@@ -683,6 +683,37 @@ sequelae.</p>
 <span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">percent =</span> <span class="fu">round</span>(percent, <span class="dv">1</span>)) <span class="sc">|&gt;</span></span>
 <span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>    knitr<span class="sc">::</span><span class="fu">kable</span>()</span>
 <span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>}</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th align="left">coverage_status</th>
+<th align="right">n_trials</th>
+<th align="right">percent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">mapped_no_unresolved_terms</td>
+<td align="right">112707</td>
+<td align="right">38.5</td>
+</tr>
+<tr>
+<td align="left">mapped_with_unresolved_terms</td>
+<td align="right">36505</td>
+<td align="right">12.5</td>
+</tr>
+<tr>
+<td align="left">no_mapped_direct_term</td>
+<td align="right">79226</td>
+<td align="right">27.0</td>
+</tr>
+<tr>
+<td align="left">no_mesh</td>
+<td align="right">64660</td>
+<td align="right">22.1</td>
+</tr>
+</tbody>
+</table>
 <p><code>mapped_with_unresolved_terms</code> is only partial coverage:
 at least one disease category was assigned, but another term remains
 unresolved. Even <code>mapped_no_unresolved_terms</code> is still

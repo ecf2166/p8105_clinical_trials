@@ -844,8 +844,7 @@ countries <- countries |>
 ```
 
     ## Warning: There was 1 warning in `mutate()`.
-    ## ℹ In argument: `iso3 = countrycode(country, origin = "country.name", destination
-    ##   = "iso3c")`.
+    ## ℹ In argument: `iso3 = countrycode(country, origin = "country.name", destination = "iso3c")`.
     ## Caused by warning:
     ## ! Some values were not matched unambiguously: Kosovo, Micronesia, Netherlands Antilles, Serbia and Montenegro, Virgin Islands
     ## To fix unmatched values, please use the `custom_match` argument. If you think the default matching rules should be improved, please file an issue at https://github.com/vincentarelbundock/countrycode/issues
@@ -865,7 +864,7 @@ ihme_2023 = read_csv("data/IHME-GBD_2023_DATA-30ca978e-1.csv")
 ```
 
     ## Rows: 8815 Columns: 11
-    ## ── Column specification ─────────────────────────────────────────────────────────
+    ## ── Column specification ─────────────────────────────────────────────────────────────────────────────
     ## Delimiter: ","
     ## chr (7): population_group, measure, location, sex, age, cause, metric
     ## dbl (4): year, val, upper, lower

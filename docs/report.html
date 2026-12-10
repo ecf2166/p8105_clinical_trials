@@ -241,7 +241,6 @@ div.tocify {
       <a href="cross_country.html">Compare Countries</a>
       <a href="mismatch.html">Compare Diseases</a>
       <a href="report.html">Report</a>
-      <a href="project_proposal.html">Proposal</a>
       <a class="project-github" href="https://github.com/ecf2166/p8105_clinical_trials" target="_blank" rel="noopener" aria-label="GitHub repository" title="View project on GitHub">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.17c-3.2.7-3.88-1.36-3.88-1.36-.53-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.67 1.24 3.32.95.1-.74.4-1.24.72-1.52-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.47.11-3.06 0 0 .96-.31 3.15 1.18A10.9 10.9 0 0 1 12 5.99c.97 0 1.94.13 2.85.38 2.18-1.49 3.14-1.18 3.14-1.18.62 1.59.23 2.77.11 3.06.73.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.4-5.25 5.68.41.36.77 1.07.77 2.16v3.2c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
       </a>
@@ -414,18 +413,13 @@ studies are generally exempt from mandatory registration. Including
 observational studies would therefore introduce differential selection
 bias if registration rates varied systematically across countries or
 disease categories.</p>
-<p>All analyses use approved mappings only <strong><em>(need to update
-the global trial activity and within-country mismatch
-code)</em></strong>. Overall activity counts include studies without a
-disease assignment. Of the 293,098 studies in the classification cohort,
-228,438 had a direct MeSH condition and 143,888 (49.1%) had at least one
-approved category. A study with an approved term can still have
-unresolved terms. Trials without any MeSH terms (accounting for 23% of
-trials in the AACT data) are excluded from all analyses. Trials with
-MeSH terms that were unable to be mapped (accounting for
-<strong><em>x</em></strong>% of trials in the AACT data) are excluded
-from disease burden analyses. For within-country comparisons, a trial
-assigned to two categories contributes half its weight to each.</p>
+<p>Disease-specific results use approved mappings only. Of the 293,098
+eligible studies, 64,660 had no direct MeSH term and 84,550 had direct
+terms but no approved category. The remaining 143,888 studies (49.1%)
+had at least one approved category. All eligible studies contribute to
+overall activity counts. Within a country, a trial assigned to two
+categories contributes half its weight to each in the trial-mix
+comparison.</p>
 <hr />
 </div>
 </div>
@@ -443,22 +437,14 @@ country, including a bar graph that illustrates the percentage of that
 country’s active MeSH-indexed trials that fall into each disease
 category. Clicking on any of the bars brings up a table with individual
 study examples from that country and disease category.</p>
-<p><strong>Trial Activity Details:</strong> We created a bar graph that
-shows the number of registered clinical trials globally by start year
-from 2010 to 2023. For this graph, we made it so a multinational study
-only contributes once.</p>
-<p>We created another bar graph that shows the 10 countries with the
-greatest number of registered clinical trials from 2010 to 2023 and the
-number of trials from that country.</p>
-<p><strong>Conditions Studied:</strong> We created an interactive table
-where readers can select a country and learn about the number of trials
-that were started in that country from 2010 to 2023, the types of
-diseases that the trials were investigating, the number of trials that
-investigated that type of disease, and the proportion of the total
-trials that disease category takes up.</p>
-<p>We also created a heatmap that shows what share of a country’s
-MeSH-indexed interventional trials from 2010–2023 fall into each of the
-top 10 disease categories globally.</p>
+<p><strong>Trial Activity Details:</strong> The annual chart counts each
+trial once in its start year. The country chart ranks the ten locations
+hosting the most trials. A multinational trial contributes once to each
+participating country. Both charts include tables of the exact
+counts.</p>
+<p><strong>Conditions Studied:</strong> The heatmap shows the share of
+each country’s MeSH-indexed interventional trials assigned to each of
+the ten most common disease categories during 2010–2023.</p>
 </div>
 <div id="global-alignment" class="section level3">
 <h3><strong>Global Alignment</strong></h3>
@@ -579,16 +565,11 @@ and Nigeria in two. For neglected tropical diseases and malaria, Nigeria
 accounted for 24.64% of DALYs and 1.32% of participations, a gap of
 −23.32 percentage points. Kenya accounted for 0.58% of DALYs and 4.50%
 of participations in the same category.</p>
-<p>Two sensitivity checks qualified this finding. First, requiring at
-least 30 eligible trials across diseases retained 125 of 204 locations.
-For neglected tropical diseases and malaria, those locations accounted
-for 93.1% of recorded participations but only 83.0% of DALYs. A cutoff
-that preserves most trial activity can still hide a substantial share of
-burden. Second, adding eligible pending MeSH mappings to the approved
-set changed Germany’s cardiovascular gap by +0.30 percentage points.
-Some other categories were more sensitive: the U.S. gap for substance
-use disorders increased by 7.13 points. Mapping uncertainty therefore
-matters differently across diseases.</p>
+<p>Requiring at least 30 eligible trials across diseases retained 125 of
+204 locations. For neglected tropical diseases and malaria, those
+locations accounted for 93.1% of recorded participations but only 83.0%
+of DALYs. A cutoff that preserves most trial activity can still hide a
+substantial share of burden.</p>
 <p>Across locations with known membership, high-income countries
 accounted for a greater share of participations than DALYs in all 20
 categories. For cardiovascular diseases, their shares were 79.9% and

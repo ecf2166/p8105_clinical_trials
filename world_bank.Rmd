@@ -31,6 +31,36 @@ cvd <- filter(high, cause == "Cardiovascular diseases")
 pct <- function(x) scales::percent(x, accuracy = 0.1)
 ```
 
+## Who carries the burden? {#income-chart}
+
+Open a disease to see where its DALYs and recorded trial participations are concentrated. The diamond marks burden and the circle marks trial participation. The two percentages each sum to 100% across locations with known FY2024 income groups, apart from rounding.
+
+```{r paired-shares, results='asis', fig.width=8, fig.height=2.8, out.width='100%', fig.alt='Burden and trial participation shares across the four income groups. Exact values follow the chart.'}
+library(ggplot2)
+for (category in sort(unique(pull(comparison, cause)))) {
+  rows <- comparison |>
+    filter(cause == category) |>
+    mutate(income_group = factor(income_group, levels = rev(groups)))
+  expanded <- if (category == "Cardiovascular diseases") " open" else ""
+  cat("<details class='study-profile'", expanded, "><summary>",
+      htmltools::htmlEscape(category), "</summary>\n\n", sep = "")
+  chart <- ggplot(rows, aes(y = income_group)) +
+    geom_segment(aes(x = burden, xend = research, yend = income_group),
+                 colour = "grey75", linewidth = 1) +
+    geom_point(aes(x = burden), shape = 18, size = 4, colour = "#a54220") +
+    geom_point(aes(x = research), shape = 21, size = 3, fill = "#075e59", colour = "white") +
+    scale_x_continuous(limits = c(0, 1), labels = scales::label_percent()) +
+    labs(x = "Share across income groups", y = NULL) +
+    theme_minimal(base_size = 12)
+  print(chart)
+  values <- rows |>
+    arrange(desc(income_group)) |>
+    transmute(`Income group` = income_group, `DALY share` = pct(burden),
+              `Trial participation share` = pct(research))
+  cat(as.character(knitr::kable(values, format = "html")), "</details>\n\n")
+}
+```
+
 ## Cardiovascular diseases
 
 Across locations with known income classifications, high-income locations accounted for **`r pct(pull(cvd, research))` of cardiovascular trial participations** and **`r pct(pull(cvd, burden))` of cardiovascular DALYs** in `r unique(pull(pooled, from_year))`–`r unique(pull(pooled, to_year))`. The table shows how the remaining participations and burden were distributed. A negative gap means the group accounted for a greater share of health loss than of recorded trial participation.

@@ -29,6 +29,8 @@ Clinical trials are essential to advancing medical knowledge, yet the distributi
 
 ---
 
+[Open the country profiles](mismatch.html#country-profiles) · [Explore the alignment map](cross_country.html#country-maps) · [Compare income groups](cross_country.html#income-chart)
+
 ## Data Sources
 
 - **AACT** — Aggregate Analysis of ClinicalTrials.gov; interventional trials with at least one listed country
