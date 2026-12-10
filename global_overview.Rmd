@@ -5,6 +5,8 @@ output:
     theme: flatly
     toc: false
     css: atlas-theme.css
+editor_options: 
+  chunk_output_type: inline
 ---
 
 ```{r setup, include=FALSE}
@@ -18,26 +20,26 @@ library(scales)
 ```
 
 ```{r load-data}
-studies           <- read_rds("data/studies.rds")
-countries         <- read_rds("data/countries.rds")
-sponsors          <- read_rds("data/sponsors.rds")
-browse_conditions <- read_rds("data/browse_conditions.rds")
-trial_cause_df    <- read_rds("data/tidy/trial_cause.rds")
-trial_terms_df    <- read_rds("data/tidy/trial_terms.rds")
+studies           = read_rds("data/studies.rds")
+countries         = read_rds("data/countries.rds")
+sponsors          = read_rds("data/sponsors.rds")
+browse_conditions = read_rds("data/browse_conditions.rds")
+trial_cause_df    = read_rds("data/tidy/trial_cause.rds")
+trial_terms_df    = read_rds("data/tidy/trial_terms.rds")
 
 
 # The published disease comparisons use reviewed assignments only.
 stopifnot(all(trial_cause_df[["classification_status"]] == "reviewed"),
           !any(trial_cause_df[["proposed_mappings_allowed"]]))
 
-trials_df <- studies |>
+trials_df = studies |>
   mutate(start_year = year(start_date)) |>
   distinct(nct_id, .keep_all = TRUE)
 
-years_keep       <- 2010:2023
-analysis_period_label <- paste(min(years_keep), max(years_keep), sep = "–")
-study_types <- sort(unique(na.omit(studies$study_type)))
-study_type_label <- if (
+years_keep       = 2010:2023
+analysis_period_label = paste(min(years_keep), max(years_keep), sep = "–")
+study_types = sort(unique(na.omit(studies$study_type)))
+study_type_label = if (
   length(study_types) == 1L && study_types == "INTERVENTIONAL"
 ) {
   "interventional studies"
@@ -45,33 +47,33 @@ study_type_label <- if (
   "registered studies"
 }
 
-selected_studies <- trials_df |>
+selected_studies = trials_df |>
   filter(start_year %in% years_keep) |>
   distinct(nct_id)
 
-active_statuses <- c(
+active_statuses = c(
   "RECRUITING",
   "NOT_YET_RECRUITING",
   "ENROLLING_BY_INVITATION",
   "ACTIVE_NOT_RECRUITING"
 )
 
-active_studies <- trials_df |>
+active_studies = trials_df |>
   filter(start_year %in% years_keep, overall_status %in% active_statuses) |>
   distinct(nct_id)
 
-active_status_label <- "currently active studies"
-active_status_description <- paste(
+active_status_label = "currently active studies"
+active_status_description = paste(
   "recruiting, not yet recruiting, enrolling by invitation, or active, not recruiting"
 )
 
-period_country_count <- countries |>
+period_country_count = countries |>
   semi_join(selected_studies, by = "nct_id") |>
   filter(!is.na(country), country != "") |>
   distinct(country) |>
   nrow()
 
-period_disease_count <- trial_cause_df |>
+period_disease_count = trial_cause_df |>
   semi_join(selected_studies, by = "nct_id") |>
   filter(!is.na(analysis_cause), analysis_cause != "") |>
   distinct(analysis_cause) |>
@@ -80,61 +82,63 @@ period_disease_count <- trial_cause_df |>
 
 ## Country Explorer
 
-This map shows all `r study_type_label` in `r analysis_period_label`. Select a country on the map or in the directory to open its profile. Then open a disease bar to see individual study records. Active status refers to the AACT registry snapshot.
+*Which countries hosted registered clinical trials, and which conditions did those trials study?*
+
+Of the `r comma(nrow(selected_studies))` `r study_type_label` starting in `r analysis_period_label`, the map below counts each trial in every participating country we could match by ISO 3 country code. 
+
+Select a country on the map or in the directory to see its profile. Grey indicates a location without a matched count.
 
 ```{r overview-analysis-data, include=FALSE}
-mesh_ids <- trial_terms_df |>
-  semi_join(selected_studies, by = "nct_id") |>
-  distinct(nct_id)
-
-study_disease <- trial_cause_df |>
+study_disease = trial_cause_df |>
   semi_join(selected_studies, by = "nct_id") |>
   transmute(nct_id, disease_category = analysis_cause) |>
   distinct()
 
-study_country <- countries |>
+classified_ids = study_disease |>
+  distinct(nct_id)
+
+study_country = countries |>
   semi_join(selected_studies, by = "nct_id") |>
   filter(!is.na(country), country != "") |>
   distinct(nct_id, country)
 
-eligible_studies <- study_country |>
-  semi_join(mesh_ids, by = "nct_id")
+eligible_studies = study_country |>
+  semi_join(classified_ids, by = "nct_id")
 
-country_totals <- eligible_studies |>
+country_totals = eligible_studies |>
   count(country, name = "n_eligible")
 
-study_country_disease <- eligible_studies |>
+study_country_disease = eligible_studies |>
   inner_join(study_disease, by = "nct_id", relationship = "many-to-many") |>
   distinct(nct_id, country, disease_category)
 
-country_disease <- study_country_disease |>
+country_disease = study_country_disease |>
   count(country, disease_category, name = "n_studies") |>
   left_join(country_totals, by = "country") |>
   mutate(pct_studies = 100 * n_studies / n_eligible)
 
-top_20_countries <- country_totals |>
+top_20_countries = country_totals |>
   slice_max(n_eligible, n = 20, with_ties = FALSE) |>
   pull(country)
 
-top_10_diseases <- study_disease |>
+top_10_diseases = study_disease |>
   semi_join(selected_studies, by = "nct_id") |>
   count(disease_category, sort = TRUE) |>
   slice_head(n = 10) |>
   pull(disease_category)
 
-mesh_ids_active <- trial_terms_df |>
-  semi_join(active_studies, by = "nct_id") |>
-  distinct(nct_id)
-
-study_disease_active <- trial_cause_df |>
+study_disease_active = trial_cause_df |>
   semi_join(active_studies, by = "nct_id") |>
   transmute(nct_id, disease_category = analysis_cause) |>
   distinct()
+
+classified_ids_active = study_disease_active |>
+  distinct(nct_id)
 ```
 
 ```{r explorer-data}
 # Country counts for the choropleth (analysis window)
-map_counts <- countries |>
+map_counts = countries |>
   semi_join(selected_studies, by = "nct_id") |>
   filter(!is.na(country), country != "") |>
   mutate(iso3 = countrycode(country, "country.name", "iso3c", warn = FALSE)) |>
@@ -143,30 +147,34 @@ map_counts <- countries |>
   summarise(n_studies = n_distinct(nct_id), country_name = first(country), .groups = "drop")
 
 # Country-disease percentages for the disease chart (active studies, iso3)
-trial_countries_iso3 <- countries |>
+trial_countries_iso3 = countries |>
   semi_join(active_studies, by = "nct_id") |>
   filter(!is.na(country), country != "") |>
   mutate(iso3 = countrycode(country, "country.name", "iso3c", warn = FALSE)) |>
   filter(!is.na(iso3)) |>
   distinct(nct_id, iso3)
 
-country_totals_iso3 <- trial_countries_iso3 |>
-  semi_join(mesh_ids_active, by = "nct_id") |>
+country_totals_iso3 = trial_countries_iso3 |>
+  semi_join(classified_ids_active, by = "nct_id") |>
   count(iso3, name = "n_eligible")
 
-country_disease_iso3 <- trial_countries_iso3 |>
-  semi_join(mesh_ids_active, by = "nct_id") |>
+country_disease_iso3 = trial_countries_iso3 |>
+  semi_join(classified_ids_active, by = "nct_id") |>
   inner_join(study_disease_active, by = "nct_id", relationship = "many-to-many") |>
   distinct(nct_id, iso3, disease_category)
 
-country_disease_pcts_iso3 <- country_disease_iso3 |>
+country_disease_pcts_iso3 = country_disease_iso3 |>
   count(iso3, disease_category, name = "n_studies") |>
   left_join(country_totals_iso3, by = "iso3") |>
   mutate(pct = round(100 * n_studies / n_eligible, 1))
 
 # Save up to 50 recent active study examples for each country and disease.
-examples <- country_disease_iso3 |>
+# In the `explorer-data` chunk:
+examples = country_disease_iso3 |>
   inner_join(trials_df |> select(nct_id, brief_title, overall_status, start_date), by = "nct_id") |>
+  mutate(
+    overall_status = str_to_sentence(str_replace(str_replace_all(overall_status, "_", " "), "ACTIVE NOT RECRUITING", "Active, not recruiting"))
+  ) |>
   arrange(desc(start_date), nct_id) |>
   group_by(iso3, disease_category) |>
   slice_head(n = 50) |>
@@ -174,17 +182,33 @@ examples <- country_disease_iso3 |>
   left_join(map_counts |> select(iso3, country_name), by = "iso3")
 ```
 
-Each profile gives the full-period study count and the disease breakdown among active studies with a direct MeSH term. One study can appear under multiple diseases.
-
 ```{r activity-explorer, results='asis'}
 source("source/activity_explorer.R", local = TRUE)
 # Pass the complete HTML through to the page, retaining SVG links and profile IDs
 cat("\n```{=html}\n")
-activity_explorer(map_counts, country_totals_iso3, country_disease_pcts_iso3, examples)
+activity_explorer(
+  map_counts,
+  country_totals_iso3,
+  country_disease_pcts_iso3,
+  examples,
+  active_status_description
+)
 cat("\n```\n")
 ```
 
-## Trial Activity Details
+```{r explorer-example, include=FALSE}
+# Use the same numerator and denominator as the disease bar in France’s profile.
+france_neoplasms = country_disease_pcts_iso3 |>
+  filter(iso3 == "FRA", disease_category == "Neoplasms")
+```
+
+#### Case study: France
+
+Each country's profile first reports how many clinical trials started across the full analytic window (`r analysis_period_label`) and, of those, how many classified active studies were recorded at the snapshot. Then, the horizontal bars below drill down upon the distribution of these trials across the 20 analysis disease categories. [Click here to explore France's profile](#activity-FRA).
+
+Among the `r comma(france_neoplasms[["n_eligible"]])` classified French trial participations recorded as active at the AACT snapshot and indexed with a direct MeSH condition term, `r comma(france_neoplasms[["n_studies"]])` (`r france_neoplasms[["pct"]]`%) investigated neoplasms. Open that bar to further inspect individual study records.
+
+## Trial Activity Details {#trial-activity-details}
 
 Each multinational study contributes once to the annual count and once to each participating country.
 
@@ -195,19 +219,28 @@ Each multinational study contributes once to the annual count and once to each p
 ### How many trials started each year?
 
 ```{r starts}
-annual_starts <- trials_df |>
+annual_starts = trials_df |>
   filter(start_year %in% years_keep) |>
-  count(start_year, name = "studies")
+  count(start_year, name = "studies") |>
+  arrange(start_year)
 
 annual_starts |>
   ggplot(aes(start_year, studies)) +
-  geom_col(fill = "#076960") + labs(x = "Start year", y = "Study starts") + theme_minimal()
+  geom_col(fill = "#076960") + 
+  labs(x = "Start year", y = "Study starts") + 
+  theme_minimal()
 ```
+
+Annual starts rose from `r comma(first(annual_starts[["studies"]]))` in `r first(annual_starts[["start_year"]])` to `r comma(last(annual_starts[["studies"]]))` in `r last(annual_starts[["start_year"]])`, more than doubling over the period. The rise was uneven, with small declines in 2020 and 2022. The year shown on the x-axis is when the study began.
 
 <details open><summary>Annual trial counts</summary>
 
 ```{r starts-table}
-knitr::kable(annual_starts, col.names = c("Start year", "Trials started"))
+knitr::kable(
+  annual_starts, 
+  col.names = c("Start year", "Trials started"),
+  format.args = list(big.mark = ",")
+)
 ```
 
 </details>
@@ -219,21 +252,28 @@ knitr::kable(annual_starts, col.names = c("Start year", "Trials started"))
 ### Which ten countries hosted the most trials?
 
 ```{r leaders}
-leading_countries <- map_counts |>
+leading_countries = map_counts |>
   arrange(desc(n_studies), country_name) |>
   slice_head(n = 10)
 
 leading_countries |>
   ggplot(aes(n_studies, reorder(country_name, n_studies))) +
-  geom_col(fill = "#076960") + labs(x = "Participating trials", y = NULL) + theme_minimal()
+  geom_col(fill = "#076960") + 
+  labs(x = "Participating trials", y = NULL) + 
+  theme_minimal()
 ```
+
+The United States hosted `r comma(leading_countries[["n_studies"]][1])` trials, compared with `r comma(leading_countries[["n_studies"]][2])` in China and `r comma(leading_countries[["n_studies"]][3])` in France. These counts measure how often a country was listed as a study location. They give the same weight to a small single-site trial and a large multinational trial in each participating country.
 
 <details open><summary>Trial counts by host country</summary>
 
 ```{r leaders-table}
 leading_countries |>
   select(country_name, n_studies) |>
-  knitr::kable(col.names = c("Host country", "Participating trials"))
+  knitr::kable(
+    col.names = c("Host country", "Participating trials"),
+    format.args = list(big.mark = ",")
+  )
 ```
 
 </details>
@@ -242,9 +282,9 @@ leading_countries |>
 
 ::::
 
-# Where is disease-specific research concentrated?
+## Where is disease-specific research concentrated? {#disease-patterns}
 
-This heatmap describes the percentage of eligible interventional trials in the 20 countries with the most registered trial participations across the 10 most frequently studied disease categories during `r analysis_period_label`. 
+Read across a row to see which disease categories were most common among that country’s trials. The rows encompass the 20 countries with the most classified trials during `r analysis_period_label`. The columns are the ten most frequently assigned categories across classified trials worldwide. Unlike the active-study profiles, this figure includes trials of every status in the period.
 
 ```{r disease-heatmap, fig.width=12, fig.height=7.5}
 country_disease |>
@@ -255,13 +295,14 @@ country_disease |>
     fill = pct_studies
   )) +
   geom_tile(color = "white") +
+  scale_x_discrete(labels = scales::label_wrap(25)) +
   scale_fill_viridis_c(
     name = "Share of each\ncountry's studies",
-    labels = function(x) paste0(scales::number(x, accuracy = 1), "%")
+    labels = scales::label_percent(scale = 1, accuracy = 1)
   ) +
   labs(
-    x = NULL,
-    y = NULL
+    x = "Disease category",
+    y = "Country"
   ) +
   theme_minimal(base_size = 14) +
   theme(
@@ -269,5 +310,30 @@ country_disease |>
   )
 ```
 
-</div>
- </section>
+
+```{r heatmap-findings, include=FALSE} 
+# Rank all approved categories within each displayed country before counting leaders.
+local_leaders = country_disease |>
+  filter(country %in% top_20_countries) |>
+  arrange(country, desc(n_studies), disease_category) |>
+  group_by(country) |>
+  slice_max(n_studies, n = 1, with_ties = FALSE) |>
+  ungroup()
+
+n_neoplasms_top = n_distinct(local_leaders[["country"]][local_leaders[["disease_category"]] == "Neoplasms"])
+other_leaders = filter(local_leaders, disease_category != "Neoplasms")
+
+# Find the top 3 runner-up categories across the top 20 countries
+runner_up_cats = country_disease |>
+  filter(country %in% top_20_countries, disease_category != "Neoplasms") |>
+  group_by(disease_category) |>
+  summarise(total_studies = sum(n_studies), .groups = "drop") |>
+  slice_max(total_studies, n = 3, with_ties = FALSE) |>
+  pull(disease_category) |>
+  tolower()
+
+runner_up_text = knitr::combine_words(runner_up_cats)
+```
+
+Neoplasms were the most frequently assigned category in `r n_neoplasms_top` of these `r length(top_20_countries)` countries. `r if (nrow(other_leaders) == 0) paste0("Across every country shown, neoplasms accounted for the largest share of classified trials, followed overall by ", runner_up_text, ".") else paste0(first(other_leaders[["country"]]), " followed a different pattern, with *", first(other_leaders[["disease_category"]]), "* as its largest category (", comma(first(other_leaders[["n_studies"]])), " of ", comma(first(other_leaders[["n_eligible"]])), " classified trials, or ", round(first(other_leaders[["pct_studies"]]), 1), "%).")` Displayed percentages can sum to more than 100% because a single trial may study multiple conditions.
+

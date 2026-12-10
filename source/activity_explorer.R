@@ -1,6 +1,6 @@
 # These country outlines come from the project's earlier explorer (commit 5ac623b).
 # SVG links and the alphabetical directory both point to the same country profile.
-activity_explorer <- function(counts, totals, diseases, examples) {
+activity_explorer <- function(counts, totals, diseases, examples, active_description) {
   escape <- htmltools::htmlEscape
   counts <- arrange(counts, country_name)
   shapes <- read_csv("source/activity_map_shapes.csv", show_col_types = FALSE) |>
@@ -42,9 +42,9 @@ activity_explorer <- function(counts, totals, diseases, examples) {
     rows <- filter(diseases, iso3 == code) |> arrange(desc(n_studies), disease_category)
     eligible <- filter(totals, iso3 == code) |> pull(n_eligible)
     cat("<section class='activity-profile' id='activity-", code, "'><h3>",
-        escape(counts[["country_name"]][i]), "</h3><p>", comma(counts[["n_studies"]][i]),
-        " studies started during the analysis period. Active studies with direct MeSH terms: ",
-        comma(sum(eligible)), ".</p>", sep = "")
+        escape(counts[["country_name"]][i]), "</h3><p>", 
+        comma(counts[["n_studies"]][i]), " studies started during the analysis period.<br>",
+        comma(sum(eligible)), " classified, active studies.</p>", sep = "")
     if (!nrow(rows)) cat("<p>No classified active studies appear for this location.</p>")
     for (j in seq_len(nrow(rows))) {
       cause <- rows[["disease_category"]][j]
@@ -55,7 +55,7 @@ activity_explorer <- function(counts, totals, diseases, examples) {
           "%'></i></span></summary><p>Up to 50 most recent studies, by start date.</p><ul>", sep = "")
       for (k in seq_len(nrow(studies))) {
         id <- studies[["nct_id"]][k]
-        cat("<li><a href='https://clinicaltrials.gov/study/", id, "'>", id, "</a> · ",
+        cat("<li><a href='https://clinicaltrials.gov", id, "'>", id, "</a> · ",
             escape(studies[["brief_title"]][k]), " · ", as.character(studies[["start_date"]][k]),
             " · ", escape(studies[["overall_status"]][k]), "</li>", sep = "")
       }

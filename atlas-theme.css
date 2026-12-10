@@ -48,7 +48,7 @@ body .main-container { max-width: 1200px; width: 94%; margin: 0 auto 48px; paddi
 .page-heading #scope { font-size: 14px; }
 .main-container h2 { margin: 32px 0 12px; font-size: 32px; }
 .main-container h3 { font-size: 23px; }
-.main-container p { max-width: 82ch; }
+.main-container p { max-width: none; }
 .main-container a { color: var(--accent); }
 .main-container hr { border-color: var(--line); }
 .main-container blockquote, .result-story { padding: 8px 14px; background: var(--atlas-tint); border-left: 3px solid var(--accent); }

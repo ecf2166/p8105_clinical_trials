@@ -1,6 +1,6 @@
 ---
 title: "Compare Diseases Within One Country"
-subtitle: "Within each country, how is clinical trial activity distributed across disease categories relative to its disease burden?"
+subtitle: "Within each **country**, how is clinical trial activity distributed across disease categories relative to its disease burden?"
 output:
   html_document:
     theme: flatly
@@ -59,6 +59,8 @@ For each country, we compare its **trial mix** (share of classified trials in ea
 comparison = build_comparison(lag_years)
 alignment = summarize_alignment(comparison, min_trials)
 ```
+
+---
 
 ## Map: Trial–Burden Mismatch by Country
 

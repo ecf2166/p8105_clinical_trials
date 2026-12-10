@@ -27,28 +27,34 @@ start_year = params[["start_year"]]
 end_year   = params[["end_year"]]
 ```
 
-Explore all 20 disease categories on the [alignment map](#country-maps), [compare income groups](#income-chart), or [look up a country](#searchable-countrydisease-table).
+A country can host many trials and still account for a small share of research on a disease category that heavily affects it. Likewise, a country with a large burden of a disease category may not have a corresponding level of trial activity. We compare each location’s share of registered trial activity with its share of healthy years lost to the same disease category.
 
 ---
 
 ## Data and Classification
 
-The analysis matches trial locations to GBD locations using three-letter country codes. Classification coverage is the fraction of eligible trials in each location with at least one approved category. Within each disease, the gap subtracts a country’s DALY share from its share of trial participations.
+We pooled interventional trials starting in `r start_year`–`r end_year` from AACT, the research database for ClinicalTrials.gov, and matched their listed countries to IHME Global Burden of Disease locations using three-letter codes. We used **total disability-adjusted life years (DALYs)** across all ages and both sexes. One DALY represents one healthy year lost.
 
 ```{r calculate-alignment}
 source("source/country_alignment.R", local = TRUE)
-alignment <- country_alignment(start_year, end_year)[["alignment"]]
+alignment = country_alignment(start_year, end_year)[["alignment"]]
+
+# Use the same pooled rows for the map and its worked example.
+ntd = filter(alignment, analysis_cause == "Neglected tropical diseases and malaria")
+nigeria = filter(ntd, iso3 == "NGA")
+kenya = filter(ntd, iso3 == "KEN")
+pct = function(x) scales::percent(x, accuracy = 0.01)
 ```
 
 ---
 
 ## Where trial participation exceeds or falls short of disease burden {#country-maps}
 
-Of all trial participations for one disease, what share took place in each country? Compare that share with the country’s share of DALYs for the same disease. Hover over a location for its counts, shares, and classification coverage.
+Of all trial participations for one disease category, what share took place in each country? Compare that share with the country’s share of DALYs for the same disease category. Hover over a location for its counts, shares, and classification coverage.
 
 ```{r map-labels}
 source("source/disease_map.R")
-map_rows <- alignment |>
+map_rows = alignment |>
   mutate(label = paste0(location, "<br>", analysis_cause,
                         "<br>Burden share: ", scales::percent(burden_share, 0.01),
                         "<br>Trial share: ", scales::percent(research_share, 0.01),
@@ -59,25 +65,29 @@ map_rows <- alignment |>
                           "Unavailable", scales::percent(coverage_approved, 0.1))))
 ```
 
-Green denotes locations whose trial share exceeds their burden share. Rust denotes locations whose burden share is larger than their trial share. Select a disease from the menu to update the map.
+Green denotes locations whose trial share exceeds their burden share. Rust denotes locations whose burden share is larger than their trial share. Select a disease category from the menu to update the map.
 
 ```{r gap-maps}
-gap_limit <- max(abs(pull(map_rows, gap_pp)), na.rm = TRUE)
+gap_limit = max(abs(pull(map_rows, gap_pp)), na.rm = TRUE)
 map_rows |>
   mutate(value = gap_pp) |>
   disease_map(c(-gap_limit, gap_limit), c("#a54220", "#f7f0d5", "#075e59"), "Gap (pp)")
 ```
 
+#### Case study: neglected tropical diseases and malaria
+
+Nigeria accounted for `r pct(nigeria[["burden_share"]])` of DALYs in this category and `r pct(nigeria[["research_share"]])` of recorded trial participations (`r nigeria[["n_trials"]]` participations). Its trial share minus its burden share was **`r round(nigeria[["gap_pp"]], 2)` percentage points**. Kenya contributed to `r kenya[["n_trials"]]` trials, or `r pct(kenya[["research_share"]])` of the total trial participations, while accounting for `r pct(kenya[["burden_share"]])` of DALYs. This results in a research-burden gap of **`r round(kenya[["gap_pp"]], 2)` percentage points**. While both belonging to the same lower-middle income group, their share of clinical trial participations relative to burden looks different in each county with respect to neglected tropical diseases and malaria.
+
 ---
 
 ## Compare income groups {#income-chart}
 
-For the selected disease, how much of the burden falls in each income group, and how much trial activity takes place there? Each measure sums to 100% across locations with a known FY2024 World Bank group. Choose a disease in the chart menu.
+For a selected disease category, how much of the burden falls in each income group, and how much trial activity takes place there? Each measure sums to 100% across locations with a known FY2024 World Bank group. Choose a disease category in the chart menu.
 
 ```{r income-bars}
-income_key <- read_csv("explorer/income_fy24.csv", show_col_types = FALSE)
-groups <- c("Low income", "Lower middle income", "Upper middle income", "High income")
-income <- alignment |>
+income_key = read_csv("explorer/income_fy24.csv", show_col_types = FALSE)
+groups = c("Low income", "Lower middle income", "Upper middle income", "High income")
+income = alignment |>
   inner_join(income_key, by = "iso3", relationship = "many-to-one") |>
   filter(income_group %in% groups) |>
   group_by(analysis_cause, income_group) |>
@@ -87,9 +97,9 @@ income <- alignment |>
   arrange(analysis_cause, match(income_group, groups))
 
 # Both bars use the same four groups, so the menu only replaces their values.
-by_disease <- split(income, income[["analysis_cause"]])
-buttons <- lapply(names(by_disease), function(cause) {
-  rows <- by_disease[[cause]]
+by_disease = split(income, income[["analysis_cause"]])
+buttons = lapply(names(by_disease), function(cause) {
+  rows = by_disease[[cause]]
   list(label = cause, method = "restyle",
        args = list("x", list(rows[["burden"]], rows[["research"]])))
 })
@@ -104,22 +114,33 @@ plot_ly(by_disease[[1]], y = ~income_group, orientation = "h", type = "bar",
          updatemenus = list(list(buttons = buttons, x = 0, xanchor = "left", y = 1.18)))
 ```
 
+```{r income-interpretation, include=FALSE}
+# Count categories after summing countries within each income group.
+high_income = filter(income, income_group == "High income")
+cvd_high = filter(high_income, analysis_cause == "Cardiovascular diseases")
+```
+
+#### Case study: high income countries
+
+High-income countries' trial share exceeded their burden share in **`r sum(high_income[["research"]] > high_income[["burden"]])` of `r nrow(high_income)` categories**. Within the cardiovascular diseases category, high-income locations accounted for `r scales::percent(cvd_high[["research"]], accuracy = 0.1)` of trials participations and accounted for `r scales::percent(cvd_high[["burden"]], accuracy = 0.1)` of cardiovascular DALYs. 
+
 ---
 
 ## Searchable Country–Disease Table
 
+Filter to one disease category and sort **Gap (pp)** from smallest to largest to find the locations whose burden share most exceeds their trial share. Have a look at **Category trial participations** and **Classification coverage**. A zero in the former column means we found no participation assigned to that disease category under the approved MeSH-GBD crosswalk. Low coverage means many eligible trials in that location lacked an approved category, making that zero harder to interpret.
+
 ```{r country-table}
-country_table <- alignment |>
+country_table = alignment |>
   arrange(analysis_cause, location) |>
   transmute(
-    Country                  = location,
-    ISO3                     = iso3,
-    `Disease category`       = analysis_cause,
+    Country                   = location,
+    `Disease category`        = analysis_cause,
     `Category trial participations` = n_trials,
-    `All eligible trials`    = n_eligible,
-    `Burden share`           = burden_share,
-    `Research share`         = research_share,
-    `Gap (pp)`               = if_else(round(gap_pp, 2) == 0, 0, round(gap_pp, 2)),
+    `All eligible trials`     = n_eligible,
+    `Burden share`            = burden_share,
+    `Research share`          = research_share,
+    `Gap (pp)`                = if_else(round(gap_pp, 2) == 0, 0, round(gap_pp, 2)),
     `Classification coverage` = coverage_approved
   )
 
@@ -137,7 +158,7 @@ DT::datatable(
 
 ---
 
-## Reading the Map
+## Methods and interpretation
 
 ::::: {.methods-grid}
 
@@ -150,13 +171,13 @@ Each eligible interventional trial counts once per participating country and dis
 ::: {}
 #### What does a negative gap mean?
 
-The gap subtracts a country's share of global DALYs from its share of global trial participations for the same disease. A negative gap means the country carries more of the global burden than it contributes to global research. The gap describes geographic alignment and cannot establish how much research any country needs.
+The gap subtracts a country's share of global DALYs from its share of global trial participations for the same disease category. A negative gap means the country carries more of the global burden than it contributes to global research. The DALY share reflects population size as well as health loss per person. A large negative gap identifies a difference in the geographic distribution of trials and burden. It cannot establish an appropriate number of trials for that country.
 :::
 
 ::: {}
 #### Which trials could we classify?
 
-Only trials with at least one direct MeSH condition term can be assigned to a GBD disease category. Trials without a MeSH term are counted in the eligible denominator but not classified. The crosswalk linking MeSH terms to GBD categories is in the [project repository](https://github.com/ecf2166/p8105_clinical_trials).
+Only trials with at least one direct MeSH condition term can be assigned to a GBD disease category. Trials without a MeSH term are counted in the eligible denominator but not classified. The [review decisions](https://github.com/ecf2166/p8105_clinical_trials/blob/main/data/crosswalk/mesh_gbd_review.csv) document the assignments. The [analysis code](https://github.com/ecf2166/p8105_clinical_trials/blob/main/source/country_alignment.R) shows how we count participations, retain locations with zero observed trials, and calculate each share.
 :::
 
 :::::
