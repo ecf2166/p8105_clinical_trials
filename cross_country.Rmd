@@ -1,7 +1,6 @@
 ---
 title: "Compare Countries for One Disease"
 subtitle: "How do countries’ shares of trial participation compare with their shares of burden for the same disease?"
-author: "Sanyu Takirambudde"
 output:
   html_document:
     theme: flatly
@@ -37,8 +36,6 @@ focus_causes <- c(
   "Neglected tropical diseases and malaria"
 )
 ```
-
-Emma's analysis ([within-country mismatch](mismatch.html)) compares diseases **within each country**: do countries run trials in the diseases that make up most of their burden?
 
 This analysis compares countries **within each disease category**: do countries carrying more of that disease's burden also account for more trial activity?
 
