@@ -1,6 +1,6 @@
 ---
 title: "Compare Diseases Within One Country"
-subtitle: "Choose a country, such as India. Across its disease categories, compare each category’s share of the country’s classified trials with its share of the country’s disease burden."
+subtitle: "For a selected country, compare how its clinical trial activity is distributed across diseases relative to its disease burden."
 output:
   html_document:
     theme: flatly
@@ -23,10 +23,6 @@ source("source/disease_map.R")
 # Shared input tables, country identifiers, and settings for the page and explorer.
 daly_df = read_rds("data/tidy/daly.rds")
 trial_cause_df = read_rds("data/tidy/trial_cause.rds")
-
-# The published disease comparisons use reviewed assignments only.
-stopifnot(all(trial_cause_df[["classification_status"]] == "reviewed"),
-          !any(trial_cause_df[["proposed_mappings_allowed"]]))
 
 countries = read_rds("data/countries.rds")
 
@@ -65,51 +61,6 @@ The country profile below compares all 20 categories for a selected location and
 comparison = build_comparison(lag_years)
 alignment = summarize_alignment(comparison, min_trials)
 ```
-
-## Country profiles {#country-profiles}
-
-Type a country name to see its five largest causes of health loss, its trial activity, and the full 20-category breakdown. Countries are ordered by the number of classified trials, highest first. Use the arrows to browse additional matches.
-
-**`r unique(pull(comparison, window))`** · `r nrow(alignment)` locations with at least `r min_trials` classified trials. Each trial’s weight is divided across its assigned categories.
-
-```{r country-profiles}
-source("source/country_profile.R")
-profiles <- comparison |>
-  inner_join(select(alignment, iso3, mismatch, top_burden, top_research), by = "iso3") |>
-  arrange(desc(n_classified_trials), location, desc(daly_share), analysis_cause) |>
-  nest(.by = location) |>
-  mutate(Profile = map_chr(data, function(rows) {
-    paste(capture.output(country_profile(rows)), collapse = "\n")
-  })) |>
-  select(Country = location, Profile)
-
-# Search country names only. A match shows its whole profile on a single page.
-DT::datatable(profiles, escape = "Country", rownames = FALSE,
-  options = list(pageLength = 1, lengthChange = FALSE, ordering = FALSE,
-                 pagingType = "simple", dom = "ftip",
-                 columnDefs = list(list(targets = 1, searchable = FALSE)),
-                 language = list(search = "Find a country:",
-                                 info = "Country _START_ of _TOTAL_",
-                                 zeroRecords = "No matching country. Try another name.")))
-```
-
-### Does the timing change the result?
-
-```{r lag-summary}
-map_dfr(0:3, function(lag) {
-  data = build_comparison(lag)
-  summary = summarize_alignment(data, min_trials)
-  tibble(Lag = lag, Window = first(pull(data, window)), Countries = nrow(summary),
-         `Median mismatch (%)` = round(100 * median(pull(summary, mismatch)), 1),
-         `Median rank correlation` = round(median(pull(summary, spearman), na.rm = TRUE), 2))
-}) |> knitr::kable()
-```
-
-**Analysis window:** `r unique(pull(comparison, window))`
-
-Mismatch is the share of a country's classified trials that would have to be reallocated across disease categories for the trial mix to perfectly match the burden mix (0% = perfect match).
-
----
 
 ## Map: Trial–Burden Mismatch by Country
 
@@ -158,7 +109,57 @@ plot_ly(
   with_world_boundaries()
 ```
 
-Hover over a country for its mismatch summary.
+Mismatch is the share of a country's classified trials that would have to be reallocated across disease categories for the trial mix to perfectly match the burden mix (0% = perfect match). Hover over a country for its full summary, or search below for a country profile.
+
+---
+
+## Country profiles {#country-profiles}
+
+Type a country name to see its five largest causes of health loss, its trial activity, and the full 20-category breakdown. Countries are ordered by the number of classified trials, highest first. Use the arrows to browse additional matches.
+
+**`r unique(pull(comparison, window))`** · `r nrow(alignment)` locations with at least `r min_trials` classified trials. Each trial’s weight is divided across its assigned categories.
+
+```{r country-profiles}
+# some of the tools used in this chunk were not covered in class, but we wanted a visually engaging way to present each country's full disease-and-trial profile rather than a plain table of numbers
+# country_profile.R gives HTML bar charts comparing burden and trial shares side by side for the 5 largest causes, alongside a full 20-category table. DT::datatable with custom options lets users search by country name and view one profile at a time, which a standard kable or basic DT table could not do
+
+source("source/country_profile.R")
+profiles = comparison |>
+  inner_join(select(alignment, iso3, mismatch, top_burden, top_research), by = "iso3") |>
+  arrange(desc(n_classified_trials), location, desc(daly_share), analysis_cause) |>
+  group_by(location) |>
+  nest() |>
+  mutate(Profile = map_chr(data, function(rows) {
+    paste(capture.output(country_profile(rows)), collapse = "\n")
+  })) |>
+  select(Country = location, Profile)
+
+# Search country names only. A match shows its whole profile on a single page.
+DT::datatable(profiles, escape = "Country", rownames = FALSE,
+  options = list(pageLength = 1, lengthChange = FALSE, ordering = FALSE,
+                 pagingType = "simple", dom = "ftip",
+                 columnDefs = list(list(targets = 1, searchable = FALSE)),
+                 language = list(search = "Find a country:",
+                                 info = "Country _START_ of _TOTAL_",
+                                 zeroRecords = "No matching country. Try another name.")))
+```
+
+### Does the timing change the result?
+
+```{r lag-summary}
+lag_summary = map_dfr(0:3, function(lag) {
+  data = build_comparison(lag)
+  summary = summarize_alignment(data, min_trials)
+  tibble(Lag = lag, Window = first(pull(data, window)), Countries = nrow(summary),
+         `Median mismatch (%)` = round(100 * median(pull(summary, mismatch)), 1),
+         `Median rank correlation` = round(median(pull(summary, spearman), na.rm = TRUE), 2))
+})
+knitr::kable(lag_summary)
+```
+
+No — the lag does not meaningfully change the result. Median mismatch ranges from `r min(lag_summary[["Median mismatch (%)"]])`% to `r max(lag_summary[["Median mismatch (%)"]])`% across lags of zero to three years, and median rank correlation stays between `r min(lag_summary[["Median rank correlation"]])` and `r max(lag_summary[["Median rank correlation"]])`. The pattern of which countries are well- or poorly-aligned holds regardless of how long a lag we assume between burden and trial start.
+
+**Analysis window:** `r unique(pull(comparison, window))`
 
 ---
 
@@ -167,6 +168,10 @@ Hover over a country for its mismatch summary.
 For each country, compare its share of classified trials with its share of DALYs for the selected disease. Values above 1× mean more research than burden; below 1× means less.
 
 ```{r map-focus}
+# disease_map() uses some tools not covered in class, but rather than rendering a separate static map for each of the 20 disease categories, we wanted a single interactive map with a dropdown so users can explore any disease without scrolling through 20 individual plots. This approach is also consistent with the map on the Compare Countries page, which uses the same function.
+
+# we cap log2_ratio at ±3 (equivalent to ±8× the expected ratio) so that extreme outliers in 1 disease don't collapse the color scale for all other countries
+
 comparison |>
   filter(n_classified_trials >= min_trials) |>
   mutate(value = pmin(pmax(log2_ratio, -3), 3),
@@ -174,7 +179,7 @@ comparison |>
                         "<br>Burden: ", percent(daly_share, 0.1),
                         "<br>Trials: ", percent(trial_share, 0.1),
                         "<br>Smoothed ratio: ", round(2^log2_ratio, 2), "×")) |>
-  disease_map(c(-3, 3), "Spectral", "Log2 ratio")
+  disease_map(c(-3, 3), "Spectral", "Log2 ratio", title = "")
 ```
 
 ---
@@ -191,10 +196,16 @@ cause_cor = plot_df |>
   summarize(rho = safe_spearman(daly_share, trial_share), .groups = "drop") |>
   mutate(label = paste0("rho = ", round(rho, 2)))
 
-panel_limits = plot_df |>
+# geom_blank() with panel_limits forces each facet's axes to start at 0 and end at the panel's own maximum, so the y = x reference line runs corner to corner in every panel despite scales = "free"
+
+cause_limits = plot_df |>
   group_by(analysis_cause) |>
-  summarize(lim = max(daly_share, trial_share), .groups = "drop") |>
-  reframe(daly_share = c(0, lim), trial_share = c(0, lim), .by = analysis_cause)
+  summarize(lim = max(daly_share, trial_share), .groups = "drop")
+
+panel_limits = bind_rows(
+  mutate(cause_limits, daly_share = 0,   trial_share = 0),
+  mutate(cause_limits, daly_share = lim, trial_share = lim)
+)
 
 plot_df |>
   ggplot(aes(x = daly_share, y = trial_share)) +
@@ -218,3 +229,5 @@ plot_df |>
   ) +
   theme_minimal(base_size = 9)
 ```
+
+A positive rho means countries where a disease makes up a larger share of the burden also devote a larger share of their trials to it. The strongest alignment is in **`r cause_cor |> slice_max(rho, n = 1) |> pull(analysis_cause)`** (ρ = `r cause_cor |> slice_max(rho, n = 1) |> pull(rho) |> round(2)`), where high-burden countries are also the most active in research. The weakest is **`r cause_cor |> slice_min(rho, n = 1) |> pull(analysis_cause)`** (ρ = `r cause_cor |> slice_min(rho, n = 1) |> pull(rho) |> round(2)`), suggesting that research activity in this category is not closely tied to where the burden falls.

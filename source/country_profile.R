@@ -1,11 +1,12 @@
 # Rows contain one country's categories in descending order of DALY share.
 country_profile <- function(rows) {
   pct <- function(x) scales::percent(x, accuracy = 0.1)
+  fmt <- function(x) scales::comma(x)
   escape <- htmltools::htmlEscape
   cat("<div class='result-story'><li>Largest share of burden: <strong>",
       escape(rows[["top_burden"]][1]), "</strong></li><li>Largest share of trial activity: <strong>",
       escape(rows[["top_research"]][1]), "</strong></li><li>Overall mismatch: ",
-      pct(rows[["mismatch"]][1]), " across ", rows[["n_classified_trials"]][1],
+      pct(rows[["mismatch"]][1]), " across ", fmt(rows[["n_classified_trials"]][1]),
       " classified trials.</li></div>", sep = "")
   cat("<div class='country-priorities-grid'><div><h4>Five largest causes of local burden</h4>")
   for (i in seq_len(min(5, nrow(rows)))) {

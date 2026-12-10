@@ -8,7 +8,7 @@ with_world_boundaries <- function(chart) {
 }
 
 # Keep one map and one legend. Selecting a disease replaces its country data.
-disease_map <- function(rows, limits, colors, legend_title) {
+disease_map <- function(rows, limits, colors, legend_title, title = NULL) {
   groups <- split(rows, rows[["analysis_cause"]])
   chart <- plotly::plot_ly(
     data = groups[[1]], type = "choropleth", locations = ~iso3,
@@ -19,14 +19,27 @@ disease_map <- function(rows, limits, colors, legend_title) {
 
   buttons <- lapply(names(groups), function(cause) {
     selected <- groups[[cause]]
-    # Plotly expects one vector of locations, values, and labels per trace.
-    updates <- list(locations = list(selected[["iso3"]]),
-                    z = list(selected[["value"]]), text = list(selected[["label"]]))
-    list(label = cause, method = "restyle", args = list(updates))
+    trace_updates <- list(locations = list(selected[["iso3"]]),
+                          z = list(selected[["value"]]), text = list(selected[["label"]]))
+    if (!is.null(title)) {
+      list(label = cause, method = "update",
+           args = list(trace_updates, list("title.text" = paste0(cause, title))))
+    } else {
+      list(label = cause, method = "restyle", args = list(trace_updates))
+    }
   })
 
-  plotly::layout(chart, margin = list(t = 75),
-    geo = list(showframe = FALSE, projection = list(type = "natural earth")),
+  first_cause <- names(groups)[1]
+  plotly::layout(chart,
+    title = if (!is.null(title)) list(text = paste0(first_cause, title), font = list(size = 15)) else NULL,
+    margin = list(t = if (!is.null(title)) 80 else 75),
+    geo = list(
+      showframe = FALSE, showcoastlines = FALSE,
+      showland = TRUE, landcolor = "#e5e5e5",
+      showcountries = TRUE, countrycolor = "white",
+      projection = list(type = "natural earth"),
+      lataxis = list(range = c(-58, 85))
+    ),
     updatemenus = list(list(buttons = buttons, x = 0, xanchor = "left", y = 1.15))) |>
     with_world_boundaries()
 }
