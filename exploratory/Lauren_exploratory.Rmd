@@ -6,6 +6,12 @@ output: html_document
 runtime: shiny
 ---
 
+
+```{r project-root, include=FALSE}
+# Read project inputs relative to the repository when knitting this notebook.
+knitr::opts_knit$set(root.dir = normalizePath(file.path(dirname(knitr::current_input(dir = TRUE)), "..")))
+```
+
 ```{r}
 library(tidyverse)
 library(lubridate)

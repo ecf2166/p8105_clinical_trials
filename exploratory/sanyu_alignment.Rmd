@@ -16,6 +16,12 @@ editor_options:
   chunk_output_type: inline
 ---
 
+
+```{r project-root, include=FALSE}
+# Read project inputs relative to the repository when knitting this notebook.
+knitr::opts_knit$set(root.dir = normalizePath(file.path(dirname(knitr::current_input(dir = TRUE)), "..")))
+```
+
 **For a given disease category, does clinical trial activity reflect the global distribution of that disease's burden?**
 
 Emma’s analysis (`emma_exploratory.Rmd`) compares diseases **within each country**: do countries run trials in the diseases that make up most of their burden?

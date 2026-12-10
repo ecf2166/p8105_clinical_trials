@@ -9,12 +9,13 @@ output:
       before_body: _site_header.html
     toc: true
     toc_float: true
+# These folders hold build inputs and working notebooks.
 exclude:
-  - cleaning.Rmd
-  - mesh_gbd_crosswalk.Rmd
-  - raw_data_import.Rmd
-  - tidy_daly_trials.Rmd
-  - Lauren_exploratory.Rmd
-  - emma_exploratory.Rmd
-  - sanyu_alignment.Rmd
-  - proposal.Rmd
+  - data
+  - source
+  - explorer
+  - exploratory
+  - preparation
+  - references
+  - raw_data
+  - 20261111_export_ctgov

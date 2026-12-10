@@ -2,11 +2,11 @@
 country_profile <- function(rows) {
   pct <- function(x) scales::percent(x, accuracy = 0.1)
   escape <- htmltools::htmlEscape
-  cat("<div class='result-story'><ol><li>Largest share of burden: <strong>",
+  cat("<div class='result-story'><li>Largest share of burden: <strong>",
       escape(rows[["top_burden"]][1]), "</strong></li><li>Largest share of trial activity: <strong>",
       escape(rows[["top_research"]][1]), "</strong></li><li>Overall mismatch: ",
       pct(rows[["mismatch"]][1]), " across ", rows[["n_classified_trials"]][1],
-      " classified trials.</li></ol></div>", sep = "")
+      " classified trials.</li></div>", sep = "")
   cat("<div class='country-priorities-grid'><div><h4>Five largest causes of local burden</h4>")
   for (i in seq_len(min(5, nrow(rows)))) {
     cat("<div class='mix-line'><strong>", escape(rows[["analysis_cause"]][i]), "</strong>", sep = "")
@@ -24,3 +24,4 @@ country_profile <- function(rows) {
   cat("</div><div class='scroll'><h4>All disease categories</h4>",
       as.character(knitr::kable(table, format = "html")), "</div></div>\n\n")
 }
+

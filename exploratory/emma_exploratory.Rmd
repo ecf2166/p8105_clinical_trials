@@ -3,6 +3,12 @@ title: "Exploratory Analyses - Emma"
 output: html_document
 ---
 
+
+```{r project-root, include=FALSE}
+# Read project inputs relative to the repository when knitting this notebook.
+knitr::opts_knit$set(root.dir = normalizePath(file.path(dirname(knitr::current_input(dir = TRUE)), "..")))
+```
+
 Do countries run trials in the diseases that make up most of their burden?
 For each country, we compare its **trial mix** (share of classified trials in each
 GBD analysis category) with its **burden mix** (share of DALYs in each category).

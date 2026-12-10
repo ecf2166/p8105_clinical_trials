@@ -9,6 +9,12 @@ params:
   trial_end_year: 2023
 ---
 
+
+```{r project-root, include=FALSE}
+# Read project inputs relative to the repository when knitting this notebook.
+knitr::opts_knit$set(root.dir = normalizePath(file.path(dirname(knitr::current_input(dir = TRUE)), "..")))
+```
+
 This document produces four RDS tables for the project. Rerunning replaces these four outputs but doesn't edit the raw data, proposed mappings, or main review CSV.
 
 Disease assignments in the saved analysis tables use approved mappings only.

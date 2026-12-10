@@ -5,6 +5,12 @@ date: "2026-11-21"
 output: github_document
 ---
 
+
+```{r project-root, include=FALSE}
+# Read project inputs relative to the repository when knitting this notebook.
+knitr::opts_knit$set(root.dir = normalizePath(file.path(dirname(knitr::current_input(dir = TRUE)), "..")))
+```
+
 This draft uses the IHME GBD 2023 Cause Hierarchy and the assigned `mesh-list` condition terms in our AACT extract. The proposed MeSH-to-GBD mappings are **tentative** and still require review.
 
 The final analysis includes interventional studies starting in 2010–2023.

@@ -4,6 +4,12 @@ output: html_document
 date: "2026-11-17"
 ---
 
+
+```{r project-root, include=FALSE}
+# Read project inputs relative to the repository when knitting this notebook.
+knitr::opts_knit$set(root.dir = normalizePath(file.path(dirname(knitr::current_input(dir = TRUE)), "..")))
+```
+
 # Loading AACT data
 
 ```{r}
