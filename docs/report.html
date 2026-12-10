@@ -402,7 +402,7 @@ trial–category pair count once per trial.</p>
 starting earlier were excluded to allow five years for international
 trial registration practices to stabilize following the 2005 ICMJE
 prospective registration mandate and the subsequent rollout of global
-registry standards (e.g., WHO ICTRP and FDAAA 801) Trials with a start
+registry standards (e.g., WHO ICTRP and FDAAA 801). Trials with a start
 date later than 2023 were excluded to align with the most recent IHME
 GBD Study release.</p>
 <p>We excluded observational studies from all analyses. While
@@ -464,7 +464,7 @@ classified trial participations. A positive gap means trial share
 exceeds burden share, while a negative gap means burden share exceeds
 trial share. Mapping coverage gives the percentage of those eligible
 trials with at least one approved mapping.</p>
-<p><strong>Income-group Analysis:</strong> We created a income-group
+<p><strong>Income-group Analysis:</strong> We created an income-group
 table in which readers can select a disease category and learn about
 what proportion of the global burden attributable to that disease
 category is associated with each income group and what proportion of the
@@ -486,32 +486,6 @@ Filtering the displayed rows preserves the global denominators.</p>
 <h3><strong>Compare Diseases</strong></h3>
 <p>This section addresses our third question: Do countries run trials in
 the diseases that make up most of their own burden?</p>
-<p><strong>Country Profiles:</strong> Readers can view a country’s
-trial-burden mismatch profile by searching the name of that country in
-the “Find a country” box. The tope of the country profile lists the
-disease category responsible for the largest share of burden in that
-country, the disease category responsible for the largest share of
-research in that country, and the overall mismatch between the two.
-Below this, we created an interactive table and bar chart that compares
-the share of a country’s trials that are devoted to each disease
-category with the share of that country’s healthy years lost (DALYs) to
-that disease category. The bar chart shows the disease categories that
-constitute the top five largest causes of local burden in that country,
-with the number one top cause on the top and the top five cause on the
-bottom. The table shows the local DALY share, the local trial share, and
-the difference between the two for all 20 disease categories for the
-selected country. Both the bar chart and the table compare DALYs from
-2009–2022 to trials starting in 2010–2023. We lagged the trial data by 1
-year to preserve the temporality in the relationship between DALYs and
-trials. The table is restricted to countries with at least 30 classified
-trials, which amounts to 112 countries.</p>
-<p>Finally, we examined if different lags between the DALY data and the
-trial data altered the results. We created a table that compares the
-number of eligible countries, the median trial-burden mismatch, and the
-median correlation for a lag of 0, 1, 2, and 3 years. The trial-burden
-mismatch is half the sum of absolute differences between trial and
-burden shares across all categories. Spearman’s correlation summarizes
-agreement in the rankings</p>
 <p><strong>Map: Trial–Burden Mismatch by Country:</strong> We created a
 map that shows the percent mismatch between trial mix and burden mix.
 Hovering over a country shows the country name, the number of classified
@@ -520,6 +494,31 @@ disease category with the greatest local burden, and the disease
 category that is most studied in that country. This map uses DALYs from
 2009–2022 and trials starting in 2010–2023 and is restricted to
 countries with at least 30 classified trials.</p>
+<p><strong>Country Profiles:</strong> Readers can view a country’s
+trial-burden mismatch profile by searching the name of that country in
+the “Find a country” box. The top of the country profile lists the
+disease category responsible for the largest share of burden in that
+country, the disease category responsible for the largest share of
+research in that country, and the overall mismatch between the two.
+Below this, we created an interactive table and bar chart that compares
+the share of a country’s trials that are devoted to each disease
+category with the share of that country’s healthy years lost (DALYs) to
+that disease category. The bar chart shows the disease categories that
+constitute the top five largest causes of local burden in that country,
+with the first cause at the top and the fifth at the bottom. The table
+shows the local DALY share, the local trial share, and the difference
+between the two for all 20 disease categories for the selected country.
+Both the bar chart and the table compare DALYs from 2009–2022 to trials
+starting in 2010–2023. We lagged the trial data by 1 year to preserve
+the temporality in the relationship between DALYs and trials. The table
+is restricted to countries with at least 30 classified trials.</p>
+<p>Finally, we examined if different lags between the DALY data and the
+trial data altered the results. We created a table that compares the
+number of eligible countries, the median trial-burden mismatch, and the
+median correlation for a lag of 0, 1, 2, and 3 years. The trial-burden
+mismatch is half the sum of absolute differences between trial and
+burden shares across all categories. Spearman’s correlation summarizes
+agreement in the rankings.</p>
 <p><strong>Map: Research Relative to Burden by Disease:</strong> We
 created an interactive map in which readers can select a disease
 category and, for each country, compare its share of classified trials
@@ -529,16 +528,15 @@ than to the burden. Values below 1× means the country contributes less
 to the research in that disease category than to the burden. This map
 uses DALYs from 2009–2022 and trials starting in 2010–2023.</p>
 <p><strong>Scatter: Trial Share vs DALY Share, by Category:</strong> We
-created 20 scatters plots (one for each disease category) that
-illustrate the distribution of trial-burden mismatch for countries with
-at least 30 classified trials. A diagonal dashed line through the plots
-marks where trial share equals DALY share. Countries that fall on the
-left side of the dashed line contribute more to the research in the
-disease category than to the burden, while countries that fall on the
-right side of the dashed line contribute more to the burden in the
-disease category than to the research. The Spearman row is also shown
-for each scatter plot. This map uses DALYs from 2009–2022 and trials
-starting in 2010–2023.</p>
+created 20 scatterplots (one for each disease category) that illustrate
+the distribution of trial-burden mismatch for countries with at least 30
+classified trials. A diagonal dashed line through the plots marks where
+trial share equals DALY share. Countries that fall above the dashed line
+contribute more to the research in the disease category than to the
+burden, while countries that fall below the dashed line contribute more
+to the burden in the disease category than to the research. The
+Spearman’s Rho is also shown for each scatter plot. These scatter plots
+use DALYs from 2009–2022 and trials starting in 2010–2023.</p>
 <hr />
 </div>
 </div>
@@ -609,48 +607,6 @@ research in cardiovascular diseases, enteric infections, injuries,
 maternal and neonatal disorders, nutritional deficiencies, sense organ
 diseases, and substance use disorders than to the burden of those
 disease categories.</p>
-<table>
-<colgroup>
-<col width="25%" />
-<col width="25%" />
-<col width="25%" />
-<col width="25%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="right">Years between burden and trial starts</th>
-<th align="right">Countries included</th>
-<th align="right">Median mismatch</th>
-<th align="right">Median rank correlation</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="right">0</td>
-<td align="right">112</td>
-<td align="right">37.1%</td>
-<td align="right">0.72</td>
-</tr>
-<tr class="even">
-<td align="right">1 (primary)</td>
-<td align="right">112</td>
-<td align="right">37.5%</td>
-<td align="right">0.71</td>
-</tr>
-<tr class="odd">
-<td align="right">2</td>
-<td align="right">112</td>
-<td align="right">38.1%</td>
-<td align="right">0.71</td>
-</tr>
-<tr class="even">
-<td align="right">3</td>
-<td align="right">109</td>
-<td align="right">37.5%</td>
-<td align="right">0.70</td>
-</tr>
-</tbody>
-</table>
 <p>We used a one-year lag to allow burden to precede study initiation.
 The median mismatch was similar across all four choices.</p>
 <hr />
@@ -704,10 +660,14 @@ disease burdens.</p>
 <h2>Reproducing the analysis</h2>
 <ol style="list-style-type: decimal">
 <li>Start from the saved AACT extracts and annual IHME files in
-<code>data/</code>. The import notebook
-(<code>_raw_data_import.Rmd</code>) documents the AACT fields, date
-conversions, and filters for rebuilding the extracts from the original
-text files.</li>
+<code>data/</code>. The raw AACT and IHME source files exceeded GitHub’s
+file size limits and were not committed to the repository; they can be
+downloaded directly from <a
+href="https://aact.ctti-clinicaltrials.org/snapshots">AACT</a> and <a
+href="https://www.healthdata.org/research-analysis/gbd">IHME</a> and
+processed using the import notebook (<code>_raw_data_import.Rmd</code>),
+which documents the AACT fields, date conversions, and filters for
+rebuilding the RDS extracts from the original files.</li>
 <li>Knit <code>tidy_daly_trials.Rmd</code> from the repository root. It
 uses the cause hierarchy and saved review decisions in
 <code>data/crosswalk/</code> to produce four tables in
