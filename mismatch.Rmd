@@ -1,6 +1,6 @@
 ---
 title: "Compare Diseases Within One Country"
-subtitle: "For a selected country, compare how its clinical trial activity is distributed across diseases relative to its disease burden."
+subtitle: "Within each country, how is clinical trial activity distributed across disease categories relative to its disease burden?"
 output:
   html_document:
     theme: flatly
@@ -53,9 +53,7 @@ source("source/safe_spearman.R", local = TRUE)
 source("source/summarize_alignment.R", local = TRUE)
 ```
 
-For each country, we compare its **trial mix** (share of classified trials in each GBD analysis category) with its **burden mix** (share of DALYs in each category). DALYs come from year *t* and trials from year *t + 1*.
-
-The country profile below compares all 20 categories for a selected location and shows how the results change with a zero- to three-year lag. The saved classifications used here include only approved mappings.
+For each country, we compare its **trial mix** (share of classified trials in each GBD analysis category) with its **burden mix** (share of DALYs in each category). DALYs come from year *t* and trials from year *t + 1*. Each trial’s weight is divided across its assigned categories.
 
 ```{r build}
 comparison = build_comparison(lag_years)
@@ -63,6 +61,8 @@ alignment = summarize_alignment(comparison, min_trials)
 ```
 
 ## Map: Trial–Burden Mismatch by Country
+
+Hover over a country in the map below for a summary of its mismatch between trial mix and burden mix, as well as its Spearman rho.
 
 ```{r map-mismatch}
 geo_style = list(
@@ -109,15 +109,15 @@ plot_ly(
   with_world_boundaries()
 ```
 
-Mismatch is the share of a country's classified trials that would have to be reallocated across disease categories for the trial mix to perfectly match the burden mix (0% = perfect match). Hover over a country for its full summary, or search below for a country profile.
+Mismatch is the share of a country's classified trials that would have to be reallocated across disease categories for the trial mix to perfectly match the burden mix (0% = perfect match).
 
 ---
 
 ## Country profiles {#country-profiles}
 
-Type a country name to see its five largest causes of health loss, its trial activity, and the full 20-category breakdown. Countries are ordered by the number of classified trials, highest first. Use the arrows to browse additional matches.
+This country profile compares all 20 categories for a selected location. Type a country name to see its five largest causes of local disease burden, its trial activity, and the full 20-category breakdown. Countries are sorted in descending order by classified trial count. The table below illustrates how these results change with a zero- to three-year lag between the disease burden (DALY) estimate and trial activity.
 
-**`r unique(pull(comparison, window))`** · `r nrow(alignment)` locations with at least `r min_trials` classified trials. Each trial’s weight is divided across its assigned categories.
+**`r unique(pull(comparison, window))` · `r nrow(alignment)` locations with at least `r min_trials` classified trials.**
 
 ```{r country-profiles}
 # some of the tools used in this chunk were not covered in class, but we wanted a visually engaging way to present each country's full disease-and-trial profile rather than a plain table of numbers
@@ -158,8 +158,6 @@ knitr::kable(lag_summary)
 ```
 
 No — the lag does not meaningfully change the result. Median mismatch ranges from `r min(lag_summary[["Median mismatch (%)"]])`% to `r max(lag_summary[["Median mismatch (%)"]])`% across lags of zero to three years, and median rank correlation stays between `r min(lag_summary[["Median rank correlation"]])` and `r max(lag_summary[["Median rank correlation"]])`. The pattern of which countries are well- or poorly-aligned holds regardless of how long a lag we assume between burden and trial start.
-
-**Analysis window:** `r unique(pull(comparison, window))`
 
 ---
 

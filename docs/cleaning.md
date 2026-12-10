@@ -864,7 +864,7 @@ ihme_2023 = read_csv("data/IHME-GBD_2023_DATA-30ca978e-1.csv")
 ```
 
     ## Rows: 8815 Columns: 11
-    ## ── Column specification ─────────────────────────────────────────────────────────────────────────────
+    ## ── Column specification ──────────────────────────────────────────────────────────────────────────────────────────────────────────
     ## Delimiter: ","
     ## chr (7): population_group, measure, location, sex, age, cause, metric
     ## dbl (4): year, val, upper, lower
