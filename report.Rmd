@@ -59,7 +59,7 @@ We assigned each location its [World Bank FY2024 income classification](https://
 
 ### Import, cleaning, and merging
 
-We imported pipe-delimited text files from an AACT snapshot that was downloaded on ***(insert snapshot date)***. The datasets most relevant to our research questions contained within the AACT extract were `studies` for study type and start date, `countries` for participating locations of each study, and `browse_conditions` for indexed conditions that each study focused on. The ClinicalTrials.gov identifier (`nct_id`) links them. We retained interventional studies in the analysis window based on study type and start dates, and removed country records marked as withdrawn from a study’s location list. We deduplicated study–country and study–category pairs before counting. Otherwise, multiple condition terms or sites could inflate a country's observed activity.
+We imported pipe-delimited text files from an AACT snapshot that was downloaded on November 11, 2026. The datasets most relevant to our research questions contained within the AACT extract were `studies` for study type and start date, `countries` for participating locations of each study, and `browse_conditions` for indexed conditions that each study focused on. The ClinicalTrials.gov identifier (`nct_id`) links them. We retained interventional studies in the analysis window based on study type and start dates, and removed country records marked as withdrawn from a study’s location list. We deduplicated study–country and study–category pairs before counting. Otherwise, multiple condition terms or sites could inflate a country's observed activity.
 
 We downloaded, imported and merged annual IHME Global Burden of Disease exports spanning 2009–2023 after selecting the population estimate for each year and location and DALY estimate for each location, year, and cause. We also downloaded and imported a single IHME export that detailed the DALY estimates for each income-group aggregate during each year of the analytic window. For the website’s income chart we grouped the country totals ourselves so that trial and burden shares used identical membership.
 
@@ -165,7 +165,7 @@ India had the largest negative gap in 12 categories, China in six, and Nigeria i
 
 Requiring at least 30 eligible trials across diseases retained 125 of 204 locations. For neglected tropical diseases and malaria, those locations accounted for 93.1% of recorded participations but only 83.0% of DALYs. A cutoff that preserves most trial activity can still hide a substantial share of burden.
 
-Across locations with known membership, high-income countries accounted for a greater share of participations than DALYs in all 20 categories. For cardiovascular diseases, their shares were 79.9% and 15.5%, respectively.
+Across locations with known membership, high-income countries accounted for a greater share of participations than DALYs in all 20 categories. Low and lower middle-income countries accounted for a greater share of DALYs than participations in all 20 categories, and upper middle-income countries had mixed results depending on the disease category. 
 
 ### **Compare Diseases**
 
@@ -173,7 +173,7 @@ Among 112 countries with at least 30 classified trials, the median within-countr
 
 Countries in North America, South America, and Europe tend to have lower rates of mismatch between trial mix and burden mix than countries in Asia, Africa, and Oceania.
 
-Countries tend to contribute more to research in diabetes and kidney diseases, HIV/AIDs and sexually transmitted infections, neoplasms, and skin and subcutaneous diseases than to the burden of those disease categories. On the other hand, countries tend to contribute less to research in cardiovascular diseases, enteric infections, injuries, maternal and neonatal disorders, nutritional deficiencies, sense organ diseases, and substance use disorders.
+Countries tend to contribute more to research in diabetes and kidney diseases, HIV/AIDs and sexually transmitted infections, neoplasms, and skin and subcutaneous diseases than to the burden of those disease categories. On the other hand, countries tend to contribute less to research in cardiovascular diseases, enteric infections, injuries, maternal and neonatal disorders, nutritional deficiencies, sense organ diseases, and substance use disorders than to the burden of those disease categories.
 
 | Years between burden and trial starts | Countries included | Median mismatch | Median rank correlation |
 |---:|---:|---:|---:|
@@ -201,9 +201,9 @@ Key limitations include:
 
 These analyses reveal geographic and disease-level disparities between where medical research occurs and where health needs are greatest. Although registered clinical trial activity grew over 2010–2023, research remains heavily concentrated in mostly high-income nations, led by the United States, China, and France, and disproportionately focused on specific conditions such as neoplasms.
 
-Across all disease categories, high-income countries account for a greater share of clinical trial participation than their share of global disease burden, whereas low- and middle-income countries, particularly populous nations such as India, China, Indonesia, Pakistan, Nigeria, and the Democratic Republic of the Congo, bear a disproportionate share of DALYs relative to their trial activity. Within individual countries, research portfolios diverge from health priorities, yielding a median within-country mismatch of 37.5%. Higher misalignment is observed across Asia, Africa, and Oceania, alongside under-representation of trials in high-burden areas like cardiovascular diseases, maternal and neonatal disorders, injuries, and enteric infections.
+Across all disease categories, high-income countries account for a greater share of clinical trial participation than their share of global disease burden, whereas low- and middle-income countries bear a disproportionate share of DALYs relative to their trial activity. Within individual countries, research portfolios diverge from health priorities, yielding a median within-country mismatch of 37.5%. Higher misalignment is observed across Asia, Africa, and Oceania, alongside under-representation of trials in high-burden areas like cardiovascular diseases, maternal and neonatal disorders, injuries, and enteric infections.
 
-The results can guide questions about which populations and diseases appear in registered research. While readers should consider the registry coverage biases toward U.S.-based and industry-sponsored studies and constraints in MeSH-to-GBD condition mapping, these findings highlight a persistent misalignment in the global research ecosystem. Addressing these gaps will require expanding clinical trial infrastructure, strengthening international registries, and incentivizing research investments that better reflect local and global disease burdens.
+The results provide insight into the populations and diseases that appear in registered research. While readers should consider the registry coverage biases toward U.S.-based and industry-sponsored studies and constraints in MeSH-to-GBD condition mapping, these findings highlight a persistent misalignment in the global research ecosystem. Addressing these gaps will require expanding clinical trial infrastructure, strengthening international registries, and incentivizing research investments that better reflect local and global disease burdens.
 
 
 ## Reproducing the analysis
