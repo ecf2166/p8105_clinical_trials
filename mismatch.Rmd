@@ -1,11 +1,6 @@
 ---
 title: "Compare Diseases Within One Country"
 subtitle: "Within each **country**, how is clinical trial activity distributed across disease categories relative to its disease burden?"
-output:
-  html_document:
-    theme: flatly
-    toc: true
-    toc_float: true
 ---
 
 ```{r setup, include=FALSE}
@@ -118,33 +113,47 @@ Mismatch is the share of a country's classified trials that would have to be rea
 
 ## Country profiles {#country-profiles}
 
-This country profile compares all 20 categories for a selected location. Type a country name to see its five largest causes of local disease burden, its trial activity, and the full 20-category breakdown. Countries are sorted in descending order by classified trial count. The table below illustrates how these results change with a zero- to three-year lag between the disease burden (DALY) estimate and trial activity.
+Choose a country from the menu to compare its trial mix with its burden mix across all 20 disease categories. Hover over a bar for the exact share. Countries are listed from most to fewest classified trials. The heading above the chart gives the country's overall mismatch, its largest cause of burden, and its most-studied category. The next section shows how these results change with a zero- to three-year lag between the disease burden (DALY) estimate and trial activity.
 
 **`r unique(pull(comparison, window))` · `r nrow(alignment)` locations with at least `r min_trials` classified trials.**
 
-```{r country-profiles}
-# some of the tools used in this chunk were not covered in class, but we wanted a visually engaging way to present each country's full disease-and-trial profile rather than a plain table of numbers
-# country_profile.R gives HTML bar charts comparing burden and trial shares side by side for the 5 largest causes, alongside a full 20-category table. DT::datatable with custom options lets users search by country name and view one profile at a time, which a standard kable or basic DT table could not do
+```{r country-profiles, fig.height = 7.5}
+# Like the maps, this chart uses a plotly dropdown menu: one entry per country,
+# each swapping in that country's burden and trial shares.
+categories = sort(unique(pull(comparison, analysis_cause)))
 
-source("source/country_profile.R")
 profiles = comparison |>
   inner_join(select(alignment, iso3, mismatch, top_burden, top_research), by = "iso3") |>
-  arrange(desc(n_classified_trials), location, desc(daly_share), analysis_cause) |>
-  group_by(location) |>
-  nest() |>
-  mutate(Profile = map_chr(data, function(rows) {
-    paste(capture.output(country_profile(rows)), collapse = "\n")
-  })) |>
-  select(Country = location, Profile)
+  arrange(desc(n_classified_trials), location, analysis_cause)
 
-# Search country names only. A match shows its whole profile on a single page.
-DT::datatable(profiles, escape = "Country", rownames = FALSE,
-  options = list(pageLength = 1, lengthChange = FALSE, ordering = FALSE,
-                 pagingType = "simple", dom = "ftip",
-                 columnDefs = list(list(targets = 1, searchable = FALSE)),
-                 language = list(search = "Find a country:",
-                                 info = "Country _START_ of _TOTAL_",
-                                 zeroRecords = "No matching country. Try another name.")))
+by_country = split(profiles, profiles[["iso3"]])[unique(profiles[["iso3"]])]
+
+profile_title = function(rows) {
+  paste0("<b>", rows[["location"]][1], "</b>: ", percent(rows[["mismatch"]][1], 1),
+         " mismatch across ", comma(rows[["n_classified_trials"]][1]), " classified trials",
+         "<br><sup>Largest burden: ", rows[["top_burden"]][1],
+         " · Most-studied: ", rows[["top_research"]][1], "</sup>")
+}
+
+buttons = map(unname(by_country), function(rows) list(
+  label = rows[["location"]][1], method = "update",
+  args = list(list(x = list(rows[["daly_share"]], rows[["trial_share"]])),
+              list(title.text = profile_title(rows)))
+))
+
+plot_ly(by_country[[1]], y = ~analysis_cause, x = ~daly_share, type = "bar",
+        orientation = "h", name = "Burden share", marker = list(color = "#a54220"),
+        hovertemplate = "%{y}: %{x:.1%}<extra>Burden share</extra>") |>
+  add_bars(x = ~trial_share, name = "Trial share", marker = list(color = "#075e59"),
+           hovertemplate = "%{y}: %{x:.1%}<extra>Trial share</extra>") |>
+  layout(barmode = "group",
+         title = list(text = profile_title(by_country[[1]]), font = list(size = 14),
+                      x = 0.98, xanchor = "right"),
+         xaxis = list(title = "Share of the country's total", tickformat = ".0%"),
+         yaxis = list(title = "", categoryorder = "array", categoryarray = rev(categories)),
+         legend = list(orientation = "h", y = -0.12),
+         margin = list(t = 110),
+         updatemenus = list(list(buttons = buttons, x = 0, xanchor = "left", y = 1.17)))
 ```
 
 ### Does the timing change the result?
