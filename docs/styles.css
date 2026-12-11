@@ -1,0 +1,32 @@
+/* Site colors and fonts. The flatly theme (set in _site.yml) supplies everything else. */
+body {
+  background: #f6faf5;
+  color: #17312f;
+}
+
+/* Wider pages so maps and tables have room (R Markdown's default is 940px) */
+body .main-container { max-width: 1200px; }
+
+/* Navigation bar: light green instead of flatly's dark blue */
+.navbar-default { background: #eaf3eb; border-color: #ceddd2; }
+.navbar-default .navbar-brand,
+.navbar-default .navbar-nav > li > a { color: #17312f; }
+.navbar-default .navbar-brand:hover,
+.navbar-default .navbar-nav > li > a:hover,
+.navbar-default .navbar-nav > .active > a,
+.navbar-default .navbar-nav > .active > a:hover { color: #076960; background: transparent; }
+
+/* Headings and page titles */
+h1, h2, h3, h4 { font-family: Georgia, serif; font-weight: normal; color: #17312f; }
+h1.title { font-size: 52px; }
+.subtitle { font-family: inherit; font-size: 18px; color: #355650; }
+a { color: #076960; }
+th { background: #eaf3eb; }
+
+/* Side-by-side boxes (Methods on Compare Countries, charts on Global Trial Activity) */
+.methods-grid, .two-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+.methods-grid > div { padding: 16px; background: #eaf3eb; border-top: 2px solid #076960; }

@@ -3,9 +3,7 @@ title: "Project Proposal"
 subtitle: "Geographic disparities in clinical trial activity and disease burden."
 output:
   html_document:
-    theme: flatly
     toc: true
-    toc_float: true
 ---
 
 **Alexa Burko (asb2338), Emma Fanuele (ecf2166), Lauren Littig (ll3969), Sanyu Takirambudde (stt2133)**

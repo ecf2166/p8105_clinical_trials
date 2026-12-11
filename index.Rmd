@@ -1,10 +1,6 @@
 ---
 title: "Global Clinical Trial Landscape"
 subtitle: "A comparison of registered clinical trial activity and disease burden across countries, 2010–2023."
-output:
-  html_document:
-    theme: flatly
-    toc: false
 ---
 
 **Alexa Burko · Emma Fanuele · Lauren Littig · Sanyu Takirambudde**

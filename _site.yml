@@ -1,21 +1,33 @@
 name: "clinical-trials"
 output_dir: "docs"
-# Shared navigation appears before the content of each page.
+
+navbar:
+  title: "Global Clinical Trial Landscape"
+  left:
+    - text: "Project Home"
+      href: index.html
+    - text: "Global Trial Activity"
+      href: global_overview.html
+    - text: "Compare Countries"
+      href: cross_country.html
+    - text: "Compare Diseases"
+      href: mismatch.html
+    - text: "Report"
+      href: report.html
+  right:
+    - icon: fa-github fa-lg
+      href: https://github.com/ecf2166/p8105_clinical_trials
+
 output:
   html_document:
     theme: flatly
-    css: atlas-theme.css
-    includes:
-      before_body: _site_header.html
-    toc: true
-    toc_float: true
-# These folders hold build inputs and working notebooks.
+    css: styles.css
+
+# Folders with data, helper code and working notebooks are not website pages
 exclude:
   - data
   - source
-  - explorer
   - exploratory
   - preparation
-  - references
   - raw_data
   - 20261111_export_ctgov

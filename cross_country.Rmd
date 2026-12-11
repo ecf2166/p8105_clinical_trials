@@ -1,12 +1,6 @@
 ---
 title: "Compare Countries for One Disease"
 subtitle: "Within each **disease category**, do countries carrying a greater share of global burden also account for more trial activity?"
-output:
-  html_document:
-    theme: flatly
-    toc: true
-    toc_float: true
-    toc_depth: 2
 params:
   start_year: 2010
   end_year: 2023
@@ -31,7 +25,7 @@ pct = function(x, accuracy = 0.1) scales::percent(x, accuracy = accuracy)
 # One row per location (204) x disease category (20), pooled over the analysis years
 results = country_alignment(params[["start_year"]], params[["end_year"]])
 
-income_key = read_csv("explorer/income_fy24.csv", show_col_types = FALSE)
+income_key = read_csv("data/income_fy24.csv", show_col_types = FALSE)
 income_groups = c("Low income", "Lower middle income", "Upper middle income", "High income")
 
 alignment = results[["alignment"]] |>
@@ -162,7 +156,7 @@ High-income countries' share of trials exceeded their share of burden in **`r su
 
 ## Searchable Country–Disease Table
 
-This table specifies every location and disease category, with the measures found used in the map. Type a category in the filter box above **Disease category** to see one disease, or sort any column. A zero in **Trial participations** means no trial for that location was assigned to the category. **Classification coverage** is the share of the location's eligible trials that could be assigned any category so when it is low, that zero is harder to interpret.
+This table specifies every location and disease category, with the measures used in the map. Type a category in the filter box above **Disease category** to see one disease, or sort any column. A zero in **Trial participations** means no trial for that location was assigned to the category. **Classification coverage** is the share of the location's eligible trials that could be assigned any category; when it is low, that zero is harder to interpret.
 
 ```{r country-table}
 # DT (searchable tables) was used because with 4,080 rows a static table would be too long to read on a web page.

@@ -1,5 +1,5 @@
 # Country shares of disease burden and of trial participation, by disease category.
-# Used by cross_country.Rmd and explorer/export_data.R.
+# Used by cross_country.Rmd.
 # Requires tidyverse, countrycode and source/mesh_gbd_crosswalk.R to be loaded first.
 
 # One row per location x disease category, pooled over from_year-to_year.
