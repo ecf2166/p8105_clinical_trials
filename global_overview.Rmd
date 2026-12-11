@@ -1,10 +1,5 @@
 ---
 title: "Global Trial Activity"
-output:
-  html_document:
-    theme: flatly
-    toc: false
-    css: atlas-theme.css
 editor_options: 
   chunk_output_type: inline
 ---
@@ -66,7 +61,7 @@ active_status_description = paste(
 
 Of the `r comma(nrow(selected_studies))` `r study_type_label` starting in `r analysis_period_label`, the map below counts each trial in every participating country we could match by ISO 3 country code. 
 
-Select a country on the map or in the directory to see its profile. Grey indicates a location without a matched count.
+Hover over a country for its count. Below the map, choose a country to see which disease categories its active trials study, then browse individual studies in the table.
 
 ```{r overview-analysis-data, include=FALSE}
 study_disease = trial_cause_df |>
@@ -117,84 +112,134 @@ classified_ids_active = study_disease_active |>
 ```
 
 ```{r explorer-data}
-# Country counts for the choropleth (analysis window)
+# One 3-letter code per AACT country name (used to place countries on the map)
+country_codes = countries |>
+  distinct(country) |>
+  mutate(iso3 = countrycode(country, "country.name", "iso3c", warn = FALSE)) |>
+  filter(!is.na(iso3))
+
+# Trials per country across the analysis period (map)
 map_counts = countries |>
   semi_join(selected_studies, by = "nct_id") |>
-  filter(!is.na(country), country != "") |>
-  mutate(iso3 = countrycode(country, "country.name", "iso3c", warn = FALSE)) |>
-  filter(!is.na(iso3)) |>
+  inner_join(country_codes, by = "country") |>
   group_by(iso3) |>
   summarise(n_studies = n_distinct(nct_id), country_name = first(country), .groups = "drop")
 
-# Country-disease percentages for the disease chart (active studies, iso3)
-trial_countries_iso3 = countries |>
+# Active, classified trials by country and disease category (country profiles)
+active_country_disease = countries |>
   semi_join(active_studies, by = "nct_id") |>
-  filter(!is.na(country), country != "") |>
-  mutate(iso3 = countrycode(country, "country.name", "iso3c", warn = FALSE)) |>
-  filter(!is.na(iso3)) |>
-  distinct(nct_id, iso3)
+  inner_join(country_codes, by = "country") |>
+  distinct(nct_id, iso3) |>
+  inner_join(study_disease_active, by = "nct_id", relationship = "many-to-many")
 
-country_totals_iso3 = trial_countries_iso3 |>
-  semi_join(classified_ids_active, by = "nct_id") |>
-  count(iso3, name = "n_eligible")
+active_totals = active_country_disease |>
+  group_by(iso3) |>
+  summarise(n_active = n_distinct(nct_id))
 
-country_disease_iso3 = trial_countries_iso3 |>
-  semi_join(classified_ids_active, by = "nct_id") |>
-  inner_join(study_disease_active, by = "nct_id", relationship = "many-to-many") |>
-  distinct(nct_id, iso3, disease_category)
-
-country_disease_pcts_iso3 = country_disease_iso3 |>
+country_mix = active_country_disease |>
   count(iso3, disease_category, name = "n_studies") |>
-  left_join(country_totals_iso3, by = "iso3") |>
-  mutate(pct = round(100 * n_studies / n_eligible, 1))
-
-# Save up to 50 recent active study examples for each country and disease.
-# In the `explorer-data` chunk:
-examples = country_disease_iso3 |>
-  inner_join(trials_df |> select(nct_id, brief_title, overall_status, start_date), by = "nct_id") |>
-  mutate(
-    overall_status = str_to_sentence(str_replace(str_replace_all(overall_status, "_", " "), "ACTIVE NOT RECRUITING", "Active, not recruiting"))
-  ) |>
-  arrange(desc(start_date), nct_id) |>
-  group_by(iso3, disease_category) |>
-  slice_head(n = 50) |>
-  ungroup() |>
-  left_join(map_counts |> select(iso3, country_name), by = "iso3")
+  left_join(active_totals, by = "iso3") |>
+  mutate(pct = 100 * n_studies / n_active)
 ```
 
-```{r activity-explorer, results='asis'}
-source("source/activity_explorer.R", local = TRUE)
-# Pass the complete HTML through to the page, retaining SVG links and profile IDs
-cat("\n```{=html}\n")
-activity_explorer(
-  map_counts,
-  country_totals_iso3,
-  country_disease_pcts_iso3,
-  examples,
-  active_status_description
-)
-cat("\n```\n")
+```{r activity-map}
+source("source/disease_map.R")
+
+map_counts |>
+  plot_ly(type = "choropleth", locations = ~iso3, locationmode = "ISO-3",
+          z = ~log10(n_studies), colors = c("#c4dfcb", "#13584f"),
+          text = ~str_c(country_name, "<br>", comma(n_studies), " trials"), hoverinfo = "text",
+          marker = list(line = list(color = "white", width = 0.5)),
+          colorbar = list(title = "Trials", tickvals = 0:5,
+                          ticktext = c("1", "10", "100", "1,000", "10,000", "100,000"))) |>
+  layout(geo = list(showframe = FALSE, showcoastlines = FALSE, showland = TRUE,
+                    landcolor = "#e5e5e5", projection = list(type = "natural earth"),
+                    lataxis = list(range = c(-58, 85))),
+         margin = list(t = 10, b = 10, l = 0, r = 0)) |>
+  with_world_boundaries()
 ```
 
-```{r explorer-example, include=FALSE}
-# Use the same numerator and denominator as the disease bar in France’s profile.
-france_neoplasms = country_disease_pcts_iso3 |>
+### What do each country's active trials study?
+
+Choose a country from the menu. Bars show the percentage of the country's currently active trials (`r active_status_description`) assigned to each disease category. A trial studying two categories counts in both, so bars can sum to more than 100%. Countries are listed from most to fewest active classified trials.
+
+```{r country-mix, fig.height = 7}
+# Like the comparison pages, this chart uses a plotly dropdown menu: one entry per
+# country, each swapping in that country's bar lengths.
+categories = sort(unique(country_mix[["disease_category"]]))
+
+mix = country_mix |>
+  select(iso3, disease_category, n_studies, pct) |>
+  complete(iso3, disease_category = categories, fill = list(n_studies = 0, pct = 0)) |>
+  left_join(select(map_counts, iso3, country_name), by = "iso3") |>
+  left_join(active_totals, by = "iso3") |>
+  arrange(desc(n_active), country_name, disease_category)
+
+by_country = split(mix, mix[["iso3"]])[unique(mix[["iso3"]])]
+mix_title = function(rows) {
+  str_c(rows[["country_name"]][1], ": ", comma(rows[["n_active"]][1]), " active classified trials")
+}
+buttons = map(unname(by_country), \(rows) list(
+  label = rows[["country_name"]][1], method = "update",
+  args = list(list(x = list(rows[["pct"]]), text = list(rows[["n_studies"]])),
+              list(title.text = mix_title(rows)))
+))
+
+plot_ly(by_country[[1]], x = ~pct, y = ~disease_category, type = "bar", orientation = "h",
+        marker = list(color = "#076960"), text = ~n_studies, textposition = "none",
+        hovertemplate = "%{y}<br>%{x:.1f}% of active classified trials (%{text} trials)<extra></extra>") |>
+  layout(title = list(text = mix_title(by_country[[1]]), font = list(size = 15),
+                      x = 0.98, xanchor = "right"),
+         xaxis = list(title = "% of the country's active classified trials", ticksuffix = "%"),
+         yaxis = list(title = "", categoryorder = "array", categoryarray = rev(categories)),
+         margin = list(t = 100),
+         updatemenus = list(list(buttons = buttons, x = 0, xanchor = "left", y = 1.16)))
+```
+
+```{r explorer-example}
+france_neoplasms = country_mix |>
   filter(iso3 == "FRA", disease_category == "Neoplasms")
 ```
 
 #### Case study: France
 
-Each country's profile first reports how many clinical trials started across the full analytic window (`r analysis_period_label`) and, of those, how many classified active studies were recorded at the snapshot. Then, the horizontal bars below drill down upon the distribution of these trials across the 20 analysis disease categories. [Click here to explore France's profile](#activity-FRA).
+Of the `r comma(france_neoplasms[["n_active"]])` French trials that were active at the AACT snapshot and assigned a disease category, `r comma(france_neoplasms[["n_studies"]])` (`r round(france_neoplasms[["pct"]], 1)`%) studied neoplasms. Choose France in the menu above to see the rest of its profile, or type "France" in the **Country** filter of the table below to browse those trials.
 
-Among the `r comma(france_neoplasms[["n_eligible"]])` classified French trial participations recorded as active at the AACT snapshot and indexed with a direct MeSH condition term, `r comma(france_neoplasms[["n_studies"]])` (`r france_neoplasms[["pct"]]`%) investigated neoplasms. Open that bar to further inspect individual study records.
+### Browse active trials
+
+Up to 20 of the most recently started active trials for each country and disease category. Filter by country or category, search by title, and select a trial ID to open its ClinicalTrials.gov record.
+
+```{r study-table}
+# DT (searchable tables) lets readers filter about 9,000 study records on the page.
+active_country_disease |>
+  inner_join(select(trials_df, nct_id, brief_title, overall_status, start_date), by = "nct_id") |>
+  left_join(select(map_counts, iso3, country_name), by = "iso3") |>
+  arrange(desc(start_date), nct_id) |>
+  group_by(iso3, disease_category) |>
+  slice_head(n = 20) |>
+  ungroup() |>
+  arrange(country_name, disease_category, desc(start_date)) |>
+  transmute(
+    Country = country_name,
+    `Disease category` = disease_category,
+    Trial = str_c("<a href='https://clinicaltrials.gov/study/", nct_id, "' target='_blank'>", nct_id, "</a>"),
+    Title = brief_title,
+    Started = start_date,
+    Status = str_to_sentence(str_replace_all(overall_status, "_", " ")) |>
+      str_replace("Active not recruiting", "Active, not recruiting")
+  ) |>
+  DT::datatable(rownames = FALSE, filter = "top",
+                escape = c("Country", "Disease category", "Title", "Status"),
+                options = list(pageLength = 10, scrollX = TRUE))
+```
 
 ## Trial Activity Details {#trial-activity-details}
 
 Each multinational study contributes once to the annual count and once to each participating country.
 
-:::: {.country-priorities-grid}
+:::: {.two-columns}
 
-::: {.activity-detail}
+::: {}
 
 ### How many trials started each year?
 
@@ -207,6 +252,7 @@ annual_starts = trials_df |>
 annual_starts |>
   ggplot(aes(start_year, studies)) +
   geom_col(fill = "#076960") + 
+  scale_y_continuous(labels = comma) +
   labs(x = "Start year", y = "Study starts") + 
   theme_minimal()
 ```
@@ -229,7 +275,7 @@ annual_starts |>
 
 :::
 
-::: {.activity-detail}
+::: {}
 
 ### Which ten countries hosted the most trials?
 
@@ -241,6 +287,7 @@ leading_countries = map_counts |>
 leading_countries |>
   ggplot(aes(n_studies, reorder(country_name, n_studies))) +
   geom_col(fill = "#076960") + 
+  scale_x_continuous(labels = comma) +
   labs(x = "Participating trials", y = NULL) + 
   theme_minimal()
 ```
