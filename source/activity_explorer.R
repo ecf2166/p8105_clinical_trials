@@ -55,7 +55,7 @@ activity_explorer <- function(counts, totals, diseases, examples, active_descrip
           "%'></i></span></summary><p>Up to 50 most recent studies, by start date.</p><ul>", sep = "")
       for (k in seq_len(nrow(studies))) {
         id <- studies[["nct_id"]][k]
-        cat("<li><a href='https://clinicaltrials.gov", id, "'>", id, "</a> · ",
+        cat("<li><a href='https://clinicaltrials.gov/study/", id, "' target='_blank'>", id, "</a> · ",
             escape(studies[["brief_title"]][k]), " · ", as.character(studies[["start_date"]][k]),
             " · ", escape(studies[["overall_status"]][k]), "</li>", sep = "")
       }

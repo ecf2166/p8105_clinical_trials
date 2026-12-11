@@ -18,141 +18,170 @@ knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
 library(tidyverse)
 library(countrycode)
 library(plotly)
-library(DT)
-source("source/mesh_gbd_crosswalk.R")
+
+source("source/mesh_gbd_crosswalk.R")  # applies the approved MeSH-to-GBD mappings
+source("source/country_alignment.R")   # country shares of burden and trials
+source("source/disease_map.R")         # world map with a disease dropdown
 
 theme_set(theme_minimal(base_size = 12))
-
-start_year = params[["start_year"]]
-end_year   = params[["end_year"]]
+pct = function(x, accuracy = 0.1) scales::percent(x, accuracy = accuracy)
 ```
 
-A country can host many trials and still account for a small share of research on a disease category that heavily affects it. Likewise, a country with a large burden of a disease category may not have a corresponding level of trial activity. We compare each location’s share of registered trial activity with its share of healthy years lost to the same disease category.
+```{r data}
+# One row per location (204) x disease category (20), pooled over the analysis years
+results = country_alignment(params[["start_year"]], params[["end_year"]])
+
+income_key = read_csv("explorer/income_fy24.csv", show_col_types = FALSE)
+income_groups = c("Low income", "Lower middle income", "Upper middle income", "High income")
+
+alignment = results[["alignment"]] |>
+  left_join(income_key, by = "iso3", relationship = "many-to-one")
+```
+
+A country can host many trials and still account for a small share of the research on a disease category that heavily affects it. Likewise, a country with a large burden of a disease category may not have a corresponding level of trial activity. On this page we take one disease category at a time and compare each location's share of global trial activity for that category with its share of global burden from it.
 
 ---
 
 ## Data and Classification
 
-We pooled interventional trials starting in `r start_year`–`r end_year` from AACT, the research database for ClinicalTrials.gov, and matched their listed countries to IHME Global Burden of Disease locations using three-letter codes. We used **total disability-adjusted life years (DALYs)** across all ages and both sexes. One DALY represents one healthy year lost.
-
-```{r calculate-alignment}
-source("source/country_alignment.R", local = TRUE)
-alignment = country_alignment(start_year, end_year)[["alignment"]]
-
-# Use the same pooled rows for the map and its worked example.
-ntd = filter(alignment, analysis_cause == "Neglected tropical diseases and malaria")
-nigeria = filter(ntd, iso3 == "NGA")
-kenya = filter(ntd, iso3 == "KEN")
-pct = function(x) scales::percent(x, accuracy = 0.01)
-```
+We pooled the `r scales::comma(results[["n_cohort"]])` interventional trials that started in `r params[["start_year"]]`–`r params[["end_year"]]` in AACT, the research database for ClinicalTrials.gov, and matched their listed countries to the 204 locations in the IHME Global Burden of Disease study. Burden is measured in disability-adjusted life years (DALYs) for all ages and both sexes. One DALY represents one healthy year lost.
 
 ---
 
-## Where trial participation exceeds or falls short of disease burden {#country-maps}
+## Where trial share exceeds or falls short of burden share {#country-maps}
 
-Of all trial participations for one disease category, what share took place in each country? Compare that share with the country’s share of DALYs for the same disease category. Hover over a location for its counts, shares, and classification coverage.
+For the selected disease category, this map subtracts each location's share of global DALYs from its share of global trial participations. **Green** locations host more of the world's trials than their share of the burden. **Red** locations carry more of the burden than their share of the trials. Choose a disease category from the menu and hover over a location for more details.
 
-```{r map-labels}
-source("source/disease_map.R")
+```{r gap-map}
+# disease_map() uses a plotly dropdown menu. It lets one map show all 20 categories instead of printing 20 separate maps.
 map_rows = alignment |>
-  mutate(label = paste0(location, "<br>", analysis_cause,
-                        "<br>Burden share: ", scales::percent(burden_share, 0.01),
-                        "<br>Trial share: ", scales::percent(research_share, 0.01),
-                        "<br>Gap: ", round(gap_pp, 2), " pp",
-                        "<br>Category trial participations: ", n_trials,
-                        "<br>Eligible trials, all categories: ", n_eligible,
-                        "<br>Mapping coverage: ", if_else(is.na(coverage_approved),
-                          "Unavailable", scales::percent(coverage_approved, 0.1))))
+  mutate(
+    value = gap_pp,
+    label = str_c(location, "<br>", analysis_cause,
+                  "<br>Burden share: ", pct(burden_share, 0.01),
+                  "<br>Trial share: ", pct(research_share, 0.01),
+                  "<br>Gap: ", round(gap_pp, 2), " pp",
+                  "<br>Trial participations: ", scales::comma(n_trials),
+                  "<br>Classification coverage: ",
+                  if_else(is.na(coverage_approved), "no eligible trials", pct(coverage_approved)))
+  )
+
+# One color scale for every category, so colors mean the same thing in each map
+gap_limit = max(abs(map_rows[["gap_pp"]]))
+
+disease_map(map_rows, limits = c(-gap_limit, gap_limit),
+            colors = c("#a54220", "#f7f0d5", "#075e59"), legend_title = "Gap (pp)")
 ```
 
-Green denotes locations whose trial share exceeds their burden share. Rust denotes locations whose burden share is larger than their trial share. Select a disease category from the menu to update the map.
-
-```{r gap-maps}
-gap_limit = max(abs(pull(map_rows, gap_pp)), na.rm = TRUE)
-map_rows |>
-  mutate(value = gap_pp) |>
-  disease_map(c(-gap_limit, gap_limit), c("#a54220", "#f7f0d5", "#075e59"), "Gap (pp)")
+```{r ntd-example}
+ntd = filter(alignment, analysis_cause == "Neglected tropical diseases and malaria")
+nigeria = filter(ntd, iso3 == "NGA")
+kenya   = filter(ntd, iso3 == "KEN")
+nigeria_is_lowest = nigeria[["gap_pp"]] == min(ntd[["gap_pp"]])
+income_label = function(x) str_to_lower(str_replace(x, " middle", "-middle"))
 ```
 
 #### Case study: neglected tropical diseases and malaria
 
-Nigeria accounted for `r pct(nigeria[["burden_share"]])` of DALYs in this category and `r pct(nigeria[["research_share"]])` of recorded trial participations (`r nigeria[["n_trials"]]` participations). Its trial share minus its burden share was **`r round(nigeria[["gap_pp"]], 2)` percentage points**. Kenya contributed to `r kenya[["n_trials"]]` trials, or `r pct(kenya[["research_share"]])` of the total trial participations, while accounting for `r pct(kenya[["burden_share"]])` of DALYs. This results in a research-burden gap of **`r round(kenya[["gap_pp"]], 2)` percentage points**. While both belonging to the same lower-middle income group, their share of clinical trial participations relative to burden looks different in each county with respect to neglected tropical diseases and malaria.
+Nigeria carried `r pct(nigeria[["burden_share"]])` of the world's DALYs from neglected tropical diseases and malaria but accounted for only `r pct(nigeria[["research_share"]])` of trial participations in this category (`r nigeria[["n_trials"]]` participations), a gap of **`r round(nigeria[["gap_pp"]], 1)` percentage points**`r if (nigeria_is_lowest) ", the largest shortfall of any location"`. Kenya, also a `r income_label(kenya[["income_group"]])` country, shows the opposite pattern: `r pct(kenya[["burden_share"]])` of the burden and `r pct(kenya[["research_share"]])` of participations (`r kenya[["n_trials"]]`), a gap of **+`r round(kenya[["gap_pp"]], 1)` points**. Countries in the same income group can exhibit differing research-burden gap patterns.
+
+---
+
+## Does trial activity follow burden? {#rank-correlation}
+
+The map highlights a few large countries. To summarize all 204 locations at once, we ranked them by burden share and by trial share within each category and computed the Spearman rank correlation between the two rankings. A value of 1 would mean the countries with the most burden always host the most trials.
+
+```{r rank-correlation, fig.height = 6.5}
+rank_cor = alignment |>
+  group_by(analysis_cause) |>
+  summarize(rho = cor(burden_share, research_share, method = "spearman")) |>
+  mutate(analysis_cause = fct_reorder(analysis_cause, rho))
+
+rank_cor |>
+  ggplot(aes(x = rho, y = analysis_cause)) +
+  geom_col(fill = "#075e59") +
+  geom_text(aes(label = sprintf("%.2f", rho)), hjust = -0.2, size = 3.5) +
+  scale_x_continuous(limits = c(0, 1)) +
+  labs(x = "Spearman rank correlation between burden share and trial share",
+       y = NULL)
+
+strongest = slice_max(rank_cor, rho, n = 1)
+weakest   = slice_min(rank_cor, rho, n = 3) |> arrange(rho)
+rho_text  = function(x) sprintf("%.2f", x)
+```
+
+The correlation is positive in all `r nrow(rank_cor)` categories: locations with a larger share of a disease's burden tend to host a larger share of its trials. The correlation is strongest for **`r str_to_lower(strongest[["analysis_cause"]])`** (ρ = `r rho_text(strongest[["rho"]])`) and weakest for `r knitr::combine_words(str_to_lower(weakest[["analysis_cause"]]))` (ρ = `r rho_text(weakest[["rho"]][1])` to `r rho_text(weakest[["rho"]][3])`). For the latter three disease categories, where trials take place is only weakly related to where the burden falls. Because both DALYs and trial counts grow with population, part of each correlation reflects country size rather than research responding to need.
 
 ---
 
 ## Compare income groups {#income-chart}
 
-For a selected disease category, how much of the burden falls in each income group, and how much trial activity takes place there? Each measure sums to 100% across locations with a known FY2024 World Bank group. Choose a disease category in the chart menu.
+For a selected disease category, how much of the burden falls in each World Bank income group, and how much of the trial activity takes place there? Each measure sums to 100% across locations with a known FY2024 income group. Choose a disease category from the menu.
 
-```{r income-bars}
-income_key = read_csv("explorer/income_fy24.csv", show_col_types = FALSE)
-groups = c("Low income", "Lower middle income", "Upper middle income", "High income")
+```{r income-chart}
 income = alignment |>
-  inner_join(income_key, by = "iso3", relationship = "many-to-one") |>
-  filter(income_group %in% groups) |>
+  filter(income_group %in% income_groups) |>
   group_by(analysis_cause, income_group) |>
-  summarise(daly = sum(daly), trials = sum(n_trials), .groups = "drop_last") |>
-  mutate(burden = daly / sum(daly), research = trials / sum(trials)) |>
+  summarize(daly = sum(daly), n_trials = sum(n_trials), .groups = "drop_last") |>
+  mutate(burden_share = daly / sum(daly), trial_share = n_trials / sum(n_trials)) |>
   ungroup() |>
-  arrange(analysis_cause, match(income_group, groups))
+  arrange(analysis_cause, match(income_group, income_groups))
 
-# Both bars use the same four groups, so the menu only replaces their values.
-by_disease = split(income, income[["analysis_cause"]])
-buttons = lapply(names(by_disease), function(cause) {
-  rows = by_disease[[cause]]
-  list(label = cause, method = "restyle",
-       args = list("x", list(rows[["burden"]], rows[["research"]])))
-})
-plot_ly(by_disease[[1]], y = ~income_group, orientation = "h", type = "bar",
-           x = ~burden, name = "DALY share", marker = list(color = "#a54220"),
-           hovertemplate = "%{y}: %{x:.2%}<extra>DALY share</extra>") |>
-  add_bars(x = ~research, name = "Trial share", marker = list(color = "#075e59"),
-           hovertemplate = "%{y}: %{x:.2%}<extra>Trial share</extra>") |>
-  layout(barmode = "group", xaxis = list(title = "Share across income groups", tickformat = ".0%", range = c(0, 1)),
-         yaxis = list(title = "", categoryorder = "array", categoryarray = rev(groups), automargin = TRUE),
-         margin = list(t = 80), legend = list(orientation = "h", y = -0.22),
+# Like the map, the chart uses a plotly dropdown.
+# Each menu entry swaps in one category's burden and trial shares.
+by_cause = split(income, income[["analysis_cause"]])
+buttons = map(names(by_cause), \(cause) list(
+  label = cause, method = "restyle",
+  args = list("x", list(by_cause[[cause]][["burden_share"]],
+                        by_cause[[cause]][["trial_share"]]))
+))
+
+plot_ly(by_cause[[1]], y = ~income_group, x = ~burden_share, type = "bar",
+        orientation = "h", name = "Burden share", marker = list(color = "#a54220"),
+        hovertemplate = "%{y}: %{x:.1%}<extra>Burden share</extra>") |>
+  add_bars(x = ~trial_share, name = "Trial share", marker = list(color = "#075e59"),
+           hovertemplate = "%{y}: %{x:.1%}<extra>Trial share</extra>") |>
+  layout(barmode = "group",
+         xaxis = list(title = "Share of the category's total", tickformat = ".0%", range = c(0, 1)),
+         yaxis = list(title = "", categoryorder = "array", categoryarray = rev(income_groups)),
+         legend = list(orientation = "h", y = -0.2),
+         margin = list(t = 80),
          updatemenus = list(list(buttons = buttons, x = 0, xanchor = "left", y = 1.18)))
 ```
 
-```{r income-interpretation, include=FALSE}
-# Count categories after summing countries within each income group.
+```{r income-example}
 high_income = filter(income, income_group == "High income")
 cvd_high = filter(high_income, analysis_cause == "Cardiovascular diseases")
 ```
 
-#### Case study: high income countries
+#### Case study: high-income countries
 
-High-income countries' trial share exceeded their burden share in **`r sum(high_income[["research"]] > high_income[["burden"]])` of `r nrow(high_income)` categories**. Within the cardiovascular diseases category, high-income locations accounted for `r scales::percent(cvd_high[["research"]], accuracy = 0.1)` of trials participations and accounted for `r scales::percent(cvd_high[["burden"]], accuracy = 0.1)` of cardiovascular DALYs. 
+High-income countries' share of trials exceeded their share of burden in **`r sum(high_income[["trial_share"]] > high_income[["burden_share"]])` of `r nrow(high_income)` categories**. For cardiovascular diseases, they hosted `r pct(cvd_high[["trial_share"]])` of trial participations while carrying `r pct(cvd_high[["burden_share"]])` of cardiovascular DALYs.
 
 ---
 
 ## Searchable Country–Disease Table
 
-Filter to one disease category and sort **Gap (pp)** from smallest to largest to find the locations whose burden share most exceeds their trial share. Have a look at **Category trial participations** and **Classification coverage**. A zero in the former column means we found no participation assigned to that disease category under the approved MeSH-GBD crosswalk. Low coverage means many eligible trials in that location lacked an approved category, making that zero harder to interpret.
+This table specifies every location and disease category, with the measures found used in the map. Type a category in the filter box above **Disease category** to see one disease, or sort any column. A zero in **Trial participations** means no trial for that location was assigned to the category. **Classification coverage** is the share of the location's eligible trials that could be assigned any category so when it is low, that zero is harder to interpret.
 
 ```{r country-table}
-country_table = alignment |>
-  arrange(analysis_cause, location) |>
+# DT (searchable tables) was used because with 4,080 rows a static table would be too long to read on a web page.
+alignment |>
+  arrange(analysis_cause, gap_pp) |>
   transmute(
     Country                   = location,
     `Disease category`        = analysis_cause,
-    `Category trial participations` = n_trials,
-    `All eligible trials`     = n_eligible,
+    `Income group`            = income_group,
+    `Trial participations`    = n_trials,
+    `Eligible trials (all categories)` = n_eligible,
     `Burden share`            = burden_share,
-    `Research share`          = research_share,
-    `Gap (pp)`                = if_else(round(gap_pp, 2) == 0, 0, round(gap_pp, 2)),
+    `Trial share`             = research_share,
+    `Gap (pp)`                = if_else(abs(gap_pp) < 0.005, 0, round(gap_pp, 2)),  # avoids "-0.00"
     `Classification coverage` = coverage_approved
-  )
-
-DT::datatable(
-  country_table,
-  rownames = FALSE,
-  filter   = "top",
-  options  = list(pageLength = 10, lengthMenu = c(10, 25, 50, 100),
-                  scrollX = TRUE, order = list())
-) |>
-  DT::formatPercentage(c("Burden share", "Research share", "Classification coverage"),
-                       digits = 1) |>
+  ) |>
+  DT::datatable(rownames = FALSE, filter = "top",
+                options = list(pageLength = 10, scrollX = TRUE, order = list())) |>
+  DT::formatPercentage(c("Burden share", "Trial share", "Classification coverage"), digits = 1) |>
   DT::formatRound("Gap (pp)", digits = 2)
 ```
 
@@ -165,19 +194,19 @@ DT::datatable(
 ::: {}
 #### What counts as one trial participation?
 
-Each eligible interventional trial counts once per participating country and disease category. A multinational trial contributes one participation to each listed country. Only approved MeSH-to-GBD mappings enter the counts. Coverage is the fraction of a location's eligible trials assigned to at least one category.
+Each eligible interventional trial counts once for each country it lists and each disease category it studies. A multinational trial therefore contributes one participation to every listed country. Only reviewed (approved) MeSH-to-GBD mappings enter the counts. Classification coverage is the share of a location's eligible trials assigned to at least one category.
 :::
 
 ::: {}
 #### What does a negative gap mean?
 
-The gap subtracts a country's share of global DALYs from its share of global trial participations for the same disease category. A negative gap means the country carries more of the global burden than it contributes to global research. The DALY share reflects population size as well as health loss per person. A large negative gap identifies a difference in the geographic distribution of trials and burden. It cannot establish an appropriate number of trials for that country.
+The gap is a location's share of global trial participations minus its share of global DALYs for the same category. A negative gap means the location carries more of the burden than it hosts of the research. DALY shares reflect population size as well as health loss per person, so the gap describes where trials and burden are located.
 :::
 
 ::: {}
 #### Which trials could we classify?
 
-Only trials with at least one direct MeSH condition term can be assigned to a GBD disease category. Trials without a MeSH term are counted in the eligible denominator but not classified. The [review decisions](https://github.com/ecf2166/p8105_clinical_trials/blob/main/data/crosswalk/mesh_gbd_review.csv) document the assignments. The [analysis code](https://github.com/ecf2166/p8105_clinical_trials/blob/main/source/country_alignment.R) shows how we count participations, retain locations with zero observed trials, and calculate each share.
+A trial can be assigned a disease category only if it has at least one direct MeSH condition term with an approved mapping. Unassigned trials still count toward a location's eligible trials and coverage. The [review decisions](https://github.com/ecf2166/p8105_clinical_trials/blob/main/data/crosswalk/mesh_gbd_review.csv) document each mapping, and the [analysis code](https://github.com/ecf2166/p8105_clinical_trials/blob/main/source/country_alignment.R) shows how participations and shares are calculated.
 :::
 
 :::::

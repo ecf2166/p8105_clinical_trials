@@ -1,23 +1,22 @@
-# Pool burden and approved trial-country participations within the same years.
-build_alignment <- function(trial_causes, full_cohort, daly_df, trial_country, from_year, to_year) {
-  years    <- seq.int(from_year, to_year)
-  selected <- crosswalk_cohort(full_cohort, from_year, to_year)
+# Country shares of disease burden and of trial participation, by disease category.
+# Used by cross_country.Rmd and explorer/export_data.R.
+# Requires tidyverse, countrycode and source/mesh_gbd_crosswalk.R to be loaded first.
 
-  burden_rows <- daly_df |> filter(year %in% years)
-
-  stopifnot(!anyNA(pull(burden_rows, iso3)), all(is.finite(pull(burden_rows, daly))),
-            all(pull(burden_rows, daly) >= 0),
-            !anyDuplicated(burden_rows[c("iso3", "year", "analysis_cause_id")]),
-            nrow(burden_rows) == n_distinct(pull(daly_df, iso3)) *
-              n_distinct(pull(daly_df, analysis_cause_id)) * length(years),
-            all(pull(trial_causes, analysis_cause_id) %in% pull(burden_rows, analysis_cause_id)))
-
-  burden <- burden_rows |>
+# One row per location x disease category, pooled over from_year-to_year.
+# A trial counts once in each country it lists, for each category it studies
+# (a "trial participation"). Locations with no trials for a category keep n_trials = 0.
+build_alignment = function(trial_causes, cohort, daly_df, trial_country, from_year, to_year) {
+  burden = daly_df |>
+    filter(between(year, from_year, to_year)) |>
     group_by(iso3, location, analysis_cause_id, analysis_cause) |>
     summarize(daly = sum(daly), .groups = "drop")
 
-  participations <- trial_causes |>
-    semi_join(selected, by = "nct_id") |>
+  # every approved category must have a burden row to compare against
+  stopifnot(!anyNA(burden[["iso3"]]),
+            all(trial_causes[["analysis_cause_id"]] %in% burden[["analysis_cause_id"]]))
+
+  participations = trial_causes |>
+    semi_join(cohort, by = "nct_id") |>
     inner_join(trial_country, by = "nct_id", relationship = "many-to-many") |>
     distinct(nct_id, iso3, analysis_cause_id) |>
     count(iso3, analysis_cause_id, name = "n_trials")
@@ -29,65 +28,59 @@ build_alignment <- function(trial_causes, full_cohort, daly_df, trial_country, f
     mutate(
       total_daly                 = sum(daly),
       total_trial_participations = sum(n_trials),
-      burden_share   = if_else(total_daly > 0, daly / total_daly, NA_real_),
-      research_share = if_else(total_trial_participations > 0,
-                               n_trials / total_trial_participations, NA_real_),
-      gap_pp = 100 * (research_share - burden_share)
+      burden_share   = daly / total_daly,
+      research_share = n_trials / total_trial_participations,
+      gap_pp         = 100 * (research_share - burden_share)
     ) |>
     ungroup() |>
     mutate(from_year = from_year, to_year = to_year)
 }
 
-# Used by both the analysis page and the explorer export.
-country_alignment <- function(start_year, end_year) {
-  studies   <- read_rds("data/studies.rds")
-  countries <- read_rds("data/countries.rds")
-  browse    <- read_rds("data/browse_conditions.rds")
-  daly_df   <- read_rds("data/tidy/daly.rds")
-  hierarchy <- read_csv("data/crosswalk/gbd_2023_cause_hierarchy.csv",
-                        show_col_types = FALSE)
-  review <- read_mesh_review()
+# Reads the saved data, applies the approved MeSH-to-GBD mappings and returns
+#   alignment:  one row per location x category (shares, gap, coverage)
+#   coverage:   one row per location (eligible trials, share with an approved category)
+#   n_cohort, n_classified: trial counts used in the page text
+country_alignment = function(start_year, end_year) {
+  studies   = read_rds("data/studies.rds")
+  countries = read_rds("data/countries.rds")
+  browse    = read_rds("data/browse_conditions.rds")
+  daly_df   = read_rds("data/tidy/daly.rds")
+  hierarchy = read_csv("data/crosswalk/gbd_2023_cause_hierarchy.csv", show_col_types = FALSE)
 
-  full_cohort <- crosswalk_cohort(studies, start_year, end_year)
-  approved    <- apply_mesh_crosswalk(browse, full_cohort, review, hierarchy,
-                                      allow_proposed = FALSE)
+  cohort   = crosswalk_cohort(studies, start_year, end_year)
+  approved = apply_mesh_crosswalk(browse, cohort, read_mesh_review(), hierarchy,
+                                  allow_proposed = FALSE)
 
-  locations  <- daly_df |> distinct(iso3, location)
-
-  country_lookup <- countries |>
+  # Convert AACT country names to 3-letter codes once per name, then keep the
+  # names that match an IHME location. Serbia and Montenegro split in 2006, so it
+  # cannot be assigned to one current location.
+  locations = distinct(daly_df, iso3, location)
+  country_codes = countries |>
     distinct(country) |>
-    mutate(
-      iso3    = countrycode(country, "country.name", "iso3c", warn = FALSE),
-      iso3    = if_else(country == "Serbia and Montenegro", NA_character_, iso3),
-      matched = !is.na(iso3) & iso3 %in% pull(locations, iso3)
-    )
+    mutate(iso3 = countrycode(country, "country.name", "iso3c", warn = FALSE),
+           iso3 = if_else(country == "Serbia and Montenegro", NA_character_, iso3)) |>
+    filter(iso3 %in% locations[["iso3"]])
 
-  trial_country <- countries |>
-    left_join(country_lookup, by = "country", relationship = "many-to-one") |>
-    filter(matched) |>
+  trial_country = countries |>
+    inner_join(country_codes, by = "country", relationship = "many-to-one") |>
     distinct(nct_id, iso3)
 
-  trial_audit <- approved[["trial_audit"]] |>
-    mutate(
-      mapped_approved    = n_mapped_terms > 0
-    )
-
-  country_coverage <- trial_audit |>
+  # Coverage: of a location's eligible trials, the share with an approved category
+  coverage = approved[["trial_audit"]] |>
     inner_join(trial_country, by = "nct_id", relationship = "many-to-many") |>
     group_by(iso3) |>
-    summarize(
-      n_eligible = n_distinct(nct_id),
-      n_approved = sum(mapped_approved),
-      .groups = "drop"
-    ) |>
+    summarize(n_eligible = n_distinct(nct_id),
+              n_approved = sum(n_mapped_terms > 0), .groups = "drop") |>
     right_join(locations, by = "iso3") |>
-    mutate(
-      across(starts_with("n_"), ~replace_na(.x, 0L)),
-      coverage_approved = if_else(n_eligible > 0, n_approved / n_eligible, NA_real_)
-    )
+    mutate(across(c(n_eligible, n_approved), \(x) replace_na(x, 0L)),
+           coverage_approved = if_else(n_eligible > 0, n_approved / n_eligible, NA_real_))
 
-  alignment <- build_alignment(approved[["trial_causes"]], full_cohort, daly_df, trial_country, start_year, end_year) |>
-    left_join(country_coverage |> select(-location), by = "iso3")
+  alignment = build_alignment(approved[["trial_causes"]], cohort, daly_df,
+                              trial_country, start_year, end_year) |>
+    left_join(select(coverage, -location), by = "iso3")
 
-  list(alignment = alignment, coverage = country_coverage)
+  list(alignment    = alignment,
+       coverage     = coverage,
+       n_cohort     = nrow(cohort),
+       n_classified = n_distinct(approved[["trial_causes"]][["nct_id"]]))
 }

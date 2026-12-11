@@ -14,6 +14,7 @@ disease_map <- function(rows, limits, colors, legend_title, title = NULL) {
     data = groups[[1]], type = "choropleth", locations = ~iso3,
     locationmode = "ISO-3", z = ~value, text = ~label, hoverinfo = "text",
     zmin = limits[1], zmax = limits[2], colors = colors,
+    marker = list(line = list(color = "white", width = 0.5)),
     colorbar = list(title = legend_title)
   )
 
