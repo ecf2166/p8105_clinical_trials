@@ -85,6 +85,7 @@ plot_ly(
   locationmode = "ISO-3",
   z = ~100 * mismatch,
   colorscale = "Viridis",
+  marker = list(line = list(color = "white", width = 0.5)),
   colorbar = list(title = "Mismatch (%)"),
   text = ~paste0(
     "<b>", location, "</b>",

@@ -22,10 +22,7 @@ library(scales)
 ```{r load-data}
 studies           = read_rds("data/studies.rds")
 countries         = read_rds("data/countries.rds")
-sponsors          = read_rds("data/sponsors.rds")
-browse_conditions = read_rds("data/browse_conditions.rds")
 trial_cause_df    = read_rds("data/tidy/trial_cause.rds")
-trial_terms_df    = read_rds("data/tidy/trial_terms.rds")
 
 
 # The published disease comparisons use reviewed assignments only.
@@ -38,14 +35,9 @@ trials_df = studies |>
 
 years_keep       = 2010:2023
 analysis_period_label = paste(min(years_keep), max(years_keep), sep = "–")
-study_types = sort(unique(na.omit(studies$study_type)))
-study_type_label = if (
-  length(study_types) == 1L && study_types == "INTERVENTIONAL"
-) {
-  "interventional studies"
-} else {
-  "registered studies"
-}
+# studies.rds holds interventional studies only (see preparation/raw_data_import.Rmd)
+stopifnot(all(studies$study_type == "INTERVENTIONAL"))
+study_type_label = "interventional studies"
 
 selected_studies = trials_df |>
   filter(start_year %in% years_keep) |>
@@ -62,22 +54,10 @@ active_studies = trials_df |>
   filter(start_year %in% years_keep, overall_status %in% active_statuses) |>
   distinct(nct_id)
 
-active_status_label = "currently active studies"
 active_status_description = paste(
   "recruiting, not yet recruiting, enrolling by invitation, or active, not recruiting"
 )
 
-period_country_count = countries |>
-  semi_join(selected_studies, by = "nct_id") |>
-  filter(!is.na(country), country != "") |>
-  distinct(country) |>
-  nrow()
-
-period_disease_count = trial_cause_df |>
-  semi_join(selected_studies, by = "nct_id") |>
-  filter(!is.na(analysis_cause), analysis_cause != "") |>
-  distinct(analysis_cause) |>
-  nrow()
 ```
 
 ## Country Explorer
@@ -236,11 +216,13 @@ Annual starts rose from `r comma(first(annual_starts[["studies"]]))` in `r first
 <details open><summary>Annual trial counts</summary>
 
 ```{r starts-table}
-knitr::kable(
-  annual_starts, 
-  col.names = c("Start year", "Trials started"),
-  format.args = list(big.mark = ",")
-)
+# Years are converted to text so the thousands separator applies only to counts
+annual_starts |>
+  mutate(start_year = as.character(start_year)) |>
+  knitr::kable(
+    col.names = c("Start year", "Trials started"),
+    format.args = list(big.mark = ",")
+  )
 ```
 
 </details>

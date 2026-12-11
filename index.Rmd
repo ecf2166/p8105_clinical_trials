@@ -15,6 +15,10 @@ output:
 
 Clinical trials are essential to advancing medical knowledge, yet the distribution of registered research across countries may not reflect where the greatest health needs lie. This project uses data from [ClinicalTrials.gov (AACT)](https://aact.ctti-clinicaltrials.org/snapshots) and [IHME Global Burden of Disease 2023 (DALYs)](https://www.healthdata.org/research-analysis/gbd) to examine whether research activity aligns with disease burden across countries and disease categories.
 
+<!-- SCREENCAST: replace VIDEO_ID with the ID from the YouTube link (the text after "watch?v="). Then delete this line and the closing comment marker two lines below, and rebuild the website.
+<div class="screencast"><iframe width="100%" height="450" src="https://www.youtube.com/embed/VIDEO_ID" title="Project screencast" frameborder="0" allowfullscreen></iframe></div>
+-->
+
 Explore our [Global Trial Activity](global_overview.html) page to see the analysis-period map, research trends, disease profiles, and individual study records. Compare [country trial-participation shares](cross_country.html) for each disease burden category or compare [disease burden category–trial mismatch](mismatch.html) within each country. Read the [group report](report.html) for the analyses or visit the [project repository](https://github.com/ecf2166/p8105_clinical_trials) for the code.
 
 ---
