@@ -14,6 +14,8 @@ navbar:
       href: mismatch.html
     - text: "Report"
       href: report.html
+    - text: "Screencast"
+      href: screencast.html
   right:
     - icon: fa-github fa-lg
       href: https://github.com/ecf2166/p8105_clinical_trials
