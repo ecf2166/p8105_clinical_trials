@@ -63,7 +63,7 @@ daly_df = summarize_gbd_analysis(gbd_countries) |>
   arrange(iso3, year, analysis_cause_id)
 ```
 
-`daly_df` has one row per country/territory × year × analysis cause. The input is DALY **Number**, pooled over both sexes and all ages. The values count healthy years lost. `daly_share` is a disease's share of the included DALYs **within that country and year**. It's not a country's share of global burden for that disease. I summed the injury point estimates. I didn't add uncertainty-interval endpoints as these aggregated outputs therefore don't include uncertainty intervals.
+`daly_df` has one row per country/territory × year × analysis cause. The input is DALY **Number**, pooled over both sexes and all ages. The values count healthy years lost. `daly_share` is a disease's share of the included DALYs **within that country and year**. It's not a country's share of global burden for that disease. We summed the injury point estimates. We did not sum uncertainty-interval endpoints, so these aggregated outputs have no uncertainty intervals.
 
 ## 4. Prepare income-group DALYs
 
@@ -166,7 +166,7 @@ tibble(
   knitr::kable()
 ```
 
-These checks detect structural problems. The disease burden files cover more years than the trial cohort. We need to restrict both to an agreed-upon comparison period when building the analysis.
+These checks detect structural problems. The disease burden files cover more years than the trial cohort. Each analysis page restricts both to its own comparison period.
 
 ## 7. Save the four tables
 

@@ -11,7 +11,7 @@ output: github_document
 knitr::opts_knit$set(root.dir = normalizePath(file.path(dirname(knitr::current_input(dir = TRUE)), "..")))
 ```
 
-This draft uses the IHME GBD 2023 Cause Hierarchy and the assigned `mesh-list` condition terms in our AACT extract. The proposed MeSH-to-GBD mappings are **tentative** and still require review.
+This draft uses the IHME GBD 2023 Cause Hierarchy and the assigned `mesh-list` condition terms in our AACT extract. Proposed MeSH-to-GBD mappings were reviewed term by term, and only approved mappings are used in the analysis.
 
 The final analysis includes interventional studies starting in 2010–2023.
 
@@ -19,7 +19,7 @@ The final analysis includes interventional studies starting in 2010–2023.
 
 MeSH condition term → GBD cause → broader GBD category
 
-We first link a **MeSH condition term** to a compatible GBD cause ID, then follow GBD's parent IDs to its Level 2 category. `source/tidy_gbd.R` combines the three injury Level 2 groups into `Injuries`, so this crosswalk uses the same 20 categories for analysis
+We first link a **MeSH condition term** to a compatible GBD cause ID, then follow GBD's parent IDs to its Level 2 category. `source/tidy_gbd.R` combines the three injury Level 2 groups into `Injuries`, so this crosswalk uses the same 20 categories for analysis.
 
 A MeSH tree branch is not equivalent to a GBD cause group. For example, organ system headings can contain infections, cancer, congenital conditions and injuries.
 

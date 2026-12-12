@@ -88,7 +88,10 @@ write_rds(baseline_counts, "data/baseline_counts.rds", compress = "gz")
 ```{r}
 eligibilities = read_aact("eligibilities", col_select = c(nct_id, healthy_volunteers))
 designs       = read_aact("designs", col_select = c(nct_id, primary_purpose))
+```
 
+```{r eval = F}
+# run once, like the chunk above
 write_rds(eligibilities, "data/eligibilities.rds", compress = "gz")
 write_rds(designs, "data/designs.rds", compress = "gz")
 ```

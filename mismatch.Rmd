@@ -15,7 +15,7 @@ source("source/disease_map.R")
 
 
 ```{r load-data}
-# Shared input tables, country identifiers, and settings for the page and explorer.
+# Shared input tables, country identifiers, and settings for the page.
 daly_df = read_rds("data/tidy/daly.rds")
 trial_cause_df = read_rds("data/tidy/trial_cause.rds")
 

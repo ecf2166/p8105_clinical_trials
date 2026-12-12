@@ -60,16 +60,3 @@ tidy_gbd_income = function(path) {
     mutate(daly_share = daly / sum(daly)) |>
     ungroup()
 }
-
-# Country -> current World Bank income group
-# Note: this is the *current* classification and some countries have moved groups since 2008.
-income_group_lookup = function() {
-  WDI::WDI_data[["country"]] |>
-    as_tibble() |>
-    filter(income != "Aggregates", income != "Not classified") |>
-    transmute(iso3 = iso3c,
-              income_group = factor(
-                str_to_title(income),
-                levels = c("Low Income", "Lower Middle Income",
-                           "Upper Middle Income", "High Income")))
-}

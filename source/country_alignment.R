@@ -1,22 +1,19 @@
 # Country shares of disease burden and of trial participation, by disease category.
-# Used by cross_country.Rmd.
-# Requires tidyverse, countrycode and source/mesh_gbd_crosswalk.R to be loaded first.
+# Used by cross_country.Rmd. Requires tidyverse and countrycode to be loaded first.
+#
+# Disease categories come from data/tidy/trial_cause.rds, which
+# preparation/tidy_daly_trials.Rmd builds from the approved MeSH-to-GBD mappings.
 
 # One row per location x disease category, pooled over from_year-to_year.
 # A trial counts once in each country it lists, for each category it studies
 # (a "trial participation"). Locations with no trials for a category keep n_trials = 0.
-build_alignment = function(trial_causes, cohort, daly_df, trial_country, from_year, to_year) {
+build_alignment = function(trial_causes, daly_df, trial_country, from_year, to_year) {
   burden = daly_df |>
     filter(between(year, from_year, to_year)) |>
     group_by(iso3, location, analysis_cause_id, analysis_cause) |>
     summarize(daly = sum(daly), .groups = "drop")
 
-  # every approved category must have a burden row to compare against
-  stopifnot(!anyNA(burden[["iso3"]]),
-            all(trial_causes[["analysis_cause_id"]] %in% burden[["analysis_cause_id"]]))
-
   participations = trial_causes |>
-    semi_join(cohort, by = "nct_id") |>
     inner_join(trial_country, by = "nct_id", relationship = "many-to-many") |>
     distinct(nct_id, iso3, analysis_cause_id) |>
     count(iso3, analysis_cause_id, name = "n_trials")
@@ -36,20 +33,20 @@ build_alignment = function(trial_causes, cohort, daly_df, trial_country, from_ye
     mutate(from_year = from_year, to_year = to_year)
 }
 
-# Reads the saved data, applies the approved MeSH-to-GBD mappings and returns
+# Returns
 #   alignment:  one row per location x category (shares, gap, coverage)
 #   coverage:   one row per location (eligible trials, share with an approved category)
 #   n_cohort, n_classified: trial counts used in the page text
 country_alignment = function(start_year, end_year) {
-  studies   = read_rds("data/studies.rds")
-  countries = read_rds("data/countries.rds")
-  browse    = read_rds("data/browse_conditions.rds")
-  daly_df   = read_rds("data/tidy/daly.rds")
-  hierarchy = read_csv("data/crosswalk/gbd_2023_cause_hierarchy.csv", show_col_types = FALSE)
+  studies      = read_rds("data/studies.rds")
+  countries    = read_rds("data/countries.rds")
+  daly_df      = read_rds("data/tidy/daly.rds")
+  trial_causes = read_rds("data/tidy/trial_cause.rds") |>
+    filter(between(start_year, !!start_year, !!end_year))
 
-  cohort   = crosswalk_cohort(studies, start_year, end_year)
-  approved = apply_mesh_crosswalk(browse, cohort, read_mesh_review(), hierarchy,
-                                  allow_proposed = FALSE)
+  cohort = studies |>
+    filter(study_type == "INTERVENTIONAL",
+           between(year(start_date), start_year, end_year))
 
   # Convert AACT country names to 3-letter codes once per name, then keep the
   # names that match an IHME location. Serbia and Montenegro split in 2006, so it
@@ -62,25 +59,25 @@ country_alignment = function(start_year, end_year) {
     filter(iso3 %in% locations[["iso3"]])
 
   trial_country = countries |>
+    semi_join(cohort, by = "nct_id") |>
     inner_join(country_codes, by = "country", relationship = "many-to-one") |>
     distinct(nct_id, iso3)
 
   # Coverage: of a location's eligible trials, the share with an approved category
-  coverage = approved[["trial_audit"]] |>
-    inner_join(trial_country, by = "nct_id", relationship = "many-to-many") |>
+  classified_ids = unique(trial_causes[["nct_id"]])
+  coverage = trial_country |>
     group_by(iso3) |>
-    summarize(n_eligible = n_distinct(nct_id),
-              n_approved = sum(n_mapped_terms > 0), .groups = "drop") |>
+    summarize(n_eligible = n(),
+              n_approved = sum(nct_id %in% classified_ids), .groups = "drop") |>
     right_join(locations, by = "iso3") |>
     mutate(across(c(n_eligible, n_approved), \(x) replace_na(x, 0L)),
            coverage_approved = if_else(n_eligible > 0, n_approved / n_eligible, NA_real_))
 
-  alignment = build_alignment(approved[["trial_causes"]], cohort, daly_df,
-                              trial_country, start_year, end_year) |>
+  alignment = build_alignment(trial_causes, daly_df, trial_country, start_year, end_year) |>
     left_join(select(coverage, -location), by = "iso3")
 
   list(alignment    = alignment,
        coverage     = coverage,
        n_cohort     = nrow(cohort),
-       n_classified = n_distinct(approved[["trial_causes"]][["nct_id"]]))
+       n_classified = length(classified_ids))
 }

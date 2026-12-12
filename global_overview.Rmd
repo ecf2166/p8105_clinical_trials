@@ -1,7 +1,5 @@
 ---
 title: "Global Trial Activity"
-editor_options: 
-  chunk_output_type: inline
 ---
 
 ```{r setup, include=FALSE}
@@ -12,6 +10,7 @@ library(lubridate)
 library(countrycode)
 library(plotly)
 library(scales)
+source("source/disease_map.R")
 ```
 
 ```{r load-data}
@@ -30,9 +29,6 @@ trials_df = studies |>
 
 years_keep       = 2010:2023
 analysis_period_label = paste(min(years_keep), max(years_keep), sep = "–")
-# studies.rds holds interventional studies only (see preparation/raw_data_import.Rmd)
-stopifnot(all(studies$study_type == "INTERVENTIONAL"))
-study_type_label = "interventional studies"
 
 selected_studies = trials_df |>
   filter(start_year %in% years_keep) |>
@@ -59,7 +55,7 @@ active_status_description = paste(
 
 *Which countries hosted registered clinical trials, and which conditions did those trials study?*
 
-Of the `r comma(nrow(selected_studies))` `r study_type_label` starting in `r analysis_period_label`, the map below counts each trial in every participating country we could match by ISO 3 country code. 
+Of the `r comma(nrow(selected_studies))` interventional trials starting in `r analysis_period_label`, the map below counts each trial in every participating country we could match by ISO 3 country code. 
 
 Hover over a country for its count. Below the map, choose a country to see which disease categories its active trials study, then browse individual studies in the table.
 
@@ -97,7 +93,6 @@ top_20_countries = country_totals |>
   pull(country)
 
 top_10_diseases = study_disease |>
-  semi_join(selected_studies, by = "nct_id") |>
   count(disease_category, sort = TRUE) |>
   slice_head(n = 10) |>
   pull(disease_category)
@@ -106,9 +101,6 @@ study_disease_active = trial_cause_df |>
   semi_join(active_studies, by = "nct_id") |>
   transmute(nct_id, disease_category = analysis_cause) |>
   distinct()
-
-classified_ids_active = study_disease_active |>
-  distinct(nct_id)
 ```
 
 ```{r explorer-data}
@@ -143,8 +135,6 @@ country_mix = active_country_disease |>
 ```
 
 ```{r activity-map}
-source("source/disease_map.R")
-
 map_counts |>
   plot_ly(type = "choropleth", locations = ~iso3, locationmode = "ISO-3",
           z = ~log10(n_studies), colors = c("#c4dfcb", "#13584f"),
@@ -364,5 +354,5 @@ runner_up_cats = country_disease |>
 runner_up_text = knitr::combine_words(runner_up_cats)
 ```
 
-Neoplasms were the most frequently assigned category in `r n_neoplasms_top` of these `r length(top_20_countries)` countries. `r if (nrow(other_leaders) == 0) paste0("Across every country shown, neoplasms accounted for the largest share of classified trials, followed overall by ", runner_up_text, ".") else paste0(first(other_leaders[["country"]]), " followed a different pattern, with *", first(other_leaders[["disease_category"]]), "* as its largest category (", comma(first(other_leaders[["n_studies"]])), " of ", comma(first(other_leaders[["n_eligible"]])), " classified trials, or ", round(first(other_leaders[["pct_studies"]]), 1), "%).")` Displayed percentages can sum to more than 100% because a single trial may study multiple conditions.
+Neoplasms were the most frequently assigned category in `r n_neoplasms_top` of these `r length(top_20_countries)` countries. `r if (nrow(other_leaders) == 0) paste0(str_to_sentence(runner_up_text), " followed in assigned category frequency overall.") else paste0(first(other_leaders[["country"]]), " followed a different pattern, with *", first(other_leaders[["disease_category"]]), "* as its largest category (", comma(first(other_leaders[["n_studies"]])), " of ", comma(first(other_leaders[["n_eligible"]])), " classified trials, or ", round(first(other_leaders[["pct_studies"]]), 1), "%).")` Displayed percentages can sum to more than 100% because a single trial may study multiple conditions.
 

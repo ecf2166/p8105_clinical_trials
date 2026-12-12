@@ -13,7 +13,6 @@ library(tidyverse)
 library(countrycode)
 library(plotly)
 
-source("source/mesh_gbd_crosswalk.R")  # applies the approved MeSH-to-GBD mappings
 source("source/country_alignment.R")   # country shares of burden and trials
 source("source/disease_map.R")         # world map with a disease dropdown
 
