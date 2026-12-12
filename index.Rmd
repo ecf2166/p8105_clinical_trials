@@ -27,6 +27,6 @@ Explore our [Global Trial Activity](global_overview.html) page to see the analys
 
 ## Data Sources
 
-- **AACT** — Aggregate Analysis of ClinicalTrials.gov; interventional trials with at least one listed country
-- **IHME GBD** — IHME Global Burden of Disease 2023 disability-adjusted life years (DALYs) by country and cause, 2010–2023
+- **AACT** — Aggregate Analysis of ClinicalTrials.gov; interventional trials that started in 2010–2023
+- **IHME GBD** — IHME Global Burden of Disease 2023 disability-adjusted life years (DALYs) by country and cause, 2009–2023
 - **World Bank** — FY2024 income classifications for the income comparison.

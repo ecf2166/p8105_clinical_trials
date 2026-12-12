@@ -44,7 +44,7 @@ The questions guiding the final analysis were:
 
 #### ClinicalTrials.gov / AACT
 
-We use the [Aggregate Analysis of ClinicalTrials.gov (AACT)](https://aact.ctti-clinicaltrials.org/snapshots) database, which provides structured access to all registered trials on ClinicalTrials.gov. Our analytic cohort includes interventional studies that started in 2010–2023.
+We use the [Aggregate Analysis of ClinicalTrials.gov (AACT)](https://aact.ctti-clinicaltrials.org/snapshots) database, which provides structured access to all studies registered on ClinicalTrials.gov. Our analytic cohort includes interventional studies that started in 2010–2023.
 
 #### IHME Global Burden of Disease
 
@@ -58,13 +58,13 @@ We assigned each location its [World Bank FY2024 income classification](https://
 
 We imported pipe-delimited text files from an AACT snapshot that was downloaded on November 11, 2026. The datasets most relevant to our research questions contained within the AACT extract were `studies` for study type and start date, `countries` for participating locations of each study, and `browse_conditions` for indexed conditions that each study focused on. The ClinicalTrials.gov identifier (`nct_id`) links them. We retained interventional studies in the analysis window based on study type and start dates, and removed country records marked as withdrawn from a study’s location list. We deduplicated study–country and study–category pairs before counting. Otherwise, multiple condition terms or sites could inflate a country's observed activity.
 
-We downloaded, imported and merged annual IHME Global Burden of Disease exports spanning 2009–2023 after selecting the population estimate for each year and location and DALY estimate for each location, year, and cause. We also downloaded and imported a single IHME export that detailed the DALY estimates for each income-group aggregate during each year of the analytic window. For the website’s income chart we grouped the country totals ourselves so that trial and burden shares used identical membership.
+We downloaded, imported, and merged annual IHME Global Burden of Disease exports for 2009–2023, keeping the all-age, both-sex DALY count for each location, year and cause. For the income chart we summed country estimates within each World Bank income group ourselves, so trial and burden shares used identical membership.
 
 #### Geography
 
 A trial can list multiple sites in one country and sites in multiple countries. We reduced the location records to one row per study and country.
 
-We converted country names to three-letter country codes in order to match them to locations in the DALY data. Only locations that matched a IHME GBD location contributed to the cross-country shares. We retained all GBD locations in the burden denominator, including those with zero recorded participations for a given disease.
+We converted country names to three-letter country codes in order to match them to locations in the DALY data. Only locations that matched an IHME GBD location contributed to the cross-country shares. We retained all GBD locations in the burden denominator, including those with zero recorded participations for a given disease.
 
 
 #### MeSH–GBD Crosswalk
@@ -79,7 +79,7 @@ We selected interventional studies starting in 2010–2023. Trials starting earl
 
 We excluded observational studies from all analyses. While interventional clinical trials are broadly required to register on ClinicalTrials.gov under statutory and journal policies, observational studies are generally exempt from mandatory registration. Including observational studies would therefore introduce differential selection bias if registration rates varied systematically across countries or disease categories. 
 
-Disease-specific results use approved mappings only. Of the 293,098 eligible studies, 64,660 had no direct MeSH term and 84,550 had direct terms but no approved category. The remaining 143,888 studies (49.1%) had at least one approved category. All eligible studies contribute to overall activity counts. Within a country, a trial assigned to two categories contributes half its weight to each in the trial-mix comparison.
+Disease-specific results use approved mappings only. Of the 293,098 eligible trials, 64,660 had no direct MeSH term and 84,550 had direct terms but no approved category. The remaining 143,888 trials (49.1%) had at least one approved category. All eligible trials contribute to overall activity counts. Within a country, a trial assigned to two categories contributes half its weight to each in the trial-mix comparison.
 
 
 
@@ -87,7 +87,7 @@ Disease-specific results use approved mappings only. Of the 293,098 eligible stu
 
 ## Exploratory Analysis
 
-### **Global Trial Activity**
+### Global Trial Activity
 
 This section addresses our first question: How is clinical research distributed across countries and disease categories?
 
@@ -98,14 +98,14 @@ We created an interactive map that visualizes the number of registered clinical 
 We created two bar charts, one that visualizes the number of trials that started each year from 2010 to 2023, and another that ranks the ten countries hosting the most trials. A multinational trial contributes once to the annual count and once to each participating country. Both charts include tables of the exact counts.
 
 **Conditions Studied:**
-The heatmap shows the share of each country's MeSH-indexed interventional trials assigned to each of the ten most common disease categories during 2010–2023.
+The heatmap shows, for the 20 countries with the most classified trials, the share of each country's classified trials assigned to each of the ten most common disease categories during 2010–2023.
 
-### **Compare Countries**
+### Compare Countries
 
 This section addresses our second question: For a given disease, do countries carrying more burden also account for more research?
 
 **Trial-Burden Alignment:**
-Select a disease to compare each country’s share of global DALYs with its share of trial-country participations. A trial conducted in two countries contributes one participation to each. The map shows both shares, their difference in percentage points, the participation count for the selected disease, and the total number of eligible trials across diseases. Within each disease, we subtract a location’s share of total DALYs from its share of classified trial participations. A positive gap means trial share exceeds burden share, while a negative gap means burden share exceeds trial share. Mapping coverage gives the percentage of those eligible trials with at least one approved mapping. 
+Select a disease to compare each country’s share of global DALYs with its share of trial-country participations. A trial conducted in two countries contributes one participation to each. Hovering over a location shows both shares, their difference in percentage points, the number of trial participations for the selected disease, and classification coverage (the percentage of the location's eligible trials assigned to at least one category). Within each disease, we subtract a location’s share of total DALYs from its share of classified trial participations. A positive gap means trial share exceeds burden share, while a negative gap means burden share exceeds trial share.
 
 **Does Trial Activity Follow Burden?:**
 For each disease category, we ranked all 204 locations by their share of global DALYs and by their share of trial participations, including locations with no trials, and computed the Spearman rank correlation between the two rankings. A bar chart shows the correlation for each of the 20 categories.
@@ -116,7 +116,7 @@ We created an income-group bar chart in which readers can select a disease categ
 **Country-Disease Table:**
 We created an interactive table that contains the same information as in the trial-burden alignment map. The interactive table allows readers to sort the countries in a variety of ways, including  alphabetically, by largest negative alignment gap, by largest positive alignment gap, and by most trial participations. Readers can also filter the table by disease category, income group, or a range of trial participations, eligible trial count, burden share, trial share, gap, and classification coverage. Filtering the displayed rows preserves the global denominators.
 
-### **Compare Diseases**
+### Compare Diseases
 
 This section addresses our third question: Do countries run trials in the diseases that make up most of their own burden?
 
@@ -124,34 +124,34 @@ This section addresses our third question: Do countries run trials in the diseas
 We created a map that shows the percent mismatch between trial mix and burden mix. Hovering over a country shows the country name, the number of classified trials in that country, the percent mismatch, the Spearman rho, the disease category with the greatest local burden, and the disease category that is most studied in that country. This map uses DALYs from 2009–2022 and trials starting in 2010–2023 and is restricted to countries with at least 30 classified trials.
 
 **Country Profiles:**
-Readers choose a country from a menu to see its trial-burden profile. The chart heading gives the country's overall mismatch, the disease category responsible for the largest share of its burden, and its most-studied category. Paired bars compare the share of the country's trials devoted to each of the 20 disease categories with the share of its healthy years lost (DALYs) to that category. The profiles compare DALYs from 2009–2022 to trials starting in 2010–2023. We lagged the trial data by 1 year to preserve the temporality in the relationship between DALYs and trials. Profiles are shown for countries with at least 30 classified trials.
+Readers choose a country from a menu to see its trial-burden profile. The chart heading gives the country's overall mismatch, the disease category responsible for the largest share of its burden, and its most-studied category. Paired bars compare the share of the country's trials devoted to each of the 20 disease categories with the share of its healthy years lost (DALYs) to that category. The profiles compare DALYs from 2009–2022 to trials starting in 2010–2023. We matched each year's trial starts to DALYs from the year before, so that burden precedes study initiation. Profiles are shown for countries with at least 30 classified trials.
 
 Finally, we examined if different lags between the DALY data and the trial data altered the results. We created a table that compares the number of eligible countries, the median trial-burden mismatch, and the median correlation for a lag of 0, 1, 2, and 3 years. The trial-burden mismatch is half the sum of absolute differences between trial and burden shares across all categories. Spearman’s correlation summarizes agreement in the rankings.
 
 
 **Map: Research Relative to Burden by Disease:**
-We created an interactive map in which readers can select a disease category and, for each country, compare its share of classified trials with its share of DALYs for the selected disease. Values above 1× means the country contributes more to the research in that disease category than to the burden. Values below 1× means the country contributes less to the research in that disease category than to the burden. This map uses DALYs from 2009–2022 and trials starting in 2010–2023.
+We created an interactive map in which readers can select a disease category and, for each country, compare its share of classified trials with its share of DALYs for the selected disease. A value above 1× means the disease category accounts for a larger share of the country's own trials than of its own DALYs; a value below 1× means a smaller share. This map uses DALYs from 2009–2022 and trials starting in 2010–2023.
 
 
 **Scatter: Trial Share vs DALY Share, by Category:**
 We created 20 scatterplots (one for each disease category) that illustrate the distribution of trial-burden mismatch for countries with at least 30 classified trials. A diagonal dashed line through the plots marks where trial share equals DALY share.
-Countries that fall above the dashed line contribute more to the research in the disease category than to the burden, while countries that fall below the dashed line contribute more to the burden in the disease category than to the research. The Spearman's Rho is also shown for each scatter plot. These scatter plots use DALYs from 2009–2022 and trials starting in 2010–2023.
+Countries above the dashed line devote a larger share of their trials to the disease category than the disease category's share of their burden; countries below it devote a smaller share. Each panel also shows Spearman's rho (ρ). These scatter plots use DALYs from 2009–2022 and trials starting in 2010–2023.
 
 ---
 
 ## Discussion
 
-### **Global Trial Activity**
+### Global Trial Activity
 
-We found that the number of new registered studies globally increases with every subsequent year, with the exception of 2020 and 2022. We expected that the number of new registered studies globally would increase with time, and it is understandable why 2020 was an exception to this due to the COVID-19 pandemic. However, it is unclear why the number of new registered studies slightly decreased in 2022. 
+We found that the number of new registered trials globally increases with every subsequent year, with the exception of 2020 and 2022. We expected that the number of new registered trials globally would increase with time, and it is understandable why 2020 was an exception to this due to the COVID-19 pandemic. However, it is unclear why the number of new registered trials slightly decreased in 2022. 
 
-The three countries with the greatest number of registered clinical trials from 2010 to 2023 were the United States (with 101,137 studies), China (with 26,081 studies), and France (with 19,979 studies). A study conducted in more than one country contributes to each country’s count.
+The three countries with the greatest number of registered clinical trials from 2010 to 2023 were the United States (with 101,137 trials), China (with 26,081 trials), and France (with 19,979 trials). A trial conducted in more than one country contributes to each country’s count.
 
 We found that neoplasms were the most frequently assigned category in all 20 of the countries with the greatest number of classified trials, followed overall by cardiovascular diseases, diabetes and kidney diseases, and neurological disorders. 
 
 This analysis shows that registered research activity is concentrated by country and disease category. That gives us a reason to investigate alignment. 
 
-### **Compare Countries**
+### Compare Countries
 
 The United States had the largest positive alignment gap in 19 of the 20 categories. The United Kingdom had the largest positive gap for enteric infections. Other countries with consistently large positive alignment gaps include Canada, the United Kingdom, Germany, France, and Spain.
 
@@ -159,19 +159,17 @@ India had the largest negative gap in 12 categories, China in six, and Nigeria i
 
 Requiring at least 30 eligible trials across diseases retained 125 of 204 locations. For neglected tropical diseases and malaria, those locations accounted for 93.1% of recorded participations but only 83.0% of DALYs. A cutoff that preserves most trial activity can still hide a substantial share of burden.
 
-Across all 204 locations, the rank correlation between burden share and trial share was positive in every category but only moderate, from 0.24 for other infectious diseases to 0.70 for neoplasms. Enteric infections (0.31) and maternal and neonatal disorders (0.35) were also among the weakest. Locations with more of a disease's burden tend to host more of its trials, but the relationship is loose, consistent with the weak association reported by Emdin et al. (2015). Because both DALYs and trial counts grow with population, part of each correlation reflects country size.
+Across all 204 locations, the rank correlation between burden share and trial share was positive in every category but only moderate, from 0.24 for other infectious diseases to 0.70 for neoplasms. Enteric infections (0.31) and maternal and neonatal disorders (0.35) were also among the weakest. Because both DALYs and trial counts grow with population, part of each correlation reflects country size.
 
-Across locations with known membership, high-income countries accounted for a greater share of participations than DALYs in all 20 categories. Low and lower middle-income countries accounted for a greater share of DALYs than participations in all 20 categories, and upper middle-income countries had mixed results depending on the disease category. 
+Across locations with known membership, high-income countries accounted for a greater share of participations than DALYs in all 20 categories. Low and lower middle-income countries accounted for a greater share of DALYs than participations in all 20 categories, and upper middle-income countries accounted for a greater share of participations than DALYs in only 4 of the 20 categories. 
 
-### **Compare Diseases**
+### Compare Diseases
 
 Among 112 countries with at least 30 classified trials, the median within-country mismatch was 39.2%. Disease categories with greater burden generally ranked higher in countries’ trial portfolios, although the shares devoted to those categories often differed substantially from their shares of DALYs. Across lags of zero to three years, median mismatch ranged from 38.5% to 39.9%. The three-year analysis included 109 countries and a different matched time window. The median was similar across these specifications.
 
-Countries in North America, South America, and Europe tend to have lower rates of mismatch between trial mix and burden mix than countries in Asia, Africa, and Oceania.
+When grouped by World Bank region, North America and Europe & Central Asia tended to have lower mismatch between trial mix and burden mix when compared to Sub-Saharan Africa and Latin America & the Caribbean.
 
-Countries tend to contribute more to research in diabetes and kidney diseases, HIV/AIDs and sexually transmitted infections, neoplasms, and skin and subcutaneous diseases than to the burden of those disease categories. On the other hand, countries tend to contribute less to research in cardiovascular diseases, enteric infections, injuries, maternal and neonatal disorders, nutritional deficiencies, sense organ diseases, and substance use disorders than to the burden of those disease categories.
-
-We used a one-year lag to allow burden to precede study initiation. The median mismatch was similar across all four choices.
+On average in a given country, neoplasms took a much larger share of trials than of burden, and diabetes and kidney diseases took a somewhat larger share. Injuries, cardiovascular diseases, and mental disorders showed the largest shortfalls, followed by musculoskeletal disorders and maternal and neonatal disorders.
 
 ---
 
@@ -183,6 +181,10 @@ Key limitations include:
 - Trial location identifies a listed study country, not where participants were enrolled or where benefits will be realized
 - Approximately half of eligible trials could not be assigned to a GBD category under the approved MeSH crosswalk
 - DALYs measure burden in total rather than per capita; countries with larger populations can account for a greater share of global burden even at the same per-person rate
+- Income groups use one fixed FY2024 World Bank classification for the whole 2010–2023 period
+- Each listed country counts once per trial, so a single-site trial and a trial with hundreds of sites in a country carry the same weight
+- GBD estimates are modeled and have uncertainty intervals that we did not carry through the analysis
+- Classified trials may differ systematically from unclassified ones, and classification coverage varies by country
 
 ---
 
@@ -192,11 +194,12 @@ These analyses reveal geographic and disease-level disparities between where med
 
 Across all disease categories, high-income countries account for a greater share of clinical trial participation than their share of global disease burden, whereas low- and middle-income countries bear a disproportionate share of DALYs relative to their trial activity. Within individual countries, research portfolios diverge from health priorities, yielding a median within-country mismatch of 39.2%. Misalignment is highest in Africa and in Latin America and the Caribbean, alongside under-representation of trials in high-burden areas such as injuries, cardiovascular diseases, mental disorders, and maternal and neonatal disorders.
 
-The results provide insight into the populations and diseases that appear in registered research. While readers should consider the registry coverage biases toward U.S.-based and industry-sponsored studies and constraints in MeSH-to-GBD condition mapping, these findings highlight a persistent misalignment in the global research ecosystem. Addressing these gaps will require expanding clinical trial infrastructure, strengthening international registries, and incentivizing research investments that better reflect local and global disease burdens.
+The results provide insight into the populations and diseases that appear in registered research. While readers should consider ClinicalTrials.gov's heavier coverage of U.S. studies and constraints in MeSH-to-GBD condition mapping, these findings highlight a substantial misalignment in the global research ecosystem. Addressing these gaps will require expanding clinical trial infrastructure, strengthening international registries, and incentivizing research investments that better reflect local and global disease burdens.
 
+---
 
 ## Reproducing the analysis
 
-1. Start from the saved AACT extracts and annual IHME files in `data/`. The raw AACT and IHME source files exceeded GitHub's file size limits and were not committed to the repository; they can be downloaded directly from [AACT](https://aact.ctti-clinicaltrials.org/snapshots) and [IHME](https://www.healthdata.org/research-analysis/gbd) and processed using the import notebook (`preparation/raw_data_import.Rmd`), which documents the AACT fields, date conversions, and filters for rebuilding the RDS extracts from the original files.
+1. Start from the saved AACT extracts and annual IHME files in `data/`. The raw AACT files exceed GitHub's file size limit and are not in the repository; they can be downloaded from [AACT](https://aact.ctti-clinicaltrials.org/snapshots) and processed with the import notebook (`preparation/raw_data_import.Rmd`), which documents the AACT fields, date conversions, and filters for rebuilding the RDS extracts. The IHME exports, downloaded from [IHME](https://www.healthdata.org/research-analysis/gbd), are in `data/`.
 2. Knit `preparation/tidy_daly_trials.Rmd` from the repository root. It uses the cause hierarchy and saved review decisions in `data/crosswalk/` to produce four tables in `data/tidy/`: country DALYs, income-group DALYs, trial–term assignments, and trial–cause assignments. The review CSV records which proposed mappings were approved, replaced, excluded, or left pending.
 3. The cross-country methods are in `cross_country.Rmd` and the within-country methods are in `mismatch.Rmd`. The maps and tables are generated when the corresponding R Markdown pages are knitted. File locations and website build instructions are in the [project repository](https://github.com/ecf2166/p8105_clinical_trials).

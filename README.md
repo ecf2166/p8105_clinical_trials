@@ -10,7 +10,7 @@ Team: Alexa Burko, Emma Fanuele, Lauren Littig, Sanyu Takirambudde
 
 | Folder or file | What it holds |
 | --- | --- |
-| `index.Rmd`, `global_overview.Rmd`, `cross_country.Rmd`, `mismatch.Rmd`, `report.Rmd`, `project_proposal.Rmd` | The website pages, one R Markdown file each |
+| `index.Rmd`, `global_overview.Rmd`, `cross_country.Rmd`, `mismatch.Rmd`, `report.Rmd`, `project_proposal.Rmd`, `screencast.Rmd` | The website pages, one R Markdown file each |
 | `_site.yml`, `styles.css` | Website navigation bar, theme and colors |
 | `docs/` | The built website that GitHub Pages serves |
 | `data/` | Saved AACT extracts (`.rds`), yearly IHME DALY files, World Bank income groups (`income_fy24.csv`), the MeSH-to-GBD review table (`crosswalk/`) and the analysis-ready tables (`tidy/`). The WHO `daly_bycountry_*.xlsx` files were used only in early exploration. |
@@ -26,6 +26,7 @@ Team: Alexa Burko, Emma Fanuele, Lauren Littig, Sanyu Takirambudde
 | Compare Countries | For one disease, do countries with more of the burden host more of the trials? | `cross_country.Rmd` |
 | Compare Diseases | Within one country, does the mix of trials match the mix of burden? | `mismatch.Rmd` |
 | Report | Full methods and results | `report.Rmd` |
+| Screencast | Two-minute narrated walkthrough | `screencast.Rmd` |
 
 ## How the data were prepared
 
